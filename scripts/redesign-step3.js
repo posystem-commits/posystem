@@ -36,5 +36,11 @@ sub('{t("qrDownloadSelected")}</button>', '{t("qrDownloadSelected")}</button>\n 
 // screen width on mobile AND tablet; the tab strip inside already scrolls on its own.
 sub('gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isMobile ? "100%" : undefined }}>', 'gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isCompact ? "100%" : undefined }}>');
 
+// Dashboard delivery report: when one single day is shown, the Total row would only repeat that day, so it is left out
+// (on screen and on paper).
+sub("  const dlvRepShown = ", "  const dlvRepOneDay = dashboardFirstDay === dashboardLastDay; // a single day needs no Total: it would only repeat the day\n  const dlvRepShown = ");
+sub('${block(t("dlvRepTotal"), a, true)}', '${dlvRepOneDay ? "" : block(t("dlvRepTotal"), a, true)}');
+sub('                            <tr style={{ borderTop: "1px solid var(--border)", fontWeight: 700 }}>\n                              <td style={{ padding: "8px 10px", fontSize: 12.5 }}>{t("dlvRepTotal")}</td>\n                              {numCells(a)}\n                            </tr>', '                            {!dlvRepOneDay && (\n                            <tr style={{ borderTop: "1px solid var(--border)", fontWeight: 700 }}>\n                              <td style={{ padding: "8px 10px", fontSize: 12.5 }}>{t("dlvRepTotal")}</td>\n                              {numCells(a)}\n                            </tr>\n                            )}');
+
 fs.writeFileSync("src/pos.jsx", crlf ? s.split(LF).join(CRLF) : s);
 console.log("step 3 applied");

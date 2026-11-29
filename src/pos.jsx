@@ -8532,6 +8532,7 @@ function POSPrototype({ tenantId }) {
   // Dashboard: the delivery report for the period being shown — every delivery order, per agent and per day.
   const dlvRepFull = ledger.deliveryReport(dashboardFirstDay, dashboardLastDay, agentFeeShare);
   const dlvRepAgents = dlvRepFull ? dlvRepFull.agents : [];
+  const dlvRepOneDay = dashboardFirstDay === dashboardLastDay; // a single day needs no Total: it would only repeat the day
   const dlvRepShown = dlvRepAgent === "all" ? dlvRepAgents : dlvRepAgents.filter((a) => a.id === dlvRepAgent);
   const dlvRepName = (a) => a.name || t("dlvRepNoAgent");
   const printDeliveryReport = () => {
@@ -8561,7 +8562,7 @@ function POSPrototype({ tenantId }) {
         </div>
         <div style="margin-top:6px;">
           ${a.days.map((d) => block(dayText(d.day), d, false)).join("")}
-          ${block(t("dlvRepTotal"), a, true)}
+          ${dlvRepOneDay ? "" : block(t("dlvRepTotal"), a, true)}
         </div>
         <div class="center" style="font-size:10px;margin-top:14px;color:#444;">${escapeHtml(t("dlvRepPrinted", { time: new Date().toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) }))}</div>
       </div>`)
@@ -12197,10 +12198,12 @@ function POSPrototype({ tenantId }) {
                                 </React.Fragment>
                               );
                             })}
+                            {!dlvRepOneDay && (
                             <tr style={{ borderTop: "1px solid var(--border)", fontWeight: 700 }}>
                               <td style={{ padding: "8px 10px", fontSize: 12.5 }}>{t("dlvRepTotal")}</td>
                               {numCells(a)}
                             </tr>
+                            )}
                           </tbody>
                         </table>
                       </div>
