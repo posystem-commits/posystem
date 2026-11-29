@@ -324,7 +324,7 @@ const STRINGS = {
     selectIngredient: "Select ingredient…",
     searchIngredient: "Search ingredient…",
     noIngredientMatches: "No ingredient matches that search.",
-    tab_closeday: "Close the day",
+    tab_closeday: "Closing",
     tab_website: "Website",
     closeDayTitle: "Close the day",
     closeDayHint: "Everything about one business day in one place: how it went, the cash drawer shift by shift, and why any gap happened. Open to everyone.",
@@ -343,6 +343,28 @@ const STRINGS = {
     notice_cancelReasonRequired: "Please write the reason for cancelling this order",
     cancelReasonLabel: "Cancel reason: {{reason}}",
     cdNoShifts: "No shifts were started on this business day.",
+    settingsGroup_language: "Language",
+    settingsGroup_restaurant: "Restaurant",
+    settingsGroup_team: "Team & access",
+    settingsGroup_sales: "Sales & payments",
+    settingsGroup_cash: "Shift & cash",
+    settingsGroup_print: "Printing & kitchen",
+    settingsGroup_online: "Online ordering",
+    settingsSearchPlaceholder: "Search settings",
+    settingsLanguageHint: "Choose the language of the whole system.",
+    settingsTablesTitle: "Tables",
+    settingsQrTitle: "Table QR codes",
+    settingsQrHint: "Tap the tables you want to print. Each one prints on its own page.",
+    qrSelectAll: "Select all",
+    qrClear: "Clear",
+    qrSelectedCount: "{{n}} selected",
+    qrPrintSelected: "Print selected",
+    qrDownloadSelected: "Download selected",
+    qrBatchTitle: "Table QR codes",
+    navHintTables: "Looking for the number of tables or the QR codes? They are in Settings › Restaurant.",
+    dashSec_sales: "Sales",
+    dashSec_employees: "Employees",
+    dashSec_shifts: "Shifts",
     cdOpened: "Opened with",
     cdReceived: "Cash received",
     cdPaidOut: "Cash paid out",
@@ -1406,7 +1428,7 @@ const STRINGS = {
     selectIngredient: "اختر مكونًا…",
     searchIngredient: "ابحث عن مكوّن…",
     noIngredientMatches: "لا يوجد مكوّن مطابق للبحث.",
-    tab_closeday: "إغلاق اليوم",
+    tab_closeday: "الإغلاق",
     tab_website: "الموقع",
     closeDayTitle: "إغلاق اليوم",
     closeDayHint: "كل شيء عن يوم عمل واحد في مكان واحد: كيف سار اليوم، ودرج النقدية وردية بوردية، وسبب أي فرق. متاح للجميع.",
@@ -1425,6 +1447,28 @@ const STRINGS = {
     notice_cancelReasonRequired: "اكتب سبب إلغاء هذا الطلب من فضلك",
     cancelReasonLabel: "سبب الإلغاء: {{reason}}",
     cdNoShifts: "لم تبدأ أي وردية في يوم العمل هذا.",
+    settingsGroup_language: "اللغة",
+    settingsGroup_restaurant: "المطعم",
+    settingsGroup_team: "الفريق والصلاحيات",
+    settingsGroup_sales: "المبيعات والدفع",
+    settingsGroup_cash: "الوردية والنقدية",
+    settingsGroup_print: "الطباعة والمطبخ",
+    settingsGroup_online: "الطلب عبر الإنترنت",
+    settingsSearchPlaceholder: "ابحث في الإعدادات",
+    settingsLanguageHint: "اختر لغة النظام بالكامل.",
+    settingsTablesTitle: "الطاولات",
+    settingsQrTitle: "رموز QR للطاولات",
+    settingsQrHint: "اضغط على الطاولات التي تريد طباعتها. تُطبع كل طاولة في صفحة مستقلة.",
+    qrSelectAll: "تحديد الكل",
+    qrClear: "مسح",
+    qrSelectedCount: "تم تحديد {{n}}",
+    qrPrintSelected: "طباعة المحدد",
+    qrDownloadSelected: "تنزيل المحدد",
+    qrBatchTitle: "رموز QR للطاولات",
+    navHintTables: "تبحث عن عدد الطاولات أو رموز QR؟ ستجدها في الإعدادات › المطعم.",
+    dashSec_sales: "المبيعات",
+    dashSec_employees: "الموظفون",
+    dashSec_shifts: "الورديات",
     cdOpened: "بدأت بـ",
     cdReceived: "النقدية المستلمة",
     cdPaidOut: "النقدية المصروفة",
@@ -3034,6 +3078,10 @@ function POSPrototype({ tenantId }) {
   const [bootCache] = useState(() => readBoot(tenantId));
   const [tenantStatus, setTenantStatus] = useState(null); // { status, paid_until, days_remaining, restaurant_name } | null while loading
   const [renewalNoticeDismissed, setRenewalNoticeDismissed] = useState(false);
+  const [settingsGroup, setSettingsGroup] = useState("language"); // Settings hub: which group is open
+  const [settingsQuery, setSettingsQuery] = useState("");
+  const [dashSection, setDashSection] = useState(null); // Dashboard: "sales" | "employees" | "shifts"
+  const [qrPick, setQrPick] = useState({}); // Settings: which table QR codes are ticked for printing
   const [view, setView] = useState("order"); // "order" | "menu" | "stock" | "receipts" | "customers" | "shift"
   const [active, setActive] = useState("Mains");
   // Empty until the real menu is read. The starter menu below is only used for a restaurant the
@@ -4249,8 +4297,15 @@ function POSPrototype({ tenantId }) {
     syncSet("shift-hours-config", JSON.stringify(next), true, t("syncLabelSettings"));
   };
 
+  const gatedTabsNow = useMemo(() => {
+    const g = new Set(pinGatedTabs);
+    if (g.has("staff")) g.add("dashboard");
+    if (g.has("delivery")) g.add("settings");
+    return [...g];
+  }, [pinGatedTabs]);
   const togglePinGatedTab = (key) => {
-    const next = pinGatedTabs.includes(key) ? pinGatedTabs.filter((k) => k !== key) : [...pinGatedTabs, key];
+    const legacy = key === "dashboard" ? "staff" : key === "settings" ? "delivery" : null;
+    const next = gatedTabsNow.includes(key) ? pinGatedTabs.filter((k) => k !== key && k !== legacy) : [...pinGatedTabs, key];
     setPinGatedTabs(next);
     syncSet("tab-access-config", JSON.stringify({ pinGated: next }), true, t("syncLabelSettings"));
   };
@@ -4268,7 +4323,7 @@ function POSPrototype({ tenantId }) {
   // tabs open normally for them — the PIN prompt is only ever shown to non-manager staff, and only
   // once per gated tab per sitting (see unlockedTabs, cleared on clock-out in finishClockOut).
   const handleTabClick = (key) => {
-    if (hasFeature("tabAccessControl") && pinGatedTabs.includes(key) && !isManager && !unlockedTabs.has(key)) {
+    if (hasFeature("tabAccessControl") && gatedTabsNow.includes(key) && !isManager && !unlockedTabs.has(key)) {
       setTabPinPrompt(key);
       setTabPinInput("");
       setTabPinError(false);
@@ -4392,7 +4447,11 @@ function POSPrototype({ tenantId }) {
   // Defense in depth: if package-gated tabs are open when the admin downgrades this restaurant's
   // package mid-session, don't leave a now-disallowed screen up — bounce back to Order.
   const PACKAGE_GATED_VIEWS = ["menu", "stock", "tables", "delivery", "website", "receipts", "expenses", "dashboard", "customers", "shift", "closeday", "staff"];
-  const tabStillAllowed = (key) => (key === "delivery" ? hasFeature("onlineOrderingLink") || hasFeature("deliveryZones") : key === "website" ? hasFeature("onlineOrderingLink") : key === "closeday" ? hasFeature("shift") : hasFeature(key));
+  const tabStillAllowed = (key) => (key === "dashboard" ? hasFeature("dashboard") || hasFeature("staff") : key === "delivery" ? hasFeature("onlineOrderingLink") || hasFeature("deliveryZones") : key === "website" ? hasFeature("onlineOrderingLink") : key === "closeday" ? hasFeature("shift") : hasFeature(key));
+  useEffect(() => {
+    if (view === "delivery" || view === "website") { setSettingsGroup("online"); setView("settings"); }
+    else if (view === "staff") { setDashSection("shifts"); setView("dashboard"); }
+  }, [view]);
   useEffect(() => {
     if (PACKAGE_GATED_VIEWS.includes(view) && tenantStatus?.features && !tabStillAllowed(view)) setView("order");
   }, [view, tenantStatus?.features]);
@@ -4401,8 +4460,8 @@ function POSPrototype({ tenantId }) {
   // sitting (clocking out doesn't reset it), so without this, a non-manager who clocks in right
   // after someone was looking at a gated tab would land straight on it, PIN prompt never shown.
   useEffect(() => {
-    if (hasFeature("tabAccessControl") && pinGatedTabs.includes(view) && !isManager && !unlockedTabs.has(view)) setView("order");
-  }, [view, isManager, pinGatedTabs, unlockedTabs, tenantStatus?.features]);
+    if (hasFeature("tabAccessControl") && gatedTabsNow.includes(view) && !isManager && !unlockedTabs.has(view)) setView("order");
+  }, [view, isManager, gatedTabsNow, unlockedTabs, tenantStatus?.features]);
 
   // Resolves a table id ("1", "2", ...) to its display name — a custom name if the operator set
   // one, otherwise "Table N". `null` means Takeaway/Delivery, the original non-table flow.
@@ -9308,6 +9367,652 @@ function POSPrototype({ tenantId }) {
     );
   }
 
+  const slotStoreLink = (
+<>
+          {hasFeature("onlineOrderingLink") && (
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("storeLinkTitle")}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("storeLinkSubtitle")}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 14px", flexWrap: "wrap" }}>
+              <div style={{ flex: 1, minWidth: 200, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", color: "var(--text-muted)", wordBreak: "break-all" }}>{storeOrderUrl()}</div>
+              <button onClick={copyStoreLink} style={{ padding: "8px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 12.5, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>
+                {storeLinkCopied ? t("linkCopied") : t("copyLink")}
+              </button>
+            </div>
+            <div style={{ fontSize: 11, color: COLORS.red, marginTop: 8 }}>{t("storeLinkNote")}</div>
+          </div>
+          )}
+</>
+  );
+
+  const slotCallCenterLink = (
+<>
+          {hasFeature("onlineOrderingLink") && (
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("callCenterLinkTitle")}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("callCenterLinkSubtitle")}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 14px", flexWrap: "wrap" }}>
+              <div style={{ flex: 1, minWidth: 200, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", color: "var(--text-muted)", wordBreak: "break-all" }}>{callCenterUrl()}</div>
+              <button onClick={copyCallCenterLink} style={{ padding: "8px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 12.5, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>
+                {callCenterLinkCopied ? t("linkCopied") : t("copyLink")}
+              </button>
+            </div>
+            <div style={{ fontSize: 11, color: COLORS.red, marginTop: 8 }}>{t("callCenterLinkNote")}</div>
+          </div>
+          )}
+</>
+  );
+
+  const slotZonesShare = (
+<>
+          {hasFeature("deliveryZones") && (
+          <>
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("deliveryZonesTitle")}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("deliveryZonesSubtitle")}</div>
+          </div>
+
+          <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+            <input type="text" value={newZoneLabel} onChange={(e) => setNewZoneLabel(e.target.value)} placeholder={t("zoneLabelPlaceholder")} className="field" style={{ flex: 2, minWidth: 160 }} />
+            <input type="number" min={0} step="0.01" value={newZoneFee} onChange={(e) => setNewZoneFee(e.target.value)} placeholder={t("zoneFee")} className="field" style={{ flex: 1, minWidth: 100 }} />
+            <button onClick={addDeliveryZone} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addZone")}</button>
+          </div>
+
+          {!deliveryZonesLoaded ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+          ) : deliveryZones.length === 0 ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noZonesYet")}</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {deliveryZones.map((zone) => (
+                <div key={zone.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px", flexWrap: "wrap", gap: 8 }}>
+                  {editingZoneId === zone.id ? (
+                    <>
+                      <div style={{ display: "flex", gap: 8, flex: 1, minWidth: 200 }}>
+                        <input type="text" value={editingZoneLabel} onChange={(e) => setEditingZoneLabel(e.target.value)} className="field" style={{ flex: 2 }} />
+                        <input type="number" min={0} step="0.01" value={editingZoneFee} onChange={(e) => setEditingZoneFee(e.target.value)} className="field" style={{ flex: 1 }} />
+                      </div>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button onClick={saveEditZone} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "none", background: theme.primary, color: "#FBF8F2", cursor: "pointer" }}>{t("apply")}</button>
+                        <button onClick={() => setEditingZoneId(null)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("cancel")}</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ fontSize: 13.5 }}>
+                        {zone.label} <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5 }}>{money(zone.fee)}</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button onClick={() => startEditZone(zone)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("editZone")}</button>
+                        <button onClick={() => removeDeliveryZone(zone)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("removeZone")}</button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("deliveryAgentShareTitle")}</div>
+            <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>{t("deliveryAgentShareSubtitle")}</div>
+            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+              <button
+                onClick={() => setDeliveryFeeRetentionMode("percentage")}
+                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${deliveryFeeRetentionMode === "percentage" ? theme.secondary : "var(--border)"}`, background: deliveryFeeRetentionMode === "percentage" ? "rgba(176,141,87,0.18)" : "transparent", color: deliveryFeeRetentionMode === "percentage" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+              >
+                {t("retentionModePercentage")}
+              </button>
+              <button
+                onClick={() => setDeliveryFeeRetentionMode("fixed")}
+                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${deliveryFeeRetentionMode === "fixed" ? theme.secondary : "var(--border)"}`, background: deliveryFeeRetentionMode === "fixed" ? "rgba(176,141,87,0.18)" : "transparent", color: deliveryFeeRetentionMode === "fixed" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+              >
+                {t("retentionModeFixed")}
+              </button>
+            </div>
+            {deliveryFeeRetentionMode === "percentage" ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={deliveryFeeRetentionPercent}
+                  onChange={(e) => setDeliveryFeeRetentionPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                  className="field"
+                  style={{ width: 90 }}
+                />
+                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>%</span>
+              </div>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={deliveryFeeRetentionFixed}
+                  onChange={(e) => setDeliveryFeeRetentionFixed(Math.max(0, Number(e.target.value) || 0))}
+                  className="field"
+                  style={{ width: 110 }}
+                />
+                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("perDeliveryLabel")}</span>
+              </div>
+            )}
+          </div>
+          </>
+          )}
+</>
+  );
+
+  const slotRiderReport = (
+<>
+          {hasFeature("teamTracking") && (
+          <div style={{ marginTop: 32 }}>
+            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("riderReportTitle")}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("riderReportSubtitle")}</div>
+            {riderReportRiders.length === 0 ? (
+              <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("riderReportNoRiders")}</div>
+            ) : (
+              <>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
+                  {riderReportRiders.map((p) => {
+                    const on = riderReportSelected.some((x) => x.id === p.id);
+                    return (
+                      <button
+                        key={p.id}
+                        onClick={() => setRiderReportIds(on ? riderReportSelected.filter((x) => x.id !== p.id).map((x) => x.id) : [...riderReportSelected.map((x) => x.id), p.id])}
+                        style={{ padding: "7px 14px", borderRadius: 999, border: `1px solid ${on ? theme.secondary : "var(--border)"}`, background: on ? "rgba(176,141,87,0.18)" : "transparent", color: on ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: on ? 600 : 400, cursor: "pointer" }}
+                      >
+                        {on ? "✓ " : ""}{p.name}
+                        {p.orders > 0 && <span style={{ marginLeft: 6, fontSize: 10.5, background: theme.secondary, color: COLORS.ink, borderRadius: 999, padding: "1px 6px" }}>{p.orders}</span>}
+                      </button>
+                    );
+                  })}
+                  <button onClick={() => setRiderReportIds(riderReportSelected.length === riderReportRiders.length ? [] : riderReportRiders.map((p) => p.id))} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>
+                    {riderReportSelected.length === riderReportRiders.length ? t("riderReportClear") : t("riderReportSelectAll")}
+                  </button>
+                  <button
+                    onClick={printRiderReport}
+                    disabled={riderReportPrintable.length === 0}
+                    style={{ marginLeft: "auto", padding: "9px 18px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600, cursor: riderReportPrintable.length === 0 ? "default" : "pointer", opacity: riderReportPrintable.length === 0 ? 0.45 : 1 }}
+                  >
+                    {t("riderReportPrint")}
+                  </button>
+                </div>
+
+                {riderReportSelected.length === 0 && <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("riderReportSelectOne")}</div>}
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  {riderReportSelected.map((p) => {
+                    const rows = riderReportRowsOf(p);
+                    return (
+                      <div key={p.id} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+                        <div style={{ padding: "12px 16px", fontSize: 15, fontWeight: 600, background: "rgba(176,141,87,0.08)" }}>{p.name}</div>
+                        {rows.length === 0 ? (
+                          <div style={{ padding: "12px 16px", fontSize: 13, color: "var(--text-faint)" }}>{t("riderReportEmpty", { name: p.name })}</div>
+                        ) : (
+                          <>
+                            {rows.map(({ r, fee, amount, method }, i) => (
+                              <div key={r.id || `${r.timestamp}-${i}`} style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "12px 16px", borderTop: "1px solid var(--border)" }}>
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontSize: 11, color: "var(--text-faint)", marginBottom: 2 }}>
+                                    {t("ticketNumber", { n: r.ticketNo })} · {new Date(r.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · {method}
+                                  </div>
+                                  <div style={{ fontSize: 14, fontWeight: 600 }}>{r.customer?.name || t("riderReportNoName")}{r.customer?.phone ? <span style={{ fontWeight: 400, color: "var(--text-muted)", fontSize: 12 }}> · {r.customer.phone}</span> : null}</div>
+                                  {r.customer?.address && <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 2 }}>{r.customer.address}</div>}
+                                </div>
+                                <div style={{ textAlign: "right", flexShrink: 0, fontFamily: "IBM Plex Mono, monospace" }}>
+                                  <div style={{ fontSize: 14, fontWeight: 600 }}>{money(amount)}</div>
+                                  <div style={{ fontSize: 11.5, color: theme.secondaryLight, marginTop: 2 }}>+ {money(fee)}</div>
+                                </div>
+                              </div>
+                            ))}
+                            <div style={{ borderTop: "1px solid var(--border)", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 4, fontSize: 13, background: "rgba(176,141,87,0.07)" }}>
+                              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{t("riderReportOrders")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{rows.length}</span></div>
+                              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, paddingTop: 6, borderTop: "1px dashed var(--border)" }}><span>{t("deliveryReconciliationCash")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(p.cashTotal)}</span></div>
+                              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{t("riderReportRiderShare")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(p.feesTotal)}</span></div>
+                              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 14.5, marginTop: 4 }}><span>{p.net < 0 ? t("deliveryReconciliationOwedToAgent") : t("deliveryReconciliationOwed")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(Math.abs(p.net))}</span></div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+          )}
+</>
+  );
+
+  const slotEmployeeAdd = (
+<>
+          <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
+            <input type="text" value={newStaffName} onChange={(e) => setNewStaffName(e.target.value)} placeholder={t("yourNamePlaceholder")} className="field" style={{ flex: 1, minWidth: 140 }} />
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={4}
+              value={newStaffPin}
+              onChange={(e) => setNewStaffPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder={t("choosePinPlaceholder")}
+              className="field"
+              style={{ width: 160, fontFamily: "IBM Plex Mono, monospace" }}
+            />
+            <button onClick={addStaffMember} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addEmployee")}</button>
+          </div>
+</>
+  );
+
+  const slotEmployeeList = (
+<>
+          {!employeesLoaded ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 28 }}>
+              {employees.map((emp) => (
+                <div key={emp.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: `1px solid ${currentEmployee?.id === emp.id ? theme.secondary : "var(--border)"}`, borderRadius: 10, padding: "12px 16px", flexWrap: "wrap", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 30, height: 30, borderRadius: "50%", background: "#3A2A2D", color: theme.secondaryLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, fontFamily: "IBM Plex Mono, monospace" }}>
+                      {initials(emp.name)}
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 500, display: "flex", alignItems: "center", gap: 6 }}>
+                        {emp.name}
+                        <span style={{ fontSize: 9.5, padding: "2px 6px", borderRadius: 999, background: (emp.role || "manager") !== "staff" ? "rgba(176,141,87,0.18)" : "var(--track)", color: (emp.role || "manager") !== "staff" ? theme.secondaryLight : "var(--text-muted)", fontWeight: 600 }}>
+                          {(emp.role || "manager") !== "staff" ? t("roleManager") : t("roleStaff")}
+                        </span>
+                      </div>
+                      {currentEmployee?.id === emp.id && <div style={{ fontSize: 10.5, color: theme.secondaryLight }}>{t("currentlyClockedIn")}</div>}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    {isManager && (
+                      <button onClick={() => toggleEmployeeRole(emp)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>
+                        {(emp.role || "manager") !== "staff" ? t("makeStaff") : t("makeManager")}
+                      </button>
+                    )}
+                    {currentEmployee?.id === emp.id ? (
+                      editingPinId === emp.id ? (
+                        <>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={4}
+                            value={editingPinValue}
+                            onChange={(e) => setEditingPinValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                            className="field"
+                            style={{ width: 90, fontFamily: "IBM Plex Mono, monospace" }}
+                          />
+                          <button onClick={() => saveEditedPin(emp.id)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "none", background: theme.primary, color: "#FBF8F2", cursor: "pointer" }}>{t("apply")}</button>
+                        </>
+                      ) : (
+                        <button onClick={() => { setEditingPinId(emp.id); setEditingPinValue(emp.pin); }} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("editPin")}</button>
+                      )
+                    ) : (
+                      <span style={{ fontSize: 11.5, color: "#5A5F6A", fontFamily: "IBM Plex Mono, monospace" }}>••••</span>
+                    )}
+                    <button onClick={() => removeStaffMember(emp.id)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("removeEmployee")}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+</>
+  );
+
+  const slotLeaderboard = (
+<>
+          <div style={{ fontSize: 12, color: "var(--text-faint)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>{t("leaderboardTitle")}</div>
+          {!shiftLogLoaded ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)", marginBottom: 28 }}>{t("loading")}</div>
+          ) : leaderboard.length === 0 ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)", marginBottom: 28 }}>{t("noLeaderboardData")}</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 28 }}>
+              {leaderboard.map((entry, i) => (
+                <div key={entry.name + i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 12, color: "var(--text-faint)", fontFamily: "IBM Plex Mono, monospace", width: 16 }}>{i + 1}</span>
+                    <span style={{ fontSize: 13.5 }}>{entry.name}</span>
+                  </div>
+                  <div style={{ display: "flex", gap: 14, fontSize: 12, color: "var(--text-muted)" }}>
+                    <span>{tCount("orderCount", entry.orders)}</span>
+                    <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace" }}>{money(entry.revenue)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+</>
+  );
+
+  const slotRoster = hasFeature("teamTracking") && isManager ? (
+<>
+              <div style={{ marginBottom: 20 }}>
+                <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("teamRosterTitle")}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>{t("teamRosterSubtitle")}</div>
+                <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
+                  <input type="text" value={newDutyName} onChange={(e) => setNewDutyName(e.target.value)} placeholder={t("newTeamMemberPlaceholder")} className="field" style={{ flex: 1, minWidth: 140 }} />
+                  <select value={newDutyRole} onChange={(e) => setNewDutyRole(e.target.value)} className="field" style={{ width: 140 }}>
+                    <option value="waiter">{t("roleWaiter")}</option>
+                    <option value="delivery">{t("roleDelivery")}</option>
+                  </select>
+                  <button onClick={addDutyMember} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addTeamMember")}</button>
+                </div>
+
+                {!dutyRosterLoaded ? (
+                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+                ) : dutyRoster.length === 0 ? (
+                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noTeamMembersYet")}</div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {dutyRoster.map((m) => (
+                      <div key={m.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "10px 16px", flexWrap: "wrap", gap: 8 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#2A2E3A", color: "#B0A8E3", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10.5, fontWeight: 600, fontFamily: "IBM Plex Mono, monospace" }}>
+                            {initials(m.name)}
+                          </div>
+                          <div style={{ fontSize: 13.5, display: "flex", alignItems: "center", gap: 6 }}>
+                            {m.name}
+                            <span style={{ fontSize: 9.5, padding: "2px 6px", borderRadius: 999, background: "#2A2E3A", color: "#B0A8E3", fontWeight: 600 }}>
+                              {m.role === "delivery" ? t("roleDelivery") : t("roleWaiter")}
+                            </span>
+                          </div>
+                        </div>
+                        <button onClick={() => removeDutyMember(m)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("removeTeamMember")}</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+</>
+  ) : null;
+
+  const slotPerformance = hasFeature("teamTracking") && isManager ? (
+<>
+              <div style={{ marginBottom: 20 }}>
+                <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("teamPerformanceTitle")}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>{t("teamPerformanceSubtitle")}</div>
+                {teamPerformance.length === 0 ? (
+                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noTeamMembersYet")}</div>
+                ) : teamPerformance.every((p) => p.orders === 0) ? (
+                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noTeamPerformanceYet")}</div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {teamPerformance.filter((p) => p.orders > 0).sort((a, b) => b.revenue - a.revenue).map((p) => (
+                      <div key={p.id} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                          <div style={{ fontSize: 13.5, display: "flex", alignItems: "center", gap: 6 }}>
+                            {p.name}
+                            <span style={{ fontSize: 9.5, padding: "2px 6px", borderRadius: 999, background: "#2A2E3A", color: "#B0A8E3", fontWeight: 600 }}>
+                              {p.role === "delivery" ? t("roleDelivery") : t("roleWaiter")}
+                            </span>
+                          </div>
+                          <div style={{ display: "flex", gap: 14, fontSize: 12, color: "var(--text-muted)" }}>
+                            <span>{tCount("orderCount", p.orders)}</span>
+                            <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace" }}>{money(p.revenue)}</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => setExpandedDutyId(expandedDutyId === p.id ? null : p.id)}
+                          style={{ fontSize: 11, color: theme.secondaryLight, background: "none", border: "none", cursor: "pointer", padding: 0, marginTop: 8, fontFamily: "IBM Plex Mono, monospace" }}
+                        >
+                          {expandedDutyId === p.id ? t("hideAssignedOrders") : t("viewAssignedOrders", { n: p.tickets.length })}
+                        </button>
+                        {expandedDutyId === p.id && (
+                          <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+                            {p.tickets.map((tk, i) => (
+                              <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--text-muted)", fontFamily: "IBM Plex Mono, monospace" }}>
+                                <span>{t("ticketHash", { n: tk.ticketNo })} &middot; {new Date(tk.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                                <span>{money(tk.total)}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+</>
+  ) : null;
+
+  const slotOpenShifts = (
+<>
+          {isManager && (
+            <div style={{ marginBottom: 24 }}>
+              <div style={{ fontSize: 12, color: "var(--text-faint)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>{t("openShiftsTitle")}</div>
+              {!openShiftsLoaded ? (
+                <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+              ) : openShiftsList.length === 0 ? (
+                <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noOpenShifts")}</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {openShiftsList.map((s) => (
+                    <button
+                      key={s.employeeId}
+                      onClick={() => openShiftDetail(s)}
+                      title={t("viewShiftDetailTooltip")}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: `1px solid ${theme.secondary}`, borderRadius: 8, padding: "10px 14px", flexWrap: "wrap", gap: 6, width: "100%", textAlign: isRtl ? "right" : "left", font: "inherit", color: "inherit", cursor: "pointer" }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#9FCB8E", display: "inline-block", flexShrink: 0 }} />
+                        <div>
+                          <div style={{ fontSize: 13 }}>{s.employeeName}</div>
+                          <div style={{ fontSize: 11, color: "var(--text-faint)" }}>{t("openShiftSince", { time: new Date(s.clockIn).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) })}</div>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                        {t("shiftHistoryLine", { orders: s.orders, revenue: money(s.revenue), hours: formatDuration(nowTick - new Date(s.clockIn).getTime()) })}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+</>
+  );
+
+  const slotDayCheck = (
+<>
+          {isManager && (() => {
+            const day = dayCheckDate || businessDateForTimestamp(new Date().toISOString(), shiftHoursConfig);
+            const dayPeriod = ledger.period(day, day);
+            const loadedAll = !!dayPeriod;
+            const dayReceipts = dayPeriod ? dayPeriod.completed : [];
+            const shiftsForCheck = ledger.allShifts();
+            const rowsByKey = new Map();
+            const orphan = { key: "none", name: null, clockIn: "9999", orders: 0, cash: 0, other: 0, total: 0, names: new Set() };
+            dayReceipts.forEach((r) => {
+              const sh = shiftsForCheck.find((x) => x.employeeId === r.servedBy?.id && r.timestamp >= x.clockIn && (!x.clockOut || r.timestamp <= x.clockOut));
+              const target = sh ? rowsByKey.get(sh.key) || rowsByKey.set(sh.key, { ...sh, orders: 0, cash: 0, other: 0, total: 0 }).get(sh.key) : orphan;
+              const amts = receiptMethodAmounts(r);
+              const cash = amts.filter((a) => a.method === "cash").reduce((sum, a) => sum + a.amount, 0);
+              target.orders += 1;
+              target.cash += cash;
+              target.other += r.total - cash;
+              target.total += r.total;
+              if (!sh) target.names.add(r.servedBy?.name || "—");
+            });
+            const rows = [...rowsByKey.values()].sort((a, b) => a.clockIn.localeCompare(b.clockIn));
+            const sumOf = (f) => [...rows, orphan].reduce((sum, r) => sum + r[f], 0);
+            const timeFmt = { hour: "numeric", minute: "2-digit" };
+            const dateTimeFmt = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+            const cell = { fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5, textAlign: "right" };
+            return (
+              <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
+                  <div style={{ fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600 }}>{t("dayCheckTitle")}</div>
+                  <DayPickerButton value={day} maxDate={todayLocalStr()} isRtl={isRtl} theme={theme} onChange={setDayCheckDate} />
+                </div>
+                <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 12, lineHeight: 1.5 }}>{t("dayCheckHint")}</div>
+                {!loadedAll ? (
+                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+                ) : dayReceipts.length === 0 ? (
+                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("dayCheckEmpty")}</div>
+                ) : (
+                  <div style={{ overflowX: "auto" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "minmax(150px, 1fr) 56px 84px 96px 92px", gap: "6px 10px", alignItems: "center", minWidth: 480 }}>
+                      <div />
+                      {["dayCheckOrders", "dayCheckCash", "dayCheckOther", "dayCheckTotal"].map((k) => (
+                        <div key={k} style={{ fontSize: 10.5, color: "var(--text-muted)", textAlign: "right", textTransform: "uppercase", letterSpacing: 0.3 }}>{t(k)}</div>
+                      ))}
+                      {rows.map((r) => (
+                        <React.Fragment key={r.key}>
+                          <div>
+                            <div style={{ fontSize: 13 }}>
+                              {r.name}
+                              {r.auto && <span title={t("shiftAutoClosedHint")} style={{ marginInlineStart: 6, fontSize: 10, color: "#E3C98A", border: "1px solid #E3C98A", borderRadius: 20, padding: "1px 6px" }}>{t("shiftAutoClosedBadge")}</span>}
+                            </div>
+                            <div style={{ fontSize: 10.5, color: "var(--text-faint)" }}>
+                              {new Date(r.clockIn).toLocaleString(isRtl ? "ar-EG" : "en-US", dateTimeFmt)} &ndash; {r.clockOut ? new Date(r.clockOut).toLocaleString(isRtl ? "ar-EG" : "en-US", timeFmt) : t("openShiftOngoingLabel")}
+                            </div>
+                          </div>
+                          <div style={cell}>{r.orders}</div>
+                          <div style={cell}>{money(r.cash)}</div>
+                          <div style={cell}>{money(r.other)}</div>
+                          <div style={cell}>{money(r.total)}</div>
+                        </React.Fragment>
+                      ))}
+                      {orphan.orders > 0 && (
+                        <React.Fragment>
+                          <div title={t("dayCheckNoShiftHint")}>
+                            <div style={{ fontSize: 13, color: "#E3C98A" }}>{t("dayCheckNoShift")}</div>
+                            <div style={{ fontSize: 10.5, color: "var(--text-faint)" }}>{[...orphan.names].join(", ")}</div>
+                          </div>
+                          <div style={{ ...cell, color: "#E3C98A" }}>{orphan.orders}</div>
+                          <div style={{ ...cell, color: "#E3C98A" }}>{money(orphan.cash)}</div>
+                          <div style={{ ...cell, color: "#E3C98A" }}>{money(orphan.other)}</div>
+                          <div style={{ ...cell, color: "#E3C98A" }}>{money(orphan.total)}</div>
+                        </React.Fragment>
+                      )}
+                      <div style={{ fontSize: 13, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{t("dayCheckTotal")}</div>
+                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{sumOf("orders")}</div>
+                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{money(sumOf("cash"))}</div>
+                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{money(sumOf("other"))}</div>
+                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8, color: theme.secondaryLight }}>{money(sumOf("total"))}</div>
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 8 }}>{t("dayCheckMatches")}</div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+</>
+  );
+
+  const slotShiftHistory = (
+<>
+          <div style={{ fontSize: 12, color: "var(--text-faint)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>{t("shiftHistoryTitle")}</div>
+          {!shiftLogLoaded ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+          ) : recentShiftLog.length === 0 ? (
+            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noShiftHistory")}</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {recentShiftLog.map((s) => {
+                const live = shiftLiveStats(s);
+                const shownOrders = live ? live.orders : s.orders;
+                const shownRevenue = live ? live.revenue : s.revenue;
+                const split = live ? allMethods.filter((m) => live.byMethod[m.id] > 0).map((m) => `${t(`payment_${m.id}`)} ${money(live.byMethod[m.id])}`).join(" · ") : "";
+                return (
+                <button
+                  key={s.id}
+                  onClick={() => isManager && openShiftDetail(s)}
+                  disabled={!isManager}
+                  title={isManager ? t("viewShiftDetailTooltip") : undefined}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", flexWrap: "wrap", gap: 6, width: "100%", textAlign: isRtl ? "right" : "left", font: "inherit", color: "inherit", cursor: isManager ? "pointer" : "default" }}
+                >
+                  <div>
+                    <div style={{ fontSize: 13 }}>
+                      {s.employeeName}
+                      {s.autoClosed && <span title={t("shiftAutoClosedHint")} style={{ marginInlineStart: 6, fontSize: 10, color: "#E3C98A", border: "1px solid #E3C98A", borderRadius: 20, padding: "1px 6px" }}>{t("shiftAutoClosedBadge")}</span>}
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--text-faint)" }}>{new Date(s.clockIn).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} &ndash; {new Date(s.clockOut).toLocaleString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })}</div>
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)", textAlign: isRtl ? "left" : "right" }}>
+                    <div>{t("shiftHistoryLine", { orders: shownOrders, revenue: money(shownRevenue), hours: formatDuration(new Date(s.clockOut) - new Date(s.clockIn)) })}</div>
+                    {split && <div style={{ fontSize: 10.5, color: "var(--text-faint)", marginTop: 2 }}>{split}</div>}
+                    {typeof s.countedCash === "number" && (
+                      <div style={{ fontSize: 10.5, color: "var(--text-faint)", marginTop: 2 }}>
+                        {t("shiftCashLine", { opening: money(s.openingCash || 0), counted: money(s.countedCash), expected: money(s.expectedCash || 0) })}
+                        {" · "}
+                        <span style={{ color: s.cashVariance === 0 ? "#9FCB8E" : "#E3A79C", fontWeight: 600 }}>{s.cashVariance === 0 ? t("varianceMatch") : `${s.cashVariance > 0 ? "+" : ""}${money(s.cashVariance)}`}</span>
+                      </div>
+                    )}
+                    {typeof s.previousCount === "number" && s.previousCount !== s.openingCash && (
+                      <div style={{ fontSize: 10.5, color: "#E3C98A", marginTop: 2 }}>{t("handoverMismatch", { opening: money(s.openingCash || 0), previous: money(s.previousCount) })}</div>
+                    )}
+                  </div>
+                </button>
+                );
+              })}
+            </div>
+          )}
+</>
+  );
+
+  const slotWebsite = (
+          <WebsiteSettingsPanel
+            tenantId={tenantId}
+            isRtl={isRtl}
+            isMobile={isMobile}
+            theme={theme}
+            brand={{ name: restaurantName, logo: logoUrl, primary: primaryColor, secondary: secondaryColor }}
+            loadKey={async (key) => {
+              try {
+                const r = await getSharedWithRetry(storage, key);
+                return r?.value ? JSON.parse(r.value) : null;
+              } catch (e) {
+                return null;
+              }
+            }}
+            saveKey={(key, obj) => syncSet(key, JSON.stringify(obj), true, t("syncLabelSettings"))}
+            resizeImage={resizeImageToDataUrl}
+            flashNotice={flashNotice}
+            copyText={copyTextToClipboard}
+          />
+  );
+
+  const slotTableCount = (
+<>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 22 }}>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>{t("numberOfTablesLabel")}</div>
+                <input
+                  type="number"
+                  min={0}
+                  max={200}
+                  value={tableCount}
+                  onChange={(e) => setTableCount(Math.max(0, Math.min(200, Number(e.target.value) || 0)))}
+                  className="field"
+                  style={{ width: 80 }}
+                />
+              </div>
+</>
+  );
+
+  // ===== Redesign: Settings hub, Dashboard sections =====
+  const SETTINGS_GROUPS = ["language", "restaurant", "team", "sales", "cash", "print", "online"].filter((g) => g !== "online" || hasFeature("onlineOrderingLink"));
+  const settingsGroupNow = SETTINGS_GROUPS.includes(settingsGroup) ? settingsGroup : "language";
+  const showSet = (group, hay) => {
+    const q = settingsQuery.trim().toLowerCase();
+    if (!q) return settingsGroupNow === group;
+    const text = String(hay || "").toLowerCase();
+    return q.split(/\s+/).every((w) => text.includes(w));
+  };
+  const dashSections = [hasFeature("dashboard") && "sales", hasFeature("staff") && "employees", hasFeature("staff") && "shifts"].filter(Boolean);
+  const dashSec = dashSections.includes(dashSection) ? dashSection : dashSections[0] || "sales";
+  const qrSelectedIds = tableIds.filter((id) => qrPick[id]);
+  const printQrFlyers = (ids) => {
+    if (ids.length === 0) return;
+    printViaHiddenFrame(t("qrBatchTitle"), ids.map((id, i) => `<div${i ? ' style="page-break-before:always;"' : ""}>${buildQrFlyerBodyHtml(id)}</div>`).join(""), isRtl);
+  };
+  const downloadQrFlyers = (ids) => {
+    if (ids.length === 0) return;
+    downloadReceiptFile(t("qrBatchTitle"), ids.map((id, i) => `<div${i ? ' style="page-break-before:always;"' : ""}>${buildQrFlyerBodyHtml(id)}</div>`).join(""), isRtl);
+  };
+
   return (
     <div data-theme={uiTheme} dir={isRtl ? "rtl" : "ltr"} lang={lang} style={{ fontFamily: isRtl ? "Tajawal, Inter, sans-serif" : "Inter, sans-serif", background: "var(--bg)", minHeight: "100vh", color: "var(--text-primary)" }}>
       <style>{FONTS}</style>
@@ -9341,9 +10046,9 @@ function POSPrototype({ tenantId }) {
             {!isMobile && <span style={{ fontSize: 12, color: theme.secondaryLight, letterSpacing: 1.5, textTransform: "uppercase" }}>{t("appSubtitle")}</span>}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isMobile ? "100%" : undefined }}>
+        <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isCompact ? "100%" : undefined }}>
           <div style={{ display: "flex", background: "var(--surface)", borderRadius: 999, padding: 3, border: "1px solid var(--border)", flexWrap: isCompact ? "nowrap" : "wrap", overflowX: isCompact ? "auto" : undefined, maxWidth: isCompact ? "100%" : undefined, WebkitOverflowScrolling: "touch" }}>
-            {["order", "menu", "stock", "tables", "delivery", "website", "receipts", "expenses", "dashboard", "customers", "shift", "closeday", "staff", "settings"]
+            {["order", "menu", "stock", "tables", "receipts", "customers", "expenses", "dashboard", "shift", "closeday", "settings"]
               .filter((key) => {
                 if (key === "order" || key === "settings") return true;
                 // "delivery" isn't itself a package feature key — the tab shows if either of its
@@ -9352,12 +10057,13 @@ function POSPrototype({ tenantId }) {
                 if (key === "delivery") return hasFeature("onlineOrderingLink") || hasFeature("deliveryZones");
                 // Close the day isn't its own package feature — it comes with Shift tracking.
                 if (key === "closeday") return hasFeature("shift");
+                if (key === "dashboard") return hasFeature("dashboard") || hasFeature("staff");
                 // The website designer is a manager's tool and comes with the online-ordering link.
                 if (key === "website") return hasFeature("onlineOrderingLink") && isManager;
                 return hasFeature(key);
               })
               .map((key) => {
-                const locked = hasFeature("tabAccessControl") && pinGatedTabs.includes(key) && !isManager && !unlockedTabs.has(key);
+                const locked = hasFeature("tabAccessControl") && gatedTabsNow.includes(key) && !isManager && !unlockedTabs.has(key);
                 const active = view === key && (key !== "order" || activeMenuProfile === null);
                 return (
                   <React.Fragment key={key}>
@@ -11182,6 +11888,15 @@ function POSPrototype({ tenantId }) {
             <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("dashboardSubtitle")}</div>
           </div>
 
+          {dashSections.length > 1 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 18 }}>
+              {dashSections.map((s) => (
+                <button key={s} onClick={() => setDashSection(s)} aria-pressed={dashSec === s} style={{ padding: "7px 16px", borderRadius: 999, border: `1px solid ${dashSec === s ? theme.secondary : "var(--border)"}`, background: dashSec === s ? "rgba(176,141,87,0.18)" : "transparent", color: dashSec === s ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: dashSec === s ? 600 : 400, cursor: "pointer" }}>{t(`dashSec_${s}`)}</button>
+              ))}
+            </div>
+          )}
+          {dashSec === "sales" && hasFeature("dashboard") && (
+          <>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>
             <div style={{ display: "flex", gap: 6 }}>
               <button
@@ -11498,6 +12213,22 @@ function POSPrototype({ tenantId }) {
           </div>
           </>
           )}
+          </>
+          )}
+          {dashSec === "employees" && hasFeature("staff") && (
+            <>
+              {slotLeaderboard}
+              {slotPerformance}
+            </>
+          )}
+          {dashSec === "shifts" && hasFeature("staff") && (
+            <>
+              {slotOpenShifts}
+              {slotDayCheck}
+              {slotShiftHistory}
+            </>
+          )}
+
         </div>
       )}
 
@@ -11896,6 +12627,7 @@ function POSPrototype({ tenantId }) {
             <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("viewingModeSubtitle")}</div>
           </div>
           <button onClick={exitViewingMode} style={{ width: "100%", padding: "13px 0", borderRadius: 8, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{t("exitViewMode")}</button>
+          <div style={{ marginTop: 28 }}>{slotRiderReport}</div>
         </div>
       )}
       {view === "shift" && !viewingOnly && (
@@ -12238,6 +12970,8 @@ function POSPrototype({ tenantId }) {
                 </div>
               )}
 
+              <div style={{ marginTop: 8, marginBottom: 20 }}>{slotRiderReport}</div>
+
               <div style={{ display: "flex", gap: 10 }}>
                 <button onClick={printShiftReport} title={t("printReceiptTooltip")} style={{ flex: 1, padding: "13px 0", borderRadius: 8, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, fontSize: 14, fontWeight: 500, cursor: "pointer" }}>{t("printShiftReport")}</button>
                 <button onClick={downloadShiftReport} title={t("downloadReportTooltip")} style={{ padding: "13px 16px", borderRadius: 8, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>{t("download")}</button>
@@ -12258,18 +12992,7 @@ function POSPrototype({ tenantId }) {
             <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
           ) : (
             <>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 22 }}>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>{t("numberOfTablesLabel")}</div>
-                <input
-                  type="number"
-                  min={0}
-                  max={200}
-                  value={tableCount}
-                  onChange={(e) => setTableCount(Math.max(0, Math.min(200, Number(e.target.value) || 0)))}
-                  className="field"
-                  style={{ width: 80 }}
-                />
-              </div>
+              <div style={{ fontSize: 12, color: "var(--text-faint)", marginBottom: 18 }}>{t("navHintTables")}</div>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}>
                 {tableIds.map((id) => {
@@ -12342,225 +13065,12 @@ function POSPrototype({ tenantId }) {
                             {t("markAsPaid")}
                           </button>
                         )}
-                        {hasFeature("tableQrOrdering") && (
-                          <button
-                            onClick={() => setQrTableId(id)}
-                            style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}
-                          >
-                            {t("qrCode")}
-                          </button>
-                        )}
                       </div>
                     </div>
                   );
                 })}
               </div>
             </>
-          )}
-        </div>
-      )}
-
-      {view === "delivery" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 780 }}>
-          {hasFeature("onlineOrderingLink") && (
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("storeLinkTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("storeLinkSubtitle")}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 14px", flexWrap: "wrap" }}>
-              <div style={{ flex: 1, minWidth: 200, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", color: "var(--text-muted)", wordBreak: "break-all" }}>{storeOrderUrl()}</div>
-              <button onClick={copyStoreLink} style={{ padding: "8px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 12.5, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>
-                {storeLinkCopied ? t("linkCopied") : t("copyLink")}
-              </button>
-            </div>
-            <div style={{ fontSize: 11, color: COLORS.red, marginTop: 8 }}>{t("storeLinkNote")}</div>
-          </div>
-          )}
-
-          {hasFeature("onlineOrderingLink") && (
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("callCenterLinkTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("callCenterLinkSubtitle")}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 14px", flexWrap: "wrap" }}>
-              <div style={{ flex: 1, minWidth: 200, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", color: "var(--text-muted)", wordBreak: "break-all" }}>{callCenterUrl()}</div>
-              <button onClick={copyCallCenterLink} style={{ padding: "8px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 12.5, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>
-                {callCenterLinkCopied ? t("linkCopied") : t("copyLink")}
-              </button>
-            </div>
-            <div style={{ fontSize: 11, color: COLORS.red, marginTop: 8 }}>{t("callCenterLinkNote")}</div>
-          </div>
-          )}
-
-          {hasFeature("deliveryZones") && (
-          <>
-          <div style={{ marginBottom: 12 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("deliveryZonesTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("deliveryZonesSubtitle")}</div>
-          </div>
-
-          <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
-            <input type="text" value={newZoneLabel} onChange={(e) => setNewZoneLabel(e.target.value)} placeholder={t("zoneLabelPlaceholder")} className="field" style={{ flex: 2, minWidth: 160 }} />
-            <input type="number" min={0} step="0.01" value={newZoneFee} onChange={(e) => setNewZoneFee(e.target.value)} placeholder={t("zoneFee")} className="field" style={{ flex: 1, minWidth: 100 }} />
-            <button onClick={addDeliveryZone} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addZone")}</button>
-          </div>
-
-          {!deliveryZonesLoaded ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-          ) : deliveryZones.length === 0 ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noZonesYet")}</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {deliveryZones.map((zone) => (
-                <div key={zone.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px", flexWrap: "wrap", gap: 8 }}>
-                  {editingZoneId === zone.id ? (
-                    <>
-                      <div style={{ display: "flex", gap: 8, flex: 1, minWidth: 200 }}>
-                        <input type="text" value={editingZoneLabel} onChange={(e) => setEditingZoneLabel(e.target.value)} className="field" style={{ flex: 2 }} />
-                        <input type="number" min={0} step="0.01" value={editingZoneFee} onChange={(e) => setEditingZoneFee(e.target.value)} className="field" style={{ flex: 1 }} />
-                      </div>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <button onClick={saveEditZone} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "none", background: theme.primary, color: "#FBF8F2", cursor: "pointer" }}>{t("apply")}</button>
-                        <button onClick={() => setEditingZoneId(null)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("cancel")}</button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div style={{ fontSize: 13.5 }}>
-                        {zone.label} <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5 }}>{money(zone.fee)}</span>
-                      </div>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <button onClick={() => startEditZone(zone)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("editZone")}</button>
-                        <button onClick={() => removeDeliveryZone(zone)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("removeZone")}</button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div style={{ marginTop: 24 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("deliveryAgentShareTitle")}</div>
-            <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>{t("deliveryAgentShareSubtitle")}</div>
-            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-              <button
-                onClick={() => setDeliveryFeeRetentionMode("percentage")}
-                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${deliveryFeeRetentionMode === "percentage" ? theme.secondary : "var(--border)"}`, background: deliveryFeeRetentionMode === "percentage" ? "rgba(176,141,87,0.18)" : "transparent", color: deliveryFeeRetentionMode === "percentage" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-              >
-                {t("retentionModePercentage")}
-              </button>
-              <button
-                onClick={() => setDeliveryFeeRetentionMode("fixed")}
-                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${deliveryFeeRetentionMode === "fixed" ? theme.secondary : "var(--border)"}`, background: deliveryFeeRetentionMode === "fixed" ? "rgba(176,141,87,0.18)" : "transparent", color: deliveryFeeRetentionMode === "fixed" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-              >
-                {t("retentionModeFixed")}
-              </button>
-            </div>
-            {deliveryFeeRetentionMode === "percentage" ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={deliveryFeeRetentionPercent}
-                  onChange={(e) => setDeliveryFeeRetentionPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-                  className="field"
-                  style={{ width: 90 }}
-                />
-                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>%</span>
-              </div>
-            ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={deliveryFeeRetentionFixed}
-                  onChange={(e) => setDeliveryFeeRetentionFixed(Math.max(0, Number(e.target.value) || 0))}
-                  className="field"
-                  style={{ width: 110 }}
-                />
-                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("perDeliveryLabel")}</span>
-              </div>
-            )}
-          </div>
-          </>
-          )}
-
-          {hasFeature("teamTracking") && (
-          <div style={{ marginTop: 32 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("riderReportTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("riderReportSubtitle")}</div>
-            {riderReportRiders.length === 0 ? (
-              <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("riderReportNoRiders")}</div>
-            ) : (
-              <>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
-                  {riderReportRiders.map((p) => {
-                    const on = riderReportSelected.some((x) => x.id === p.id);
-                    return (
-                      <button
-                        key={p.id}
-                        onClick={() => setRiderReportIds(on ? riderReportSelected.filter((x) => x.id !== p.id).map((x) => x.id) : [...riderReportSelected.map((x) => x.id), p.id])}
-                        style={{ padding: "7px 14px", borderRadius: 999, border: `1px solid ${on ? theme.secondary : "var(--border)"}`, background: on ? "rgba(176,141,87,0.18)" : "transparent", color: on ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: on ? 600 : 400, cursor: "pointer" }}
-                      >
-                        {on ? "✓ " : ""}{p.name}
-                        {p.orders > 0 && <span style={{ marginLeft: 6, fontSize: 10.5, background: theme.secondary, color: COLORS.ink, borderRadius: 999, padding: "1px 6px" }}>{p.orders}</span>}
-                      </button>
-                    );
-                  })}
-                  <button onClick={() => setRiderReportIds(riderReportSelected.length === riderReportRiders.length ? [] : riderReportRiders.map((p) => p.id))} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>
-                    {riderReportSelected.length === riderReportRiders.length ? t("riderReportClear") : t("riderReportSelectAll")}
-                  </button>
-                  <button
-                    onClick={printRiderReport}
-                    disabled={riderReportPrintable.length === 0}
-                    style={{ marginLeft: "auto", padding: "9px 18px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600, cursor: riderReportPrintable.length === 0 ? "default" : "pointer", opacity: riderReportPrintable.length === 0 ? 0.45 : 1 }}
-                  >
-                    {t("riderReportPrint")}
-                  </button>
-                </div>
-
-                {riderReportSelected.length === 0 && <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("riderReportSelectOne")}</div>}
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                  {riderReportSelected.map((p) => {
-                    const rows = riderReportRowsOf(p);
-                    return (
-                      <div key={p.id} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
-                        <div style={{ padding: "12px 16px", fontSize: 15, fontWeight: 600, background: "rgba(176,141,87,0.08)" }}>{p.name}</div>
-                        {rows.length === 0 ? (
-                          <div style={{ padding: "12px 16px", fontSize: 13, color: "var(--text-faint)" }}>{t("riderReportEmpty", { name: p.name })}</div>
-                        ) : (
-                          <>
-                            {rows.map(({ r, fee, amount, method }, i) => (
-                              <div key={r.id || `${r.timestamp}-${i}`} style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "12px 16px", borderTop: "1px solid var(--border)" }}>
-                                <div style={{ minWidth: 0 }}>
-                                  <div style={{ fontSize: 11, color: "var(--text-faint)", marginBottom: 2 }}>
-                                    {t("ticketNumber", { n: r.ticketNo })} · {new Date(r.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · {method}
-                                  </div>
-                                  <div style={{ fontSize: 14, fontWeight: 600 }}>{r.customer?.name || t("riderReportNoName")}{r.customer?.phone ? <span style={{ fontWeight: 400, color: "var(--text-muted)", fontSize: 12 }}> · {r.customer.phone}</span> : null}</div>
-                                  {r.customer?.address && <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 2 }}>{r.customer.address}</div>}
-                                </div>
-                                <div style={{ textAlign: "right", flexShrink: 0, fontFamily: "IBM Plex Mono, monospace" }}>
-                                  <div style={{ fontSize: 14, fontWeight: 600 }}>{money(amount)}</div>
-                                  <div style={{ fontSize: 11.5, color: theme.secondaryLight, marginTop: 2 }}>+ {money(fee)}</div>
-                                </div>
-                              </div>
-                            ))}
-                            <div style={{ borderTop: "1px solid var(--border)", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 4, fontSize: 13, background: "rgba(176,141,87,0.07)" }}>
-                              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{t("riderReportOrders")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{rows.length}</span></div>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, paddingTop: 6, borderTop: "1px dashed var(--border)" }}><span>{t("deliveryReconciliationCash")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(p.cashTotal)}</span></div>
-                              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{t("riderReportRiderShare")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(p.feesTotal)}</span></div>
-                              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 14.5, marginTop: 4 }}><span>{p.net < 0 ? t("deliveryReconciliationOwedToAgent") : t("deliveryReconciliationOwed")}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(Math.abs(p.net))}</span></div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
           )}
         </div>
       )}
@@ -12704,356 +13214,6 @@ function POSPrototype({ tenantId }) {
           </div>
         );
       })()}
-
-      {view === "staff" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 780 }}>
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("staffTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("staffSubtitle")}</div>
-          </div>
-
-          <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
-            <input type="text" value={newStaffName} onChange={(e) => setNewStaffName(e.target.value)} placeholder={t("yourNamePlaceholder")} className="field" style={{ flex: 1, minWidth: 140 }} />
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              value={newStaffPin}
-              onChange={(e) => setNewStaffPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-              placeholder={t("choosePinPlaceholder")}
-              className="field"
-              style={{ width: 160, fontFamily: "IBM Plex Mono, monospace" }}
-            />
-            <button onClick={addStaffMember} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addEmployee")}</button>
-          </div>
-
-          {!employeesLoaded ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 28 }}>
-              {employees.map((emp) => (
-                <div key={emp.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: `1px solid ${currentEmployee?.id === emp.id ? theme.secondary : "var(--border)"}`, borderRadius: 10, padding: "12px 16px", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{ width: 30, height: 30, borderRadius: "50%", background: "#3A2A2D", color: theme.secondaryLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, fontFamily: "IBM Plex Mono, monospace" }}>
-                      {initials(emp.name)}
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 14, fontWeight: 500, display: "flex", alignItems: "center", gap: 6 }}>
-                        {emp.name}
-                        <span style={{ fontSize: 9.5, padding: "2px 6px", borderRadius: 999, background: (emp.role || "manager") !== "staff" ? "rgba(176,141,87,0.18)" : "var(--track)", color: (emp.role || "manager") !== "staff" ? theme.secondaryLight : "var(--text-muted)", fontWeight: 600 }}>
-                          {(emp.role || "manager") !== "staff" ? t("roleManager") : t("roleStaff")}
-                        </span>
-                      </div>
-                      {currentEmployee?.id === emp.id && <div style={{ fontSize: 10.5, color: theme.secondaryLight }}>{t("currentlyClockedIn")}</div>}
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    {isManager && (
-                      <button onClick={() => toggleEmployeeRole(emp)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>
-                        {(emp.role || "manager") !== "staff" ? t("makeStaff") : t("makeManager")}
-                      </button>
-                    )}
-                    {currentEmployee?.id === emp.id ? (
-                      editingPinId === emp.id ? (
-                        <>
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={4}
-                            value={editingPinValue}
-                            onChange={(e) => setEditingPinValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                            className="field"
-                            style={{ width: 90, fontFamily: "IBM Plex Mono, monospace" }}
-                          />
-                          <button onClick={() => saveEditedPin(emp.id)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "none", background: theme.primary, color: "#FBF8F2", cursor: "pointer" }}>{t("apply")}</button>
-                        </>
-                      ) : (
-                        <button onClick={() => { setEditingPinId(emp.id); setEditingPinValue(emp.pin); }} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("editPin")}</button>
-                      )
-                    ) : (
-                      <span style={{ fontSize: 11.5, color: "#5A5F6A", fontFamily: "IBM Plex Mono, monospace" }}>••••</span>
-                    )}
-                    <button onClick={() => removeStaffMember(emp.id)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("removeEmployee")}</button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div style={{ fontSize: 12, color: "var(--text-faint)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>{t("leaderboardTitle")}</div>
-          {!shiftLogLoaded ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)", marginBottom: 28 }}>{t("loading")}</div>
-          ) : leaderboard.length === 0 ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)", marginBottom: 28 }}>{t("noLeaderboardData")}</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 28 }}>
-              {leaderboard.map((entry, i) => (
-                <div key={entry.name + i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 12, color: "var(--text-faint)", fontFamily: "IBM Plex Mono, monospace", width: 16 }}>{i + 1}</span>
-                    <span style={{ fontSize: 13.5 }}>{entry.name}</span>
-                  </div>
-                  <div style={{ display: "flex", gap: 14, fontSize: 12, color: "var(--text-muted)" }}>
-                    <span>{tCount("orderCount", entry.orders)}</span>
-                    <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace" }}>{money(entry.revenue)}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {hasFeature("teamTracking") && isManager && (
-            <>
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("teamRosterTitle")}</div>
-                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>{t("teamRosterSubtitle")}</div>
-                <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-                  <input type="text" value={newDutyName} onChange={(e) => setNewDutyName(e.target.value)} placeholder={t("newTeamMemberPlaceholder")} className="field" style={{ flex: 1, minWidth: 140 }} />
-                  <select value={newDutyRole} onChange={(e) => setNewDutyRole(e.target.value)} className="field" style={{ width: 140 }}>
-                    <option value="waiter">{t("roleWaiter")}</option>
-                    <option value="delivery">{t("roleDelivery")}</option>
-                  </select>
-                  <button onClick={addDutyMember} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addTeamMember")}</button>
-                </div>
-
-                {!dutyRosterLoaded ? (
-                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-                ) : dutyRoster.length === 0 ? (
-                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noTeamMembersYet")}</div>
-                ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {dutyRoster.map((m) => (
-                      <div key={m.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "10px 16px", flexWrap: "wrap", gap: 8 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#2A2E3A", color: "#B0A8E3", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10.5, fontWeight: 600, fontFamily: "IBM Plex Mono, monospace" }}>
-                            {initials(m.name)}
-                          </div>
-                          <div style={{ fontSize: 13.5, display: "flex", alignItems: "center", gap: 6 }}>
-                            {m.name}
-                            <span style={{ fontSize: 9.5, padding: "2px 6px", borderRadius: 999, background: "#2A2E3A", color: "#B0A8E3", fontWeight: 600 }}>
-                              {m.role === "delivery" ? t("roleDelivery") : t("roleWaiter")}
-                            </span>
-                          </div>
-                        </div>
-                        <button onClick={() => removeDutyMember(m)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("removeTeamMember")}</button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("teamPerformanceTitle")}</div>
-                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>{t("teamPerformanceSubtitle")}</div>
-                {teamPerformance.length === 0 ? (
-                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noTeamMembersYet")}</div>
-                ) : teamPerformance.every((p) => p.orders === 0) ? (
-                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noTeamPerformanceYet")}</div>
-                ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {teamPerformance.filter((p) => p.orders > 0).sort((a, b) => b.revenue - a.revenue).map((p) => (
-                      <div key={p.id} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px" }}>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                          <div style={{ fontSize: 13.5, display: "flex", alignItems: "center", gap: 6 }}>
-                            {p.name}
-                            <span style={{ fontSize: 9.5, padding: "2px 6px", borderRadius: 999, background: "#2A2E3A", color: "#B0A8E3", fontWeight: 600 }}>
-                              {p.role === "delivery" ? t("roleDelivery") : t("roleWaiter")}
-                            </span>
-                          </div>
-                          <div style={{ display: "flex", gap: 14, fontSize: 12, color: "var(--text-muted)" }}>
-                            <span>{tCount("orderCount", p.orders)}</span>
-                            <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace" }}>{money(p.revenue)}</span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => setExpandedDutyId(expandedDutyId === p.id ? null : p.id)}
-                          style={{ fontSize: 11, color: theme.secondaryLight, background: "none", border: "none", cursor: "pointer", padding: 0, marginTop: 8, fontFamily: "IBM Plex Mono, monospace" }}
-                        >
-                          {expandedDutyId === p.id ? t("hideAssignedOrders") : t("viewAssignedOrders", { n: p.tickets.length })}
-                        </button>
-                        {expandedDutyId === p.id && (
-                          <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
-                            {p.tickets.map((tk, i) => (
-                              <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--text-muted)", fontFamily: "IBM Plex Mono, monospace" }}>
-                                <span>{t("ticketHash", { n: tk.ticketNo })} &middot; {new Date(tk.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })}</span>
-                                <span>{money(tk.total)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {isManager && (
-            <div style={{ marginBottom: 24 }}>
-              <div style={{ fontSize: 12, color: "var(--text-faint)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>{t("openShiftsTitle")}</div>
-              {!openShiftsLoaded ? (
-                <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-              ) : openShiftsList.length === 0 ? (
-                <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noOpenShifts")}</div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  {openShiftsList.map((s) => (
-                    <button
-                      key={s.employeeId}
-                      onClick={() => openShiftDetail(s)}
-                      title={t("viewShiftDetailTooltip")}
-                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: `1px solid ${theme.secondary}`, borderRadius: 8, padding: "10px 14px", flexWrap: "wrap", gap: 6, width: "100%", textAlign: isRtl ? "right" : "left", font: "inherit", color: "inherit", cursor: "pointer" }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#9FCB8E", display: "inline-block", flexShrink: 0 }} />
-                        <div>
-                          <div style={{ fontSize: 13 }}>{s.employeeName}</div>
-                          <div style={{ fontSize: 11, color: "var(--text-faint)" }}>{t("openShiftSince", { time: new Date(s.clockIn).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) })}</div>
-                        </div>
-                      </div>
-                      <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                        {t("shiftHistoryLine", { orders: s.orders, revenue: money(s.revenue), hours: formatDuration(nowTick - new Date(s.clockIn).getTime()) })}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {isManager && (() => {
-            const day = dayCheckDate || businessDateForTimestamp(new Date().toISOString(), shiftHoursConfig);
-            const dayPeriod = ledger.period(day, day);
-            const loadedAll = !!dayPeriod;
-            const dayReceipts = dayPeriod ? dayPeriod.completed : [];
-            const shiftsForCheck = ledger.allShifts();
-            const rowsByKey = new Map();
-            const orphan = { key: "none", name: null, clockIn: "9999", orders: 0, cash: 0, other: 0, total: 0, names: new Set() };
-            dayReceipts.forEach((r) => {
-              const sh = shiftsForCheck.find((x) => x.employeeId === r.servedBy?.id && r.timestamp >= x.clockIn && (!x.clockOut || r.timestamp <= x.clockOut));
-              const target = sh ? rowsByKey.get(sh.key) || rowsByKey.set(sh.key, { ...sh, orders: 0, cash: 0, other: 0, total: 0 }).get(sh.key) : orphan;
-              const amts = receiptMethodAmounts(r);
-              const cash = amts.filter((a) => a.method === "cash").reduce((sum, a) => sum + a.amount, 0);
-              target.orders += 1;
-              target.cash += cash;
-              target.other += r.total - cash;
-              target.total += r.total;
-              if (!sh) target.names.add(r.servedBy?.name || "—");
-            });
-            const rows = [...rowsByKey.values()].sort((a, b) => a.clockIn.localeCompare(b.clockIn));
-            const sumOf = (f) => [...rows, orphan].reduce((sum, r) => sum + r[f], 0);
-            const timeFmt = { hour: "numeric", minute: "2-digit" };
-            const dateTimeFmt = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
-            const cell = { fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5, textAlign: "right" };
-            return (
-              <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 24 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
-                  <div style={{ fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600 }}>{t("dayCheckTitle")}</div>
-                  <DayPickerButton value={day} maxDate={todayLocalStr()} isRtl={isRtl} theme={theme} onChange={setDayCheckDate} />
-                </div>
-                <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 12, lineHeight: 1.5 }}>{t("dayCheckHint")}</div>
-                {!loadedAll ? (
-                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-                ) : dayReceipts.length === 0 ? (
-                  <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("dayCheckEmpty")}</div>
-                ) : (
-                  <div style={{ overflowX: "auto" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "minmax(150px, 1fr) 56px 84px 96px 92px", gap: "6px 10px", alignItems: "center", minWidth: 480 }}>
-                      <div />
-                      {["dayCheckOrders", "dayCheckCash", "dayCheckOther", "dayCheckTotal"].map((k) => (
-                        <div key={k} style={{ fontSize: 10.5, color: "var(--text-muted)", textAlign: "right", textTransform: "uppercase", letterSpacing: 0.3 }}>{t(k)}</div>
-                      ))}
-                      {rows.map((r) => (
-                        <React.Fragment key={r.key}>
-                          <div>
-                            <div style={{ fontSize: 13 }}>
-                              {r.name}
-                              {r.auto && <span title={t("shiftAutoClosedHint")} style={{ marginInlineStart: 6, fontSize: 10, color: "#E3C98A", border: "1px solid #E3C98A", borderRadius: 20, padding: "1px 6px" }}>{t("shiftAutoClosedBadge")}</span>}
-                            </div>
-                            <div style={{ fontSize: 10.5, color: "var(--text-faint)" }}>
-                              {new Date(r.clockIn).toLocaleString(isRtl ? "ar-EG" : "en-US", dateTimeFmt)} &ndash; {r.clockOut ? new Date(r.clockOut).toLocaleString(isRtl ? "ar-EG" : "en-US", timeFmt) : t("openShiftOngoingLabel")}
-                            </div>
-                          </div>
-                          <div style={cell}>{r.orders}</div>
-                          <div style={cell}>{money(r.cash)}</div>
-                          <div style={cell}>{money(r.other)}</div>
-                          <div style={cell}>{money(r.total)}</div>
-                        </React.Fragment>
-                      ))}
-                      {orphan.orders > 0 && (
-                        <React.Fragment>
-                          <div title={t("dayCheckNoShiftHint")}>
-                            <div style={{ fontSize: 13, color: "#E3C98A" }}>{t("dayCheckNoShift")}</div>
-                            <div style={{ fontSize: 10.5, color: "var(--text-faint)" }}>{[...orphan.names].join(", ")}</div>
-                          </div>
-                          <div style={{ ...cell, color: "#E3C98A" }}>{orphan.orders}</div>
-                          <div style={{ ...cell, color: "#E3C98A" }}>{money(orphan.cash)}</div>
-                          <div style={{ ...cell, color: "#E3C98A" }}>{money(orphan.other)}</div>
-                          <div style={{ ...cell, color: "#E3C98A" }}>{money(orphan.total)}</div>
-                        </React.Fragment>
-                      )}
-                      <div style={{ fontSize: 13, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{t("dayCheckTotal")}</div>
-                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{sumOf("orders")}</div>
-                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{money(sumOf("cash"))}</div>
-                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8 }}>{money(sumOf("other"))}</div>
-                      <div style={{ ...cell, fontWeight: 700, borderTop: "1px solid var(--border)", paddingTop: 8, color: theme.secondaryLight }}>{money(sumOf("total"))}</div>
-                    </div>
-                    <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 8 }}>{t("dayCheckMatches")}</div>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-
-          <div style={{ fontSize: 12, color: "var(--text-faint)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>{t("shiftHistoryTitle")}</div>
-          {!shiftLogLoaded ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-          ) : recentShiftLog.length === 0 ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("noShiftHistory")}</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {recentShiftLog.map((s) => {
-                const live = shiftLiveStats(s);
-                const shownOrders = live ? live.orders : s.orders;
-                const shownRevenue = live ? live.revenue : s.revenue;
-                const split = live ? allMethods.filter((m) => live.byMethod[m.id] > 0).map((m) => `${t(`payment_${m.id}`)} ${money(live.byMethod[m.id])}`).join(" · ") : "";
-                return (
-                <button
-                  key={s.id}
-                  onClick={() => isManager && openShiftDetail(s)}
-                  disabled={!isManager}
-                  title={isManager ? t("viewShiftDetailTooltip") : undefined}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", flexWrap: "wrap", gap: 6, width: "100%", textAlign: isRtl ? "right" : "left", font: "inherit", color: "inherit", cursor: isManager ? "pointer" : "default" }}
-                >
-                  <div>
-                    <div style={{ fontSize: 13 }}>
-                      {s.employeeName}
-                      {s.autoClosed && <span title={t("shiftAutoClosedHint")} style={{ marginInlineStart: 6, fontSize: 10, color: "#E3C98A", border: "1px solid #E3C98A", borderRadius: 20, padding: "1px 6px" }}>{t("shiftAutoClosedBadge")}</span>}
-                    </div>
-                    <div style={{ fontSize: 11, color: "var(--text-faint)" }}>{new Date(s.clockIn).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} &ndash; {new Date(s.clockOut).toLocaleString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })}</div>
-                  </div>
-                  <div style={{ fontSize: 12, color: "var(--text-muted)", textAlign: isRtl ? "left" : "right" }}>
-                    <div>{t("shiftHistoryLine", { orders: shownOrders, revenue: money(shownRevenue), hours: formatDuration(new Date(s.clockOut) - new Date(s.clockIn)) })}</div>
-                    {split && <div style={{ fontSize: 10.5, color: "var(--text-faint)", marginTop: 2 }}>{split}</div>}
-                    {typeof s.countedCash === "number" && (
-                      <div style={{ fontSize: 10.5, color: "var(--text-faint)", marginTop: 2 }}>
-                        {t("shiftCashLine", { opening: money(s.openingCash || 0), counted: money(s.countedCash), expected: money(s.expectedCash || 0) })}
-                        {" · "}
-                        <span style={{ color: s.cashVariance === 0 ? "#9FCB8E" : "#E3A79C", fontWeight: 600 }}>{s.cashVariance === 0 ? t("varianceMatch") : `${s.cashVariance > 0 ? "+" : ""}${money(s.cashVariance)}`}</span>
-                      </div>
-                    )}
-                    {typeof s.previousCount === "number" && s.previousCount !== s.openingCash && (
-                      <div style={{ fontSize: 10.5, color: "#E3C98A", marginTop: 2 }}>{t("handoverMismatch", { opening: money(s.openingCash || 0), previous: money(s.previousCount) })}</div>
-                    )}
-                  </div>
-                </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
 
       {viewingShiftDetail && (() => {
         const s = viewingShiftDetail;
@@ -13603,46 +13763,45 @@ function POSPrototype({ tenantId }) {
         </div>
       )}
 
-      {view === "website" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 1100 }}>
-          <WebsiteSettingsPanel
-            tenantId={tenantId}
-            isRtl={isRtl}
-            isMobile={isMobile}
-            theme={theme}
-            brand={{ name: restaurantName, logo: logoUrl, primary: primaryColor, secondary: secondaryColor }}
-            loadKey={async (key) => {
-              try {
-                const r = await getSharedWithRetry(storage, key);
-                return r?.value ? JSON.parse(r.value) : null;
-              } catch (e) {
-                return null;
-              }
-            }}
-            saveKey={(key, obj) => syncSet(key, JSON.stringify(obj), true, t("syncLabelSettings"))}
-            resizeImage={resizeImageToDataUrl}
-            flashNotice={flashNotice}
-            copyText={copyTextToClipboard}
-          />
-        </div>
-      )}
-
       {view === "settings" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 620 }}>
-          <div style={{ marginBottom: 20 }}>
+        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: settingsGroupNow === "online" && !settingsQuery.trim() ? 1100 : 760 }}>
+          <div style={{ marginBottom: 16 }}>
             <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("settingsTitle")}</div>
             <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("settingsSubtitle")}</div>
           </div>
+          <input type="text" value={settingsQuery} onChange={(e) => setSettingsQuery(e.target.value)} placeholder={t("settingsSearchPlaceholder")} aria-label={t("settingsSearchPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12 }} />
+          {!settingsQuery.trim() && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
+              {SETTINGS_GROUPS.map((g) => (
+                <button key={g} onClick={() => setSettingsGroup(g)} aria-pressed={settingsGroupNow === g} style={{ padding: "7px 14px", borderRadius: 999, border: `1px solid ${settingsGroupNow === g ? theme.secondary : "var(--border)"}`, background: settingsGroupNow === g ? "rgba(176,141,87,0.18)" : "transparent", color: settingsGroupNow === g ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: settingsGroupNow === g ? 600 : 400, cursor: "pointer" }}>{t(`settingsGroup_${g}`)}</button>
+              ))}
+            </div>
+          )}
 
           {!brandingLoaded ? (
             <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+              {showSet("language", "language english arabic switch direction " + t("settingsGroup_language")) && (
+              <div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("settingsGroup_language")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {[["en", "English"], ["ar", "العربية"]].map(([code, label]) => (
+                    <button key={code} onClick={() => toggleLang(code)} style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${lang === code ? theme.secondary : "var(--border)"}`, background: lang === code ? "rgba(176,141,87,0.18)" : "transparent", color: lang === code ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}>{label}</button>
+                  ))}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("settingsLanguageHint")}</div>
+              </div>
+              )}
+
+              {showSet("restaurant", "restaurant name brand " + t("restaurantNameLabel")) && (
               <div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("restaurantNameLabel")}</div>
                 <input type="text" value={restaurantName} onChange={(e) => updateRestaurantName(e.target.value)} onFocus={handleNameFocus} onBlur={handleNameBlur} placeholder={t("restaurantNamePlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box" }} />
               </div>
+              )}
 
+              {showSet("restaurant", "logo picture brand " + t("logoLabel")) && (
               <div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("logoLabel")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -13665,8 +13824,9 @@ function POSPrototype({ tenantId }) {
                 </div>
                 {!logoUrl && <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 8 }}>{t("noLogoUploaded")}</div>}
               </div>
+              )}
 
-              {hasFeature("googleMapsDirections") && (
+              {showSet("restaurant", "location address map directions " + t("locationLabel")) && hasFeature("googleMapsDirections") && (
               <div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("locationLabel")}</div>
                 <input type="text" value={mapsLink} onChange={(e) => updateMapsLink(e.target.value)} placeholder={t("locationPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box" }} />
@@ -13674,12 +13834,15 @@ function POSPrototype({ tenantId }) {
               </div>
               )}
 
+              {showSet("restaurant", "phone number call " + t("phoneNumberLabel")) && (
               <div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("phoneNumberLabel")}</div>
                 <input type="tel" value={phoneNumber} onChange={(e) => updatePhoneNumber(e.target.value)} placeholder={t("phoneNumberPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box" }} />
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("phoneNumberHint")}</div>
               </div>
+              )}
 
+              {showSet("restaurant", "colour color primary secondary brand " + t("primaryColorLabel") + " " + t("secondaryColorLabel")) && (
               <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("primaryColorLabel")}</div>
@@ -13698,7 +13861,9 @@ function POSPrototype({ tenantId }) {
                   <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("secondaryColorHint")}</div>
                 </div>
               </div>
+              )}
 
+              {showSet("restaurant", "theme dark light " + t("themeLabel")) && (
               <div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("themeLabel")}</div>
                 <div style={{ display: "flex", gap: 6 }}>
@@ -13717,132 +13882,130 @@ function POSPrototype({ tenantId }) {
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("themeHint")}</div>
               </div>
+              )}
 
+              {showSet("restaurant", "tables number of tables count floor " + t("numberOfTablesLabel")) && (
+<>
+              {hasFeature("tables") && (
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("soundSettingTitle")}</div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  <button
-                    onClick={() => toggleOrderSound(true)}
-                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${orderSoundOn ? theme.secondary : "var(--border)"}`, background: orderSoundOn ? "rgba(176,141,87,0.18)" : "transparent", color: orderSoundOn ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-                  >
-                    {t("soundOn")}
-                  </button>
-                  <button
-                    onClick={() => toggleOrderSound(false)}
-                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${!orderSoundOn ? theme.secondary : "var(--border)"}`, background: !orderSoundOn ? "rgba(176,141,87,0.18)" : "transparent", color: !orderSoundOn ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-                  >
-                    {t("soundOff")}
-                  </button>
-                  <button onClick={playOrderChime} style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("soundTest")}</button>
-                </div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("soundSettingHint")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("settingsTablesTitle")}</div>
+                {slotTableCount}
               </div>
+              )}
+</>
+              )}
 
+              {showSet("restaurant", "qr code table menu print scan " + t("settingsQrTitle")) && (
+<>
+              {hasFeature("tables") && hasFeature("tableQrOrdering") && (
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("autoPrintTitle")}</div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {[["none", "autoPrintNone"], ["receipt", "autoPrintReceipt"], ["kitchen", "autoPrintKitchen"], ["both", "autoPrintBoth"]].map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      onClick={() => changeAutoPrint(mode)}
-                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${autoPrint === mode ? theme.secondary : "var(--border)"}`, background: autoPrint === mode ? "rgba(176,141,87,0.18)" : "transparent", color: autoPrint === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-                    >
-                      {t(label)}
-                    </button>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("settingsQrTitle")}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>{t("settingsQrHint")}</div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+                  <button onClick={() => setQrPick(Object.fromEntries(tableIds.map((id) => [id, true])))} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("qrSelectAll")}</button>
+                  <button onClick={() => setQrPick({})} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("qrClear")}</button>
+                  <span style={{ fontSize: 12, color: "var(--text-faint)" }}>{t("qrSelectedCount", { n: qrSelectedIds.length })}</span>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(110px, 1fr))", gap: 8, marginBottom: 12 }}>
+                  {tableIds.map((id) => (
+                    <button key={id} aria-pressed={!!qrPick[id]} onClick={() => setQrPick((p) => ({ ...p, [id]: !p[id] }))} style={{ padding: "10px 8px", borderRadius: 10, border: `2px solid ${qrPick[id] ? theme.secondary : "var(--border)"}`, background: qrPick[id] ? "rgba(176,141,87,0.18)" : "var(--surface)", color: "var(--text-primary)", fontSize: 13, cursor: "pointer" }}>{qrPick[id] ? "✓ " : ""}{tableLabel(id)}</button>
                   ))}
                 </div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("autoPrintHint")}</div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("autoPrintSetupHint")}</div>
-                <button onClick={downloadAutoPrintSetup} style={{ marginTop: 10, padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("autoPrintSetupButton")}</button>
-              </div>
-
-              <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("drawerTitle")}</div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {[["off", "drawerOff"], ["manual", "drawerManual"], ["auto", "drawerAuto"]].map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      onClick={() => changeDrawerMode(mode)}
-                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${drawerMode === mode ? theme.secondary : "var(--border)"}`, background: drawerMode === mode ? "rgba(176,141,87,0.18)" : "transparent", color: drawerMode === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-                    >
-                      {t(label)}
-                    </button>
-                  ))}
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button disabled={qrSelectedIds.length === 0} onClick={() => printQrFlyers(qrSelectedIds)} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600, cursor: qrSelectedIds.length === 0 ? "default" : "pointer", opacity: qrSelectedIds.length === 0 ? 0.45 : 1 }}>{t("qrPrintSelected")}</button>
+                  <button disabled={qrSelectedIds.length === 0} onClick={() => downloadQrFlyers(qrSelectedIds)} style={{ padding: "9px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 13, cursor: qrSelectedIds.length === 0 ? "default" : "pointer", opacity: qrSelectedIds.length === 0 ? 0.45 : 1 }}>{t("qrDownloadSelected")}</button>
+                  {qrSelectedIds.length === 1 && <button onClick={() => setQrTableId(qrSelectedIds[0])} style={{ padding: "9px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 13, cursor: "pointer" }}>{t("qrCode")}</button>}
                 </div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("drawerHint")}</div>
-                {drawerMode !== "off" && (
-                  <>
-                    <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("drawerSetup")}</div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
-                      <a href="/drawer-helper/POS-Drawer-Helper.bat" download style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: 12.5, textDecoration: "none" }}>{t("drawerDownload")}</a>
-                      <button onClick={checkDrawerHelper} style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("drawerCheck")}</button>
-                      <button onClick={() => openCashDrawer(false)} style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("drawerTest")}</button>
-                    </div>
-                    {drawerHelper && (
-                      <div style={{ fontSize: 12, marginTop: 8, color: drawerHelper.ok ? "#9FCB8E" : "#E3A08A" }}>
-                        {drawerHelper.ok ? t("drawerHelperOk", { printer: drawerHelper.printer }) : t("drawerHelperMissing")}
-                      </div>
-                    )}
-                  </>
-                )}
               </div>
+              )}
+</>
+              )}
 
+              {showSet("restaurant", "preview " + t("previewLabel")) && (
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("kitchenWhereTitle")}</div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {KITCHEN_MODES.filter((mode) => mode !== "off").map((mode) => (
-                    <button
-                      key={mode}
-                      onClick={() => changeKitchenMode(mode)}
-                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${(kitchenMode === "off" ? "here" : kitchenMode) === mode ? theme.secondary : "var(--border)"}`, background: (kitchenMode === "off" ? "here" : kitchenMode) === mode ? "rgba(176,141,87,0.18)" : "transparent", color: (kitchenMode === "off" ? "here" : kitchenMode) === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-                    >
-                      {t(`kitchenMode${mode.charAt(0).toUpperCase()}${mode.slice(1)}`)}
-                    </button>
-                  ))}
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("previewLabel")}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, flexWrap: "wrap" }}>
+                  {logoUrl && <img src={logoUrl} alt={restaurantName} style={{ height: 28, width: "auto", maxWidth: 120, objectFit: "contain", borderRadius: 4 }} />}
+                  <span style={{ fontFamily: "Fraunces, serif", fontSize: 18, fontWeight: 600 }}>{restaurantName}</span>
+                  <button style={{ padding: "8px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600 }}>{t("saveOrder")}</button>
+                  <span style={{ fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: theme.secondaryLight, color: "#5A431F" }}>{t("available", { n: 12 })}</span>
                 </div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t(`kitchenHint_${kitchenMode === "off" ? "here" : kitchenMode}`)}</div>
-                {kitchenMode !== "send" && <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("kitchenSilentTip")}</div>}
-                {(kitchenMode === "station" || autoPrint === "kitchen" || autoPrint === "both") && (
-                  <button onClick={printKitchenTestTicket} style={{ marginTop: 10, padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("kitchenTestPrint")}</button>
-                )}
-                {kitchenMode === "station" && (
-                  <div style={{ marginTop: 12 }}>
-                    <div style={{ fontSize: 12, color: theme.secondaryLight, marginBottom: 8 }}>{t("kitchenStationWaiting")}</div>
-                    {kitchenRecent.length > 0 && (
-                      <>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("kitchenRecentTitle")}</div>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                          {kitchenRecent.map((tk) => (
-                            <div key={tk.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", fontSize: 12.5 }}>
-                              <span>
-                                {new Date(tk.at).toLocaleTimeString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })} · {tk.table || t("takeawayLabel")}{tk.ticketNo !== null && tk.ticketNo !== undefined ? ` · #${tk.ticketNo}` : ""} · {tk.items.reduce((s, it) => s + it.qty, 0)}
-                              </span>
-                              <button onClick={() => printKitchenTicket(tk)} style={{ fontSize: 11.5, padding: "5px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("kitchenPrintAgain")}</button>
-                            </div>
-                          ))}
+              </div>
+              )}
+
+              {showSet("team", "employees staff pin password role manager add " + t("staffTitle")) && (
+<>
+              {hasFeature("staff") && (
+              <div>
+                <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("staffTitle")}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>{t("staffSubtitle")}</div>
+                {slotEmployeeAdd}
+                {slotEmployeeList}
+              </div>
+              )}
+</>
+              )}
+
+              {showSet("team", "waiter delivery rider driver roster " + t("teamRosterTitle")) && (
+<>
+              {slotRoster}
+</>
+              )}
+
+              {showSet("team", "tab lock pin access protect " + t("tabAccessTitle")) && isManager && hasFeature("tabAccessControl") && (
+                <div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("tabAccessTitle")}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 12 }}>{t("tabAccessHint")}</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 2, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
+                    {GATEABLE_TABS.filter((k) => k !== "delivery" && k !== "staff").map((key, i) => {
+                      const gated = gatedTabsNow.includes(key);
+                      return (
+                        <div
+                          key={key}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            padding: "11px 14px",
+                            borderTop: i > 0 ? "1px solid #2C313C" : "none",
+                          }}
+                        >
+                          <span style={{ fontSize: 13 }}>{t(`tab_${key}`)}</span>
+                          <button
+                            onClick={() => togglePinGatedTab(key)}
+                            style={{
+                              width: 40,
+                              height: 22,
+                              borderRadius: 999,
+                              border: "none",
+                              background: gated ? theme.primary : "var(--border)",
+                              position: "relative",
+                              cursor: "pointer",
+                              padding: 0,
+                              flexShrink: 0,
+                            }}
+                          >
+                            <span
+                              style={{
+                                position: "absolute",
+                                top: 2,
+                                left: gated ? 20 : 2,
+                                width: 18,
+                                height: 18,
+                                borderRadius: "50%",
+                                background: "#fff",
+                                transition: "left .15s ease",
+                              }}
+                            />
+                          </button>
                         </div>
-                      </>
-                    )}
+                      );
+                    })}
                   </div>
-                )}
-              </div>
-
-              <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("shiftHoursTitle")}</div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginBottom: 10, lineHeight: 1.5 }}>{t("shiftHoursHint")}</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {WEEKDAY_KEYS.map((wd) => (
-                    <div key={wd} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <div style={{ width: 90, fontSize: 12.5, flexShrink: 0 }}>{t(`weekday_${wd}`)}</div>
-                      <TimeSelects value={shiftHoursConfig[wd]?.start || "00:00"} onCommit={(v) => updateShiftHours(wd, "start", v)} />
-                      <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{t("shiftHoursToLabel")}</span>
-                      <TimeSelects value={shiftHoursConfig[wd]?.end || "23:59"} onCommit={(v) => updateShiftHours(wd, "end", v)} />
-                    </div>
-                  ))}
                 </div>
-              </div>
+              )}
 
-              {hasFeature("vatService") && (
+              {showSet("sales", "tax vat service charge " + t("taxesTitle")) && hasFeature("vatService") && (
                 <div>
                   <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("taxesTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 10 }}>{t("taxesHint")}</div>
@@ -13884,7 +14047,7 @@ function POSPrototype({ tenantId }) {
                 </div>
               )}
 
-              {isManager && (
+              {showSet("sales", "payment cash visa card instapay wallet talabat elmenus method " + t("paymentSettingsTitle")) && isManager && (
                 <div>
                   <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("paymentSettingsTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 12, lineHeight: 1.5 }}>{t("paymentSettingsHint")}</div>
@@ -13962,68 +14125,168 @@ function POSPrototype({ tenantId }) {
                 </div>
               )}
 
-              {isManager && hasFeature("tabAccessControl") && (
-                <div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("tabAccessTitle")}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 12 }}>{t("tabAccessHint")}</div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
-                    {GATEABLE_TABS.map((key, i) => {
-                      const gated = pinGatedTabs.includes(key);
-                      return (
-                        <div
-                          key={key}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "11px 14px",
-                            borderTop: i > 0 ? "1px solid #2C313C" : "none",
-                          }}
-                        >
-                          <span style={{ fontSize: 13 }}>{t(`tab_${key}`)}</span>
-                          <button
-                            onClick={() => togglePinGatedTab(key)}
-                            style={{
-                              width: 40,
-                              height: 22,
-                              borderRadius: 999,
-                              border: "none",
-                              background: gated ? theme.primary : "var(--border)",
-                              position: "relative",
-                              cursor: "pointer",
-                              padding: 0,
-                              flexShrink: 0,
-                            }}
-                          >
-                            <span
-                              style={{
-                                position: "absolute",
-                                top: 2,
-                                left: gated ? 20 : 2,
-                                width: 18,
-                                height: 18,
-                                borderRadius: "50%",
-                                background: "#fff",
-                                transition: "left .15s ease",
-                              }}
-                            />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+              {showSet("sales", "delivery zones areas fees agent share rider " + t("deliveryZonesTitle") + " " + t("deliveryAgentShareTitle")) && (
+<>
+              {slotZonesShare}
+</>
               )}
 
+              {showSet("cash", "shift hours day start end " + t("shiftHoursTitle")) && (
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("previewLabel")}</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, flexWrap: "wrap" }}>
-                  {logoUrl && <img src={logoUrl} alt={restaurantName} style={{ height: 28, width: "auto", maxWidth: 120, objectFit: "contain", borderRadius: 4 }} />}
-                  <span style={{ fontFamily: "Fraunces, serif", fontSize: 18, fontWeight: 600 }}>{restaurantName}</span>
-                  <button style={{ padding: "8px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600 }}>{t("saveOrder")}</button>
-                  <span style={{ fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: theme.secondaryLight, color: "#5A431F" }}>{t("available", { n: 12 })}</span>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("shiftHoursTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginBottom: 10, lineHeight: 1.5 }}>{t("shiftHoursHint")}</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {WEEKDAY_KEYS.map((wd) => (
+                    <div key={wd} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                      <div style={{ width: 90, fontSize: 12.5, flexShrink: 0 }}>{t(`weekday_${wd}`)}</div>
+                      <TimeSelects value={shiftHoursConfig[wd]?.start || "00:00"} onCommit={(v) => updateShiftHours(wd, "start", v)} />
+                      <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{t("shiftHoursToLabel")}</span>
+                      <TimeSelects value={shiftHoursConfig[wd]?.end || "23:59"} onCommit={(v) => updateShiftHours(wd, "end", v)} />
+                    </div>
+                  ))}
                 </div>
               </div>
+              )}
+
+              {showSet("cash", "cash drawer open f10 helper " + t("drawerTitle")) && (
+              <div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("drawerTitle")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {[["off", "drawerOff"], ["manual", "drawerManual"], ["auto", "drawerAuto"]].map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      onClick={() => changeDrawerMode(mode)}
+                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${drawerMode === mode ? theme.secondary : "var(--border)"}`, background: drawerMode === mode ? "rgba(176,141,87,0.18)" : "transparent", color: drawerMode === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                    >
+                      {t(label)}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("drawerHint")}</div>
+                {drawerMode !== "off" && (
+                  <>
+                    <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("drawerSetup")}</div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
+                      <a href="/drawer-helper/POS-Drawer-Helper.bat" download style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: 12.5, textDecoration: "none" }}>{t("drawerDownload")}</a>
+                      <button onClick={checkDrawerHelper} style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("drawerCheck")}</button>
+                      <button onClick={() => openCashDrawer(false)} style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("drawerTest")}</button>
+                    </div>
+                    {drawerHelper && (
+                      <div style={{ fontSize: 12, marginTop: 8, color: drawerHelper.ok ? "#9FCB8E" : "#E3A08A" }}>
+                        {drawerHelper.ok ? t("drawerHelperOk", { printer: drawerHelper.printer }) : t("drawerHelperMissing")}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+              )}
+
+              {showSet("print", "print automatically receipt kitchen ticket " + t("autoPrintTitle")) && (
+              <div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("autoPrintTitle")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {[["none", "autoPrintNone"], ["receipt", "autoPrintReceipt"], ["kitchen", "autoPrintKitchen"], ["both", "autoPrintBoth"]].map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      onClick={() => changeAutoPrint(mode)}
+                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${autoPrint === mode ? theme.secondary : "var(--border)"}`, background: autoPrint === mode ? "rgba(176,141,87,0.18)" : "transparent", color: autoPrint === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                    >
+                      {t(label)}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("autoPrintHint")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("autoPrintSetupHint")}</div>
+                <button onClick={downloadAutoPrintSetup} style={{ marginTop: 10, padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("autoPrintSetupButton")}</button>
+              </div>
+              )}
+
+              {showSet("print", "kitchen ticket printer station " + t("kitchenWhereTitle")) && (
+              <div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("kitchenWhereTitle")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {KITCHEN_MODES.filter((mode) => mode !== "off").map((mode) => (
+                    <button
+                      key={mode}
+                      onClick={() => changeKitchenMode(mode)}
+                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${(kitchenMode === "off" ? "here" : kitchenMode) === mode ? theme.secondary : "var(--border)"}`, background: (kitchenMode === "off" ? "here" : kitchenMode) === mode ? "rgba(176,141,87,0.18)" : "transparent", color: (kitchenMode === "off" ? "here" : kitchenMode) === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                    >
+                      {t(`kitchenMode${mode.charAt(0).toUpperCase()}${mode.slice(1)}`)}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t(`kitchenHint_${kitchenMode === "off" ? "here" : kitchenMode}`)}</div>
+                {kitchenMode !== "send" && <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("kitchenSilentTip")}</div>}
+                {(kitchenMode === "station" || autoPrint === "kitchen" || autoPrint === "both") && (
+                  <button onClick={printKitchenTestTicket} style={{ marginTop: 10, padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("kitchenTestPrint")}</button>
+                )}
+                {kitchenMode === "station" && (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={{ fontSize: 12, color: theme.secondaryLight, marginBottom: 8 }}>{t("kitchenStationWaiting")}</div>
+                    {kitchenRecent.length > 0 && (
+                      <>
+                        <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("kitchenRecentTitle")}</div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                          {kitchenRecent.map((tk) => (
+                            <div key={tk.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", fontSize: 12.5 }}>
+                              <span>
+                                {new Date(tk.at).toLocaleTimeString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })} · {tk.table || t("takeawayLabel")}{tk.ticketNo !== null && tk.ticketNo !== undefined ? ` · #${tk.ticketNo}` : ""} · {tk.items.reduce((s, it) => s + it.qty, 0)}
+                              </span>
+                              <button onClick={() => printKitchenTicket(tk)} style={{ fontSize: 11.5, padding: "5px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("kitchenPrintAgain")}</button>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+              )}
+
+              {showSet("print", "sound new order bell " + t("soundSettingTitle")) && (
+              <div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("soundSettingTitle")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <button
+                    onClick={() => toggleOrderSound(true)}
+                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${orderSoundOn ? theme.secondary : "var(--border)"}`, background: orderSoundOn ? "rgba(176,141,87,0.18)" : "transparent", color: orderSoundOn ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                  >
+                    {t("soundOn")}
+                  </button>
+                  <button
+                    onClick={() => toggleOrderSound(false)}
+                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${!orderSoundOn ? theme.secondary : "var(--border)"}`, background: !orderSoundOn ? "rgba(176,141,87,0.18)" : "transparent", color: !orderSoundOn ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                  >
+                    {t("soundOff")}
+                  </button>
+                  <button onClick={playOrderChime} style={{ padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("soundTest")}</button>
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("soundSettingHint")}</div>
+              </div>
+              )}
+
+              {showSet("online", "online ordering link store qr " + t("storeLinkTitle")) && (
+<>
+              {slotStoreLink}
+</>
+              )}
+
+              {showSet("online", "call center centre link " + t("callCenterLinkTitle")) && (
+<>
+              {slotCallCenterLink}
+</>
+              )}
+
+              {showSet("online", "website builder look preset cover photo gallery tagline about announcement banner publish address slug instagram facebook tiktok social " + t("tab_website")) && (
+<>
+              {hasFeature("onlineOrderingLink") && isManager && (
+              <div>
+                <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 10 }}>{t("tab_website")}</div>
+                {slotWebsite}
+              </div>
+              )}
+</>
+              )}
             </div>
           )}
         </div>

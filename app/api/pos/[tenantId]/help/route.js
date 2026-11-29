@@ -23,6 +23,16 @@ export async function POST(req, { params }) {
   if (!body?.system || !Array.isArray(body?.messages)) {
     return NextResponse.json({ error: "Body must be { system, messages }" }, { status: 400 });
   }
+  // This route is reachable by anyone who has the restaurant's link, so keep it from being used as a free general-
+  // purpose model: bound what a request may carry. (The real fix is a signed-in session; see the security notes.)
+  const textOf = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.map((p) => (typeof p?.text === "string" ? p.text : "")).join("") : "");
+  const tooBig =
+    typeof body.system !== "string" ||
+    body.system.length > 400000 ||
+    body.messages.length < 1 ||
+    body.messages.length > 40 ||
+    body.messages.some((m) => !m || (m.role !== "user" && m.role !== "assistant") || textOf(m.content).length > 6000);
+  if (tooBig) return NextResponse.json({ error: "Request too large or malformed" }, { status: 400 });
 
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",

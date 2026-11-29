@@ -1,0 +1,40 @@
+// Follow-up edits on top of steps 1 and 2 (run in order: step1, step2-strings, step3).
+const fs = require("fs");
+const CR = String.fromCharCode(13), LF = String.fromCharCode(10), CRLF = CR + LF;
+const raw = fs.readFileSync("src/pos.jsx", "utf8"), crlf = raw.includes(CRLF);
+let s = raw.split(CRLF).join(LF);
+const sub = (a, b) => { if (s.indexOf(a) < 0) throw new Error("missing " + a.slice(0, 70)); s = s.replace(a, () => b); };
+
+// The delivery employee report is also visible on a view-only device (it used to live on the Delivery tab, which was).
+{
+  const i = s.indexOf('{view === "shift" && viewingOnly && (');
+  const j = s.indexOf("onClick={exitViewingMode}", i);
+  const k = s.indexOf("\n", j);
+  s = s.slice(0, k + 1) + '          <div style={{ marginTop: 28 }}>{slotRiderReport}</div>\n' + s.slice(k + 1);
+}
+
+// A group a package has nothing in (Online ordering without the online-ordering link) is not offered; if the open one
+// disappears the hub falls back to Language.
+sub('const SETTINGS_GROUPS = ["language", "restaurant", "team", "sales", "cash", "print", "online"];', 'const SETTINGS_GROUPS = ["language", "restaurant", "team", "sales", "cash", "print", "online"].filter((g) => g !== "online" || hasFeature("onlineOrderingLink"));\n  const settingsGroupNow = SETTINGS_GROUPS.includes(settingsGroup) ? settingsGroup : "language";');
+sub("if (!q) return settingsGroup === group;", "if (!q) return settingsGroupNow === group;");
+sub('maxWidth: settingsGroup === "online" && !settingsQuery.trim() ? 1100 : 760', 'maxWidth: settingsGroupNow === "online" && !settingsQuery.trim() ? 1100 : 760');
+sub("aria-pressed={settingsGroup === g}", "aria-pressed={settingsGroupNow === g}");
+s = s.split('border: `1px solid ${settingsGroup === g ? theme.secondary : "var(--border)"}`, background: settingsGroup === g ? "rgba(176,141,87,0.18)" : "transparent", color: settingsGroup === g ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: settingsGroup === g ? 600 : 400').join('border: `1px solid ${settingsGroupNow === g ? theme.secondary : "var(--border)"}`, background: settingsGroupNow === g ? "rgba(176,141,87,0.18)" : "transparent", color: settingsGroupNow === g ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: settingsGroupNow === g ? 600 : 400');
+
+// PIN locks a manager set on the old Staff / Delivery tabs now protect where those functions moved (Dashboard / Settings).
+// That is never looser than before; the lock list on screen shows and clears them through the new tab.
+sub("  const togglePinGatedTab = (key) => {\n    const next = pinGatedTabs.includes(key) ? pinGatedTabs.filter((k) => k !== key) : [...pinGatedTabs, key];",
+  "  const gatedTabsNow = useMemo(() => {\n    const g = new Set(pinGatedTabs);\n    if (g.has(\"staff\")) g.add(\"dashboard\");\n    if (g.has(\"delivery\")) g.add(\"settings\");\n    return [...g];\n  }, [pinGatedTabs]);\n  const togglePinGatedTab = (key) => {\n    const legacy = key === \"dashboard\" ? \"staff\" : key === \"settings\" ? \"delivery\" : null;\n    const next = gatedTabsNow.includes(key) ? pinGatedTabs.filter((k) => k !== key && k !== legacy) : [...pinGatedTabs, key];");
+s = s.split('hasFeature("tabAccessControl") && pinGatedTabs.includes(key) && !isManager').join('hasFeature("tabAccessControl") && gatedTabsNow.includes(key) && !isManager');
+sub('hasFeature("tabAccessControl") && pinGatedTabs.includes(view) && !isManager && !unlockedTabs.has(view)) setView("order");\n  }, [view, isManager, pinGatedTabs, unlockedTabs', 'hasFeature("tabAccessControl") && gatedTabsNow.includes(view) && !isManager && !unlockedTabs.has(view)) setView("order");\n  }, [view, isManager, gatedTabsNow, unlockedTabs');
+sub("{GATEABLE_TABS.map((key, i) => {\n                      const gated = pinGatedTabs.includes(key);", '{GATEABLE_TABS.filter((k) => k !== "delivery" && k !== "staff").map((key, i) => {\n                      const gated = gatedTabsNow.includes(key);');
+
+// The on-screen QR (with its link and Print / Download for one table) stays available: tick one table and press "QR code".
+sub('{t("qrDownloadSelected")}</button>', '{t("qrDownloadSelected")}</button>\n                  {qrSelectedIds.length === 1 && <button onClick={() => setQrTableId(qrSelectedIds[0])} style={{ padding: "9px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 13, cursor: "pointer" }}>{t("qrCode")}</button>}');
+
+// On a tablet the top bar (tabs + language) was wider than the screen, so every tab scrolled sideways. Let it use the
+// screen width on mobile AND tablet; the tab strip inside already scrolls on its own.
+sub('gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isMobile ? "100%" : undefined }}>', 'gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isCompact ? "100%" : undefined }}>');
+
+fs.writeFileSync("src/pos.jsx", crlf ? s.split(LF).join(CRLF) : s);
+console.log("step 3 applied");
