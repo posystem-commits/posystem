@@ -42,6 +42,18 @@ sub("  const dlvRepShown = ", "  const dlvRepOneDay = dashboardFirstDay === dash
 sub('${block(t("dlvRepTotal"), a, true)}', '${dlvRepOneDay ? "" : block(t("dlvRepTotal"), a, true)}');
 sub('                            <tr style={{ borderTop: "1px solid var(--border)", fontWeight: 700 }}>\n                              <td style={{ padding: "8px 10px", fontSize: 12.5 }}>{t("dlvRepTotal")}</td>\n                              {numCells(a)}\n                            </tr>', '                            {!dlvRepOneDay && (\n                            <tr style={{ borderTop: "1px solid var(--border)", fontWeight: 700 }}>\n                              <td style={{ padding: "8px 10px", fontSize: 12.5 }}>{t("dlvRepTotal")}</td>\n                              {numCells(a)}\n                            </tr>\n                            )}');
 
+// Data the Staff tab loaded while it was open (shift months, the 30-day leaderboard, the Day check) is now needed while the
+// Dashboard shows its Employees or Shifts section.
+sub('  useEffect(() => {\n    if (view !== "staff") return;\n    const keys = new Set();', '  const staffSectionOpen = view === "dashboard" && (dashSection === "employees" || dashSection === "shifts" || (dashSection === null && !hasFeature("dashboard") && hasFeature("staff")));\n  useEffect(() => {\n    if (!staffSectionOpen) return;\n    const keys = new Set();');
+sub("  }, [view, shiftLog]);", "  }, [staffSectionOpen, shiftLog]);");
+sub('  useEffect(() => {\n    if (view !== "staff") return;\n    // The leaderboard adds up', '  useEffect(() => {\n    if (!staffSectionOpen) return;\n    // The leaderboard adds up');
+sub("    storageMonthKeysFor(monthKeysInRange(since.slice(0, 7), today.slice(0, 7))).forEach((k) => ensureMonthLoaded(k));\n  }, [view]);", "    storageMonthKeysFor(monthKeysInRange(since.slice(0, 7), today.slice(0, 7))).forEach((k) => ensureMonthLoaded(k));\n  }, [staffSectionOpen]);");
+sub('    if (view !== "staff" || !isManager) return;', "    if (!staffSectionOpen || !isManager) return;");
+sub("  }, [view, dayCheckDate, isManager]);", "  }, [staffSectionOpen, dayCheckDate, isManager]);");
+
+// The line "pick a day, a month, or a custom range below" only belongs to the Sales section.
+sub('{t("dashboardSubtitle")}</div>', '{dashSec === "sales" ? t("dashboardSubtitle") : ""}</div>');
+
 // The help chat must describe the new layout (it answers "where is ...?").
 sub("- **Delivery**: also shows a separate call center ordering link", "- **Delivery** (no longer a tab; its contents moved: the online-ordering link, the call center link and the website builder are in **Settings › Online ordering**; delivery zones, fees and the agent's share of the fee are in **Settings › Sales & payments**; the \"Delivery employee report\" is at the bottom of the **Shift** tab): also shows a separate call center ordering link");
 sub("- **Staff**: manage the employee roster (name + 4-digit PIN).", "- **Staff** (no longer a tab; the employee roster is managed in **Settings › Team & access**, and the leaderboard, team performance, \"Open shifts right now\", \"Day check\" and shift history are in the **Dashboard** under Employees and Shifts): manage the employee roster (name + 4-digit PIN).");

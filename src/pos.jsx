@@ -8216,26 +8216,27 @@ function POSPrototype({ tenantId }) {
     const interval = setInterval(() => refreshMonthLoaded(monthKey), 15000);
     return () => clearInterval(interval);
   }, [viewingShiftDetail]);
+  const staffSectionOpen = view === "dashboard" && (dashSection === "employees" || dashSection === "shifts" || (dashSection === null && !hasFeature("dashboard") && hasFeature("staff")));
   useEffect(() => {
-    if (view !== "staff") return;
+    if (!staffSectionOpen) return;
     const keys = new Set();
     recentShiftLog.forEach((sh) => {
       monthKeysInRange(new Date(sh.clockIn).toISOString().slice(0, 7), new Date(sh.clockOut).toISOString().slice(0, 7)).forEach((mk) => keys.add(mk));
     });
     keys.forEach((mk) => ensureMonthLoaded(mk));
-  }, [view, shiftLog]);
+  }, [staffSectionOpen, shiftLog]);
   useEffect(() => {
-    if (view !== "staff") return;
+    if (!staffSectionOpen) return;
     // The leaderboard adds up the last 30 days of orders.
     const since = businessDateForTimestamp(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(), shiftHoursConfig);
     const today = businessDateForTimestamp(new Date().toISOString(), shiftHoursConfig);
     storageMonthKeysFor(monthKeysInRange(since.slice(0, 7), today.slice(0, 7))).forEach((k) => ensureMonthLoaded(k));
-  }, [view]);
+  }, [staffSectionOpen]);
   useEffect(() => {
-    if (view !== "staff" || !isManager) return;
+    if (!staffSectionOpen || !isManager) return;
     const mk = (dayCheckDate || businessDateForTimestamp(new Date().toISOString(), shiftHoursConfig)).slice(0, 7);
     [prevMonthKey(mk), mk, nextMonthKey(mk)].forEach((k) => ensureMonthLoaded(k));
-  }, [view, dayCheckDate, isManager]);
+  }, [staffSectionOpen, dayCheckDate, isManager]);
   useEffect(() => {
     if (view !== "closeday") return;
     const day = closeDayDate || businessDateForTimestamp(new Date().toISOString(), shiftHoursConfig);
@@ -11886,7 +11887,7 @@ function POSPrototype({ tenantId }) {
         <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 1000 }}>
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("dashboardTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("dashboardSubtitle")}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{dashSec === "sales" ? t("dashboardSubtitle") : ""}</div>
           </div>
 
           {dashSections.length > 1 && (
