@@ -63,5 +63,10 @@ sub("- **Dashboard** (manager-only): a \"Show\" row", "- **Dashboard** (manager-
 sub("- **Settings**: a \"Print automatically after saving an order\" choice", "- **Settings** is a hub with a search box and seven groups — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a \"Print automatically after saving an order\" choice");
 sub("- **Close the day** (open to every employee,", "- **Close the day** (the tab is named Closing; open to every employee,");
 
+// Bug found in testing (it is in the live app since commit cc5c365): the rider's cash handed in at settle-up was taken out of
+// "cash sales" but never added back, while the rider's fee share was still subtracted — so the expected cash in the drawer was
+// short by the cash the rider handed in. Expected = opening + cash sales + what riders handed in (cash − their share) + app cash − refunds − expenses.
+sub("const expectedCash = openingFloatNum + shiftCashSalesTotal + shiftAppCashTotal - shiftCashRefundsTotal - shiftCashExpensesTotal - shiftRiderPayTotal;", "const expectedCash = openingFloatNum + shiftCashSalesTotal + shiftRiderCashTotal + shiftAppCashTotal - shiftCashRefundsTotal - shiftCashExpensesTotal - shiftRiderPayTotal;");
+
 fs.writeFileSync("src/pos.jsx", crlf ? s.split(LF).join(CRLF) : s);
 console.log("step 3 applied");

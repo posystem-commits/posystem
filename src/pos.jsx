@@ -7395,7 +7395,7 @@ function POSPrototype({ tenantId }) {
   const openingCountedThisShift = !!(myOpenShiftEntry && myOpenShiftEntry.clockIn === shiftStart && myOpenShiftEntry.openingCash !== undefined);
   // For a shift that started with the mandatory count, the counted figure IS the opening cash.
   const openingFloatNum = openingCountedThisShift ? myOpenShiftEntry.openingCash : Number(openingFloat) || 0;
-  const expectedCash = openingFloatNum + shiftCashSalesTotal + shiftAppCashTotal - shiftCashRefundsTotal - shiftCashExpensesTotal - shiftRiderPayTotal;
+  const expectedCash = openingFloatNum + shiftCashSalesTotal + shiftRiderCashTotal + shiftAppCashTotal - shiftCashRefundsTotal - shiftCashExpensesTotal - shiftRiderPayTotal;
   const countedCashNum = countedCash === "" ? null : Number(countedCash) || 0;
   const cashVariance = countedCashNum === null ? null : Math.round((countedCashNum - expectedCash) * 100) / 100;
 
