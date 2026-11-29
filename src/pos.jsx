@@ -4299,13 +4299,13 @@ function POSPrototype({ tenantId }) {
 
   const gatedTabsNow = useMemo(() => {
     const g = new Set(pinGatedTabs);
-    if (g.has("staff")) g.add("dashboard");
+    if (g.has("staff")) { g.add("dashboard"); g.add("settings"); } // the roster moved to Settings, the leaderboard and shifts to the Dashboard
     if (g.has("delivery")) g.add("settings");
     return [...g];
   }, [pinGatedTabs]);
   const togglePinGatedTab = (key) => {
-    const legacy = key === "dashboard" ? "staff" : key === "settings" ? "delivery" : null;
-    const next = gatedTabsNow.includes(key) ? pinGatedTabs.filter((k) => k !== key && k !== legacy) : [...pinGatedTabs, key];
+    const base = gatedTabsNow.filter((k) => k !== "staff" && k !== "delivery"); // old Staff / Delivery locks are carried over as explicit Dashboard / Settings locks
+    const next = base.includes(key) ? base.filter((k) => k !== key) : [...base, key];
     setPinGatedTabs(next);
     syncSet("tab-access-config", JSON.stringify({ pinGated: next }), true, t("syncLabelSettings"));
   };
@@ -10208,7 +10208,7 @@ function POSPrototype({ tenantId }) {
 
       {view === "order" && (
         <div style={{ display: "flex", alignItems: "flex-start", flexDirection: isCompact ? "column" : "row" }}>
-          <div style={{ flex: 1, width: isCompact ? "100%" : undefined, padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px" }}>
+          <div style={{ flex: 1, width: isCompact ? "100%" : undefined, boxSizing: "border-box", padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px" }}>
             {mainTabs.length > 0 && (
               <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
                 {mainTabs.map((mt) => {
@@ -11215,7 +11215,7 @@ function POSPrototype({ tenantId }) {
                       <span style={{ fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: tagColor.bg, color: tagColor.fg, fontWeight: 500 }}>{tagColor.text} &middot; {fmtStock(ing.stock, ing.unit)} {ing.unit}</span>
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                     {isManager && (
                       <button onClick={() => updateIngredientStock(ing.id, -1)} title={t("stockDecreaseTooltip")} style={{ width: 28, height: 28, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-primary)", cursor: "pointer", fontSize: 14 }}>&minus;</button>
                     )}
