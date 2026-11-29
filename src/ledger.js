@@ -176,6 +176,8 @@ export const cashFlows = (pool, expensePool, inWin) => {
   // the delivery fees (and pays them out of the drawer when the restaurant owes them). The share is saved on each
   // settled order (riderFeeShare) at that moment; settlements made before it was saved leave the drawer as they were.
   const riderPay = Math.round(pool.filter((r) => r.tableId === "delivery" && r.deliverySettled && r.status === "completed" && r.paid !== false && Number(r.riderFeeShare) > 0 && r.deliverySettledAt && inWin(r.deliverySettledAt)).reduce((s, r) => s + Number(r.riderFeeShare), 0) * 100) / 100;
+  // The part of cashIn that delivery riders handed in when they settled up (shown with the rider's fee share netted off).
+  const riderCash = round2(cashOrders.filter((r) => r.tableId === "delivery").flatMap(receiptMethodAmounts).filter((a) => a.method === "cash").reduce((s, a) => s + a.amount, 0));
   const who = {};
   cashOrders.forEach((r) => {
     const cash = receiptMethodAmounts(r).filter((a) => a.method === "cash").reduce((s, a) => s + a.amount, 0);
@@ -189,7 +191,7 @@ export const cashFlows = (pool, expensePool, inWin) => {
     const name = r.platformSettledBy?.name || "—";
     who[name] = (who[name] || 0) + r.total;
   });
-  return { cashIn: cashIn + appCash, appCash, cashReturned, cashExpenses, riderPay, paidOut: cashReturned + cashExpenses + riderPay, who };
+  return { cashIn: cashIn + appCash, appCash, riderCash, cashReturned, cashExpenses, riderPay, paidOut: cashReturned + cashExpenses + riderPay, who };
 };
 
 // Finds the set of recorded events whose combined effect best accounts for a gap.
