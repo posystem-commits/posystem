@@ -69,6 +69,13 @@ const FONTS = `
   --warning-text: #E3C98A;
   --danger-text: #E3A79C;
   --info-text: #8EB8D6;
+  --ok: #7CC596;
+  --ok-soft: rgba(124,197,150,0.16);
+  --warn: #E3B560;
+  --warn-soft: rgba(227,181,96,0.16);
+  --bad: #E58C7E;
+  --bad-soft: rgba(229,140,126,0.16);
+  --surface-2: #323843;
 }
 [data-theme="light"] {
   --bg: #F5F2EA;
@@ -82,8 +89,29 @@ const FONTS = `
   --warning-text: #9C7A2E;
   --danger-text: #B85C4E;
   --info-text: #2E75A6;
+  --ok: #2F6B45;
+  --ok-soft: #E2F0E6;
+  --warn: #8A5A12;
+  --warn-soft: #F8EBD3;
+  --bad: #A23B2C;
+  --bad-soft: #F7E1DD;
+  --surface-2: #F8F7F3;
 }
 `;
+
+// Shared look from the approved sketch (cards, grouped lists, small buttons, status pills). Colours come from the
+// same theme tokens as the rest of the app, so every restaurant keeps its own palette and light/dark choice.
+const SK = {
+  card: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 18 },
+  list: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" },
+  row: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", flexWrap: "wrap" },
+  btn: { border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-primary)", padding: "8px 16px", borderRadius: 10, fontWeight: 600, fontSize: 14, minHeight: 40, cursor: "pointer" },
+  btnSm: { border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-primary)", padding: "4px 10px", borderRadius: 10, fontWeight: 600, fontSize: 13, minHeight: 32, cursor: "pointer" },
+  pill: (kind) => ({ display: "inline-block", padding: "2px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", background: kind === "mute" ? "var(--surface-2)" : `var(--${kind}-soft)`, color: kind === "mute" ? "var(--text-muted)" : `var(--${kind})`, border: kind === "mute" ? "1px solid var(--border)" : "none" }),
+  label: { fontSize: 12, color: "var(--text-muted)", fontWeight: 500 },
+  sub: { color: "var(--text-muted)", fontSize: 13 },
+};
+
 
 const COLORS = {
   ink: "#20242B",
@@ -212,6 +240,7 @@ const STRINGS = {
     payLaterHint: "For an open tab — payment hasn't been collected yet",
     paidVia: "Paid via {{method}}",
     unpaidBadge: "Unpaid",
+    paidBadge: "Paid",
     unpaidOrderTooltip: "Saved but payment hasn't been collected yet",
     markOrderPaid: "Mark as paid",
     confirm_markOrderPaid: "Mark order #{{n}} as paid?",
@@ -325,6 +354,61 @@ const STRINGS = {
     searchIngredient: "Search ingredient…",
     noIngredientMatches: "No ingredient matches that search.",
     tab_closeday: "Closing",
+    hintQ_order: "Looking for the online ordering link or QR code?",
+    hintLink_order: "Settings › Online ordering",
+    hintQ_menu: "Looking for the website editor?",
+    hintLink_menu: "Settings › Online ordering",
+    hintQ_tables: "Looking for the number of tables or the QR codes?",
+    hintLink_tables: "Settings › Restaurant › Tables",
+    hintQ_tablesNoQr: "Looking for the number of tables?",
+    hintLink_tablesNoQr: "Settings › Restaurant › Tables",
+    hintQ_receipts: "Looking for taxes or payment methods?",
+    hintLink_receipts: "Settings › Sales & payments",
+    hintQ_dashboard: "Looking for staff PINs or roles?",
+    hintLink_dashboard: "Settings › Team & access",
+    hintQ_shift: "Looking for delivery zones or the driver’s share of fees?",
+    hintLink_shift: "Settings › Sales & payments",
+    hintQ_closeday: "Looking for shift hours or the cash drawer?",
+    hintLink_closeday: "Settings › Shift & cash",
+    setdesc_lang: "Choose the language of the whole system.",
+    setdesc_name: "Shown on receipts and the ordering page.",
+    setdesc_contact: "Adds Get directions and Call us buttons to your ordering link.",
+    setdesc_colours: "Pick your colours and a dark or light theme.",
+    setdesc_tablescount: "How many tables you have.",
+    setdesc_tablesqr: "Print a code for each table. Guests scan it to see the menu.",
+    setdesc_employees: "Add or remove people, change a PIN or a role.",
+    setdesc_roster: "The people you assign orders to.",
+    setdesc_tabpins: "Ask for a manager PIN to open chosen tabs.",
+    setdesc_taxes: "Added to every restaurant bill.",
+    setdesc_payments: "Turn methods on or off, rename them, or add your own.",
+    setdesc_zones: "Each area you deliver to and its fee.",
+    setdesc_hours: "When each day's shift starts and ends.",
+    setdesc_drawer: "Open the drawer when a cash sale is saved.",
+    setdesc_autoprint: "Print as soon as an order is saved.",
+    setdesc_kitchen: "Where kitchen tickets print.",
+    setdesc_sound: "Play a sound when an order arrives.",
+    setdesc_store: "Share it or print it.",
+    setdesc_cclink: "The page your call centre uses.",
+    setdesc_website: "Turn your online ordering link into a branded website. Pick a look, add your photos and details, and publish when it's ready.",
+    settingsBlurb_language: "Settings always opens here.",
+    settingsBlurb_restaurant: "How your restaurant looks and is laid out.",
+    settingsBlurb_team: "Who can sign in and what they can open.",
+    settingsBlurb_sales: "Taxes, payment methods and delivery pricing.",
+    settingsBlurb_cash: "Working hours and the cash drawer.",
+    settingsBlurb_print: "Receipts, sounds and the kitchen screen.",
+    settingsBlurb_online: "Links and pages customers use to order.",
+    title_closeday: "Close the day",
+    lead_order: "Take an order and send it to the kitchen.",
+    lead_menu: "Your items, categories and price lists.",
+    lead_stock: "What you have and what is running low.",
+    lead_tables: "Who is sitting where.",
+    lead_receipts: "Every order you have taken.",
+    lead_customers: "People who order from you.",
+    lead_expenses: "Money you spend.",
+    lead_dashboard: "",
+    lead_shift: "Your shift, your cash, and delivery riders.",
+    lead_closeday: "Check the day and close it.",
+    lead_settings: "Everything you set up once.",
     tab_website: "Website",
     closeDayTitle: "Close the day",
     closeDayHint: "Everything about one business day in one place: how it went, the cash drawer shift by shift, and why any gap happened. Open to everyone.",
@@ -758,6 +842,9 @@ const STRINGS = {
     dineInLabel: "Dine In",
     tableNumbered: "Table {{n}}",
     renameTablePlaceholder: "Table name",
+    tablesTapHint: "Tap a table to see its open receipt.",
+    tableNothingOpen: "Nothing is open on this table.",
+    tableRenameLabel: "Table name",
     tableAvailable: "Available",
     tableOccupied: "Occupied",
     openTicket: "Open ticket",
@@ -1314,6 +1401,7 @@ const STRINGS = {
     paidNowOption: "مدفوع الآن",
     payLaterOption: "الدفع لاحقًا",
     payLaterHint: "لحساب مفتوح — لم يتم تحصيل الدفع بعد",
+    paidBadge: "مدفوع",
     paidVia: "تم الدفع عبر {{method}}",
     unpaidBadge: "غير مدفوع",
     unpaidOrderTooltip: "تم الحفظ لكن لم يُحصَّل الدفع بعد",
@@ -1429,6 +1517,61 @@ const STRINGS = {
     searchIngredient: "ابحث عن مكوّن…",
     noIngredientMatches: "لا يوجد مكوّن مطابق للبحث.",
     tab_closeday: "الإغلاق",
+    hintQ_order: "تبحث عن رابط الطلب عبر الإنترنت أو رمز QR؟",
+    hintLink_order: "الإعدادات › الطلب عبر الإنترنت",
+    hintQ_menu: "تبحث عن محرر الموقع؟",
+    hintLink_menu: "الإعدادات › الطلب عبر الإنترنت",
+    hintQ_tables: "تبحث عن عدد الطاولات أو رموز QR؟",
+    hintLink_tables: "الإعدادات › المطعم › الطاولات",
+    hintQ_tablesNoQr: "تبحث عن عدد الطاولات؟",
+    hintLink_tablesNoQr: "الإعدادات › المطعم › الطاولات",
+    hintQ_receipts: "تبحث عن الضرائب أو طرق الدفع؟",
+    hintLink_receipts: "الإعدادات › المبيعات والدفع",
+    hintQ_dashboard: "تبحث عن الرموز السرية للموظفين أو أدوارهم؟",
+    hintLink_dashboard: "الإعدادات › الفريق والصلاحيات",
+    hintQ_shift: "تبحث عن مناطق التوصيل أو نصيب العامل من الرسوم؟",
+    hintLink_shift: "الإعدادات › المبيعات والدفع",
+    hintQ_closeday: "تبحث عن ساعات الشِفت أو درج النقود؟",
+    hintLink_closeday: "الإعدادات › الوردية والنقد",
+    setdesc_lang: "اختر لغة النظام كله.",
+    setdesc_name: "تظهر على الإيصالات وصفحة الطلب.",
+    setdesc_contact: "يضيف زري \"احصل على الاتجاهات\" و\"اتصل بنا\" إلى رابط الطلب.",
+    setdesc_colours: "اختر ألوانك ومظهرًا داكنًا أو فاتحًا.",
+    setdesc_tablescount: "كم طاولة لديك.",
+    setdesc_tablesqr: "اطبع رمزًا لكل طاولة. يمسحه الضيف ليرى القائمة.",
+    setdesc_employees: "أضف أشخاصًا أو احذفهم، وغيّر الرمز السري أو الدور.",
+    setdesc_roster: "الأشخاص الذين تُسند إليهم الطلبات.",
+    setdesc_tabpins: "اطلب رمز PIN الخاص بمدير لفتح تبويبات تختارها.",
+    setdesc_taxes: "تُضاف إلى كل فاتورة في المطعم.",
+    setdesc_payments: "فعّل الطرق أو أوقفها أو غيّر أسماءها أو أضف طريقتك.",
+    setdesc_zones: "كل منطقة توصّل إليها ورسومها.",
+    setdesc_hours: "متى يبدأ وينتهي شِفت كل يوم.",
+    setdesc_drawer: "افتح الدرج عند حفظ عملية بيع نقدية.",
+    setdesc_autoprint: "اطبع فور حفظ الطلب.",
+    setdesc_kitchen: "أين تُطبع تذاكر المطبخ.",
+    setdesc_sound: "شغّل صوتًا عند وصول طلب جديد.",
+    setdesc_store: "شاركه أو اطبعه.",
+    setdesc_cclink: "الصفحة التي يستخدمها الكول سنتر.",
+    setdesc_website: "حوّل رابط الطلب أونلاين إلى موقع بهوية مطعمك. اختر الشكل، أضف صورك وبياناتك، وانشره عندما يكون جاهزًا.",
+    settingsBlurb_language: "تفتح الإعدادات هنا دائمًا.",
+    settingsBlurb_restaurant: "شكل مطعمك وتجهيزه.",
+    settingsBlurb_team: "من يمكنه تسجيل الدخول وما الذي يفتحه.",
+    settingsBlurb_sales: "الضرائب وطرق الدفع وأسعار التوصيل.",
+    settingsBlurb_cash: "ساعات العمل ودرج النقدية.",
+    settingsBlurb_print: "الإيصالات والأصوات وشاشة المطبخ.",
+    settingsBlurb_online: "الروابط والصفحات التي يطلب بها العملاء.",
+    title_closeday: "إغلاق اليوم",
+    lead_order: "سجّل طلبًا وأرسله إلى المطبخ.",
+    lead_menu: "أصنافك وأقسامك وقوائم أسعارك.",
+    lead_stock: "ما لديك وما أوشك على النفاد.",
+    lead_tables: "من يجلس أين.",
+    lead_receipts: "كل الطلبات التي سجّلتها.",
+    lead_customers: "الأشخاص الذين يطلبون منك.",
+    lead_expenses: "ما تصرفه من أموال.",
+    lead_dashboard: "",
+    lead_shift: "ورديتك ونقديتك وعمال الدليفري.",
+    lead_closeday: "راجع اليوم ثم أغلقه.",
+    lead_settings: "كل ما تضبطه مرة واحدة.",
     tab_website: "الموقع",
     closeDayTitle: "إغلاق اليوم",
     closeDayHint: "كل شيء عن يوم عمل واحد في مكان واحد: كيف سار اليوم، ودرج النقدية وردية بوردية، وسبب أي فرق. متاح للجميع.",
@@ -1862,6 +2005,9 @@ const STRINGS = {
     dineInLabel: "صالة",
     tableNumbered: "طاولة {{n}}",
     renameTablePlaceholder: "اسم الطاولة",
+    tablesTapHint: "اضغط على طاولة لرؤية فاتورتها المفتوحة.",
+    tableNothingOpen: "لا يوجد شيء مفتوح على هذه الطاولة.",
+    tableRenameLabel: "اسم الطاولة",
     tableAvailable: "متاحة",
     tableOccupied: "مشغولة",
     openTicket: "فتح الفاتورة",
@@ -2512,17 +2658,17 @@ that you don't see it and it may not be included in their current plan — don't
 - **Price list tabs** (if this restaurant has created any; every price list stands for a delivery app such as Talabat or Elmenus — a list named after Talabat or Elmenus uses that app, any other list gets a payment type of its own named after the list): an order rung up on a price list tab is automatically recorded as paid through that app, never as drawer cash (and when a manager edits such a receipt, its payment method stays with the app, but they can still correct how the customer paid the app — Cash or Visa — in the same editor, like any other order) — the app owes the restaurant that money (shown under "Owed by delivery apps" on the Shift tab until marked received; "Mark received" — for one order or a whole month — asks how the app paid the restaurant: Cash, Visa or another method. Cash is added to the drawer of the shift that is open when it is marked received (the shift report shows it as "Cash received from delivery apps" and Close the day counts it in cash received); visa or another method never touches the drawer and is checked against the statement in the shift report; the receipt detail shows when and how it was received). One exception, for orders taken from the evening of 28 Nov 2026 on: when the customer paid CASH on a delivery order that is assigned to a delivery agent (the restaurant's own rider or the app's own agent), that cash is held by the agent, so the app does NOT owe it — it is counted as cash in that agent's delivery cash reconciliation and report, and reaches the drawer when the agent is settled on the Shift tab (the sale still counts as an app sale on the Dashboard); nobody has to mark it received. Orders the customer paid the app by card are still owed by the app. On such a tab the payment buttons mean how the customer pays the app (Cash, Visa, ...): the Order screen says so, split payment and the cash-drawer button are hidden, and the chosen method is saved on the order and shown in its receipt detail. The Dashboard "Show" row can then narrow everything to one app. Details: extra pill tabs sitting right next to Order, one per price list (e.g. "Talabat"). Clicking one switches the Order screen into that price list's pricing — same dishes and recipes as the main menu, but with whichever prices were overridden for that list, plus any items added only to that list. Stock still deducts from the one shared ingredient inventory. These price lists are POS-terminal only — they never change what customers see on a table's QR menu or the online-ordering link, which always shows the regular menu at regular prices. Price lists themselves are created and managed from the Menu tab.
 - **Menu**: add/edit/delete categories and dishes. Every dish row also has a "Mark out of stock" / "Mark available" button: it switches a dish off by hand (for example when the kitchen runs out of something that isn't tracked in Stock) — the dish shows as out of stock on the Order screen and as not available on the QR menus, the online link and the call center link, until someone marks it available again. When a dish shows as out of stock because of its recipe, the badge on the Order screen names the ingredient that ran out (for example "Out of stock · no honey mustard"), and tapping the dish explains it — restock that ingredient in Stock, or remove it from the dish's recipe, and the dish comes back by itself. This works for any dish, with or without a recipe, and any employee can do it. Each dish can have a "recipe" — which stock ingredients it uses and how much — so orders automatically deduct stock. When adding or editing a dish's recipe, a "Copy the recipe of another item…" dropdown at the top of the recipe section copies all of another dish's ingredients and quantities in one go (for dishes that share a base), after which you can add more ingredients or change a quantity on top — ingredients already in the recipe are kept as typed, only missing ones are added. Every ingredient line in the recipe has an editable quantity box (just type a new number — no need to remove and re-add), and the "Search ingredient…" box under the recipe filters the stock list as you type (tap a result, enter the quantity, then Add or press Enter). A dish with no recipe set is treated as always in stock. Each dish can also have a photo — upload one from the item editor (editable any time; PNG, JPG, WEBP and GIF all work and big pictures are shrunk automatically); until you do, it shows the dish's initials instead. The photo shows everywhere that dish appears (Order screen, Menu tab, customer QR/online menu). There's also a "Scan a menu photo" option (if included in this restaurant's package) that reads a photo of a printed menu and pre-fills items for review before adding them — you check each one, edit anything wrong, then add. The "Price lists" section here is where you create/rename/delete price lists and manage them — see "Price list tabs" above for how they're used while ordering. When creating a price list you choose what it starts from: empty (it follows the main menu's prices), a copy of the main menu (every dish gets its current price written into the list), or a full copy of another price list (its prices, removed dishes, own categories and own dishes with their recipes — the copied dishes are separate dishes from then on). Inside a list ("Manage prices") you can: set a different price for any main-menu dish; add extra dishes (each with its own photo and recipe, so they deduct stock and show availability exactly like main-menu dishes, and an ingredient used by one can't be deleted); add a category that exists only in that list (type the name at the top of the list and tap "Add category" — it appears as a tab when that list is used on the Order screen, and can be deleted with its dishes without touching the main menu); and remove a main-menu dish from that list only ("Remove from this list" — it stays in the main menu, shows as removed, and can be restored with "Restore"). Deleting a category or dish from the main menu also removes it from every price list. Recipe quantities can be fractions of a unit — type 0.5, 1/2, ½ or 1 1/2 (for counted units like pieces, slices or bottles, quick buttons ¼ ⅓ ½ ¾ 1 1½ 2 appear after choosing the ingredient); they are shown as ½, 1¼ and so on, and each order deducts exactly that fraction from stock (the Stock tab can then show 7½ pieces). The category tabs can be rearranged: every category in the Menu tab has small ▲ ▼ arrows that move it earlier or later, and that order is used for the tabs on the Order screen and on the customer menus (a price list's own categories can be reordered the same way inside the list). "Main categories" (a card above the price lists) group the categories into bigger headings — for example Beef holding Cow Burger, Doner Burger and Bomb Burger (the existing categories then act as sub categories): create a main category, then choose which categories it contains, either from its own "Add a category…" list or from the "Add to a main category…" list on each category. Once at least one main category exists, the Order screen shows the main categories as a first row of tabs and the categories inside the chosen one as a second row; categories in no main category appear under "Other"; a category can be in several. Main categories can be renamed, reordered with ▲ ▼ and deleted (their categories and dishes stay). Customer menus list the categories in the same grouped order. With no main category nothing changes.
 - **Stock**: manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
-- **Tables**: (the number of tables and the table QR codes now live in **Settings › Restaurant**; there you tick which tables to print and each prints on its own page) set how many tables the restaurant has, rename any of them, see which are occupied, and generate/print a QR code per table that customers can scan to view the live menu and place their own order. A table shows "Occupied" while it has an open ticket or a saved unpaid (pay-later) invoice; each unpaid invoice is listed on the table card with its ticket number, date, items and total, with its own "Mark as paid" button (confirms, then marks that invoice paid) and an "Add items" button (while a table has an unpaid invoice and nothing else open, the "Open ticket" button is hidden — "Add items" replaces it) (opens the Order screen on that table in an "adding to unpaid invoice" mode: pick the items, then press "Add these items to #N" to merge them into that invoice; in this mode the payment choices and the Save button are hidden so the items can only go to that invoice; Cancel leaves that mode), and shows a "Bill requested" badge with the customer's chosen payment method once they use the QR menu's checkout option — staff confirm payment with a "Mark as paid" button, which clears the table.
+- **Tables**: (the number of tables and the table QR codes now live in **Settings › Restaurant**; there you tick which tables to print and each prints on its own page) set how many tables the restaurant has, rename any of them, see which are occupied, and generate/print a QR code per table that customers can scan to view the live menu and place their own order. The tab shows the tables as small tiles (name, Available/Occupied, and small badges for a new order, a bill requested and each unpaid ticket); tapping a tile opens a panel beside it (below it on a phone) with that table's details: the rename field, any bill-requested or new-order notice, the open ticket's items and subtotal, and the buttons described next. A table shows "Occupied" while it has an open ticket or a saved unpaid (pay-later) invoice; each unpaid invoice is listed in that panel with its ticket number, date, items and total, with its own "Mark as paid" button (confirms, then marks that invoice paid) and an "Add items" button (while a table has an unpaid invoice and nothing else open, the "Open ticket" button is hidden — "Add items" replaces it) (opens the Order screen on that table in an "adding to unpaid invoice" mode: pick the items, then press "Add these items to #N" to merge them into that invoice; in this mode the payment choices and the Save button are hidden so the items can only go to that invoice; Cancel leaves that mode), and shows a "Bill requested" badge with the customer's chosen payment method once they use the QR menu's checkout option — staff confirm payment with a "Mark as paid" button, which clears the table.
 - **Delivery** (no longer a tab; its contents moved: the online-ordering link, the call center link and the website builder are in **Settings › Online ordering**; delivery zones, fees and the agent's share of the fee are in **Settings › Sales & payments**; the "Delivery employee report" is at the bottom of the **Shift** tab): also shows a separate call center ordering link (copy it for the call center team): it opens the same menu and ordering as the online link, but agents first sign in with their staff name and PIN, and a phone/name search finds returning customers from the Customers list and fills in their name and address; the order shows up for review like any other online order, labeled as a call center order with the agent's name. Shows the shareable online-ordering link (for social media — customers browse the live menu and order pickup/delivery without a table's QR code) and lets you set delivery zones with a fee per zone, which customers pick from at checkout. The delivery fee retention setting (Settings tab) controls how much of each delivery fee the restaurant keeps vs. the rider — either a flat percentage or a fixed amount per delivery. At the bottom of the Delivery tab there is also a "Delivery employee report" (shown when staff tracking is included in the package): tap one or more delivery employees (or "Select all") and it lists the orders not yet settled with each of them — client name, phone, address, how it was paid and the order amount, with the delivery fee shown separately. For each employee it also shows the cash they collected, minus their share of the delivery fees, which gives what they owe the restaurant (or what the restaurant owes them) — the same figures as the Delivery cash reconciliation in the Shift tab, and it empties once you settle up there. "Print report" prints one page per selected employee with signature lines. Only orders assigned to that employee on the Order screen appear in it. After an order is saved, anyone signed in (not only managers) can change who it is assigned to with the "Reassign" dropdown on the order in the Receipts tab (when team tracking is included).
 - **Website** (no longer a tab: it is in **Settings › Online ordering**; manager-only; comes with the Online ordering link feature): turns the online-ordering link into a branded website for the restaurant. A manager picks one of five looks (Classic, Modern, Dark, Bold, Minimal — each sets fonts, shapes and layout together), can override the button and highlight colors (otherwise the brand colors from Settings are used), uploads a cover photo and up to 6 gallery photos, writes a tagline and an "About us" text in English and Arabic, adds an announcement banner, address and social links (Instagram, Facebook, TikTok, WhatsApp, website), chooses which sections show (About, Popular items row, Gallery, Opening hours — the hours and the "Open now / Closed" badge come from Settings → Shift hours) and chooses the language the page opens in. A live phone preview sits next to the controls (a "Preview" button on phones). Everything saves automatically, but customers keep seeing the original ordering page until the "Published" switch is turned on, and it can be switched off again at any time. The tab also lets the manager claim a short web address (for example /r/my-restaurant) to share on social media or print on menus; the original long link keeps working. Orders can't be sent from the preview. In the Menu editor, each dish has an "On your website" section: labels (Popular, New, Spicy, Vegetarian, Chef's pick) and a "Show in the Popular row" checkbox. Dish photos and the short description are what the website shows on each menu card. The website look also applies to table QR menus once published.
-- **Receipts**: order history, filterable by Month, by a single Day, or by a custom Range — the same Month/Day/Range toggle and date picker(s) as the Dashboard. Cancel (restores stock, use when an order never went out) and Refund (stock stays deducted, use when it was already served; the time is recorded) both open a window asking HOW the money goes back to the customer (Cancel also requires a written reason, which is saved on the receipt; the Shift report and the Close the day report show how many orders were cancelled and their total value, listing each cancelled order with its reason, and refunded orders separately) — it defaults to the way the order was paid (for a split payment, as paid) and can be changed to cash, Visa, InstaPay or wallet; that choice is saved on the receipt and used in the cash drawer check (an unpaid pay-later order has nothing to return), since neither can be undone — Edit does not, since it can just be edited again. On the Close the day drawer report (screen and print) each shift and the whole day show the cash handed back for cancelled/refunded orders on its own "Returned orders" line, separate from the "Expenses paid out" line. Editing lets you change each item's quantity (stock adjusts to match) only while the order is still unpaid — once an order is paid its quantities are locked and cannot be changed (the payment method, discount and delivery area can still be edited) — and add, change or remove the order's discount (no need to delete the order and make a new one — a discount that is added or changed needs a written reason, the total and the service/VAT recalculate right away, a "Total after this edit" line shows the new bill before you save, and the change is recorded in the edit history and in the cash-drawer explanation on Close the day if the order was already paid), and also change the payment method — useful for fixing a mis-recorded one after the fact; picking a method there replaces a split-payment breakdown with that single method. Every change is logged with who made it, when, and the reason if one was given — viewable via "View edit history" (manager-only). Mark fulfillment status (Preparing/Out for delivery) to trigger a WhatsApp update to the customer if they left a phone number — this opens WhatsApp with the message ready and still needs one tap of Send there, WhatsApp itself never allows sending on someone's behalf automatically.
+- **Receipts**: order history shown as a compact list (ticket number and table, time and payment method, the amount and a status badge: Paid, Unpaid, Cancelled or Refunded); tapping a row opens that receipt in a panel beside the list (below it on a phone) with all of its buttons — Print, Kitchen ticket, Edit, Cancel order, Refund order, Mark order as paid, the edit history — and the "Details" link for the full receipt window. Filterable by Month, by a single Day, or by a custom Range — the same Month/Day/Range toggle and date picker(s) as the Dashboard. Cancel (restores stock, use when an order never went out) and Refund (stock stays deducted, use when it was already served; the time is recorded) both open a window asking HOW the money goes back to the customer (Cancel also requires a written reason, which is saved on the receipt; the Shift report and the Close the day report show how many orders were cancelled and their total value, listing each cancelled order with its reason, and refunded orders separately) — it defaults to the way the order was paid (for a split payment, as paid) and can be changed to cash, Visa, InstaPay or wallet; that choice is saved on the receipt and used in the cash drawer check (an unpaid pay-later order has nothing to return), since neither can be undone — Edit does not, since it can just be edited again. On the Close the day drawer report (screen and print) each shift and the whole day show the cash handed back for cancelled/refunded orders on its own "Returned orders" line, separate from the "Expenses paid out" line. Editing lets you change each item's quantity (stock adjusts to match) only while the order is still unpaid — once an order is paid its quantities are locked and cannot be changed (the payment method, discount and delivery area can still be edited) — and add, change or remove the order's discount (no need to delete the order and make a new one — a discount that is added or changed needs a written reason, the total and the service/VAT recalculate right away, a "Total after this edit" line shows the new bill before you save, and the change is recorded in the edit history and in the cash-drawer explanation on Close the day if the order was already paid), and also change the payment method — useful for fixing a mis-recorded one after the fact; picking a method there replaces a split-payment breakdown with that single method. Every change is logged with who made it, when, and the reason if one was given — viewable via "View edit history" (manager-only). Mark fulfillment status (Preparing/Out for delivery) to trigger a WhatsApp update to the customer if they left a phone number — this opens WhatsApp with the message ready and still needs one tap of Send there, WhatsApp itself never allows sending on someone's behalf automatically.
 - **Expenses** (manager-only): log business expenses with a supplier, category, and paid/unpaid status, see totals, outstanding payables, and a by-category breakdown. Like the Dashboard and Receipts, it can be filtered by Month (a month dropdown), a single Day (a calendar), or a custom Range (any start and end date) using the toggle at the top; the totals, payables and category breakdown follow the chosen period.
 - **Dashboard** (manager-only) has three sections — **Sales** (everything described next), **Employees** (the revenue leaderboard and team performance) and **Shifts** (open shifts right now, day check, shift history). Sales: a "Show" row under the period picker (offered once the restaurant has a price list, has switched a delivery app on in Settings > payment methods, or the period has orders paid through one) narrows every figure on the page to All orders, Restaurant only, or one delivery app; with an app or Restaurant only chosen the Expenses and Net profit tiles are hidden (expenses belong to the whole restaurant), and with an app chosen the payment card adds how the customers paid that app (Cash / Visa / Not specified). On the Order screen, when the payment method is Talabat or Elmenus, an optional "The customer paid {app} by: Cash / Visa" choice appears; it is saved on the order and shown in the receipt detail. An order paid through a delivery app never enters the cash drawer — the app owes the restaurant that money (see "Owed by delivery apps"). Revenue, orders, average order value, an explicit Expenses figure for the period, net profit (revenue minus that expenses figure, with a hint spelling out the subtraction), discounts given, a revenue trend chart, items sold (a category dropdown on that card narrows it to one menu category and lists every dish in it with how many were sold in the period, including dishes that sold none), payment-method mix, and order source — all filterable by Month (a month and a year dropdown), by a single Day (a calendar that opens from the date button), or by a custom Range (any start and end date, e.g. "last 10 days" or a specific week) using the toggle and date picker(s) at the top, so it isn't locked to "this month." Which calendar day an order counts toward follows the Shift hours set in Settings — an order placed after midnight but before the next shift's configured start still counts toward the day that shift began, so a 6pm–2am shift never gets split across two days here. At the bottom of the Dashboard, a "Delivery report — day by day" card lists every delivery order of the chosen period for each delivery agent, one row per day: number of orders, order amount (without the fee), delivery fees, the agent's share of the fees, the restaurant's share, and cash collected. A drop-down picks one agent or all agents, tapping a day opens its individual orders (with the area, payment method and whether each is settled), and "Print report" prints one page per agent. It covers settled and not-yet-settled orders alike; the agent's share of a settled order is the one saved at settlement, and for an unsettled order it follows the current delivery-fee setting. Orders with no agent assigned appear under "No agent assigned".
 - **Customers**: anyone whose phone number was entered at checkout is saved here automatically. A search box at the top finds a customer by name or phone number; tapping a customer (or searching until only one is left) opens their full order history from every saved month — date and time, ticket number, delivery area or table, the items, the total and any Unpaid, Cancelled or Refunded mark — with the number of orders and the total spent (cancelled and refunded orders are listed but not counted). Managers also see "Import from Excel" and "Export to Excel" buttons on this screen: Export downloads every customer (name, phone, address, number of orders, last order date) as an Excel file; Import takes an .xlsx or .csv sheet with a phone column (name and address optional, columns in any order, English or Arabic headings), shows a preview of who will be added or updated, and only saves after you confirm — customers are matched by phone number (+20, 0 and spacing differences don't matter), a blank cell never erases stored details, order counts are kept, nothing is ever deleted, and a template can be downloaded from the import window.
 - **Shift**: shows the currently clocked-in employee's personal stats (hours worked, their orders, their revenue) plus a by-payment-method breakdown of everything sold since clock-in (every employee's orders), including how many orders had a discount and the total discount amount, and — if any expenses were logged since clock-in — how many and their total, subtracted from net sales into a clearly-labeled "Net after expenses" line so it's obvious that figure already accounts for spending, not just sales. Every shift starts and ends with a cash count: signing in (clocking in) first asks you to count the drawer and type the total — you can't start without it — and "Clock out" first checks for delivery orders that are still with the riders and not settled (the same ones the Delivery cash reconciliation lists): if there are any, a reminder pop-up shows how many unsettled orders there are and what they add up to, and offers "Settle now" (goes to the Shift tab to settle with the riders, then clock out again) or "Close the shift anyway" — it is only a reminder, it never blocks closing. Then "Clock out" asks for the closing count the same way (you can't clock out without it), then ends the shift and shows a recap with what was expected, what was counted and the difference. Each shift's opening count, closing count and difference are saved and shown in the Staff tab's shift list, with a warning if a shift opened with a different amount than the previous shift counted at closing. Every employee (not just managers) also sees: a cash reconciliation panel (opening float, cash sales, one line for the cash delivery riders actually handed in after keeping their share, expected vs. counted cash, variance; the expected cash only subtracts cash expenses recorded during this shift — ones a previous shift already took out of the drawer are not subtracted again), a Visa/InstaPay/wallet reconciliation panel (expected vs. confirmed-on-statement per method, with variance), and — if delivery riders are tracked — a per-rider delivery cash reconciliation panel showing each rider's cash collected, delivery fees kept, what's owed, the list of delivery addresses they went to that shift, and a "Settle up" button. "Print shift report" / "Download" produce one combined report covering all of the above sections together, expenses included.
 - **Close the day** (the tab is named Closing; open to every employee, whatever their role; comes with Shift tracking): pick a business day and see, in one place, how it went (revenue, orders, payment methods, discounts, cancellations/refunds, expenses, net), then the cash drawer shift by shift — what each shift opened with (its counted opening), cash received, cash paid out (cash handed back to customers + cash expenses), what the drawer SHOULD hold, what was counted at closing, and the gap — with the whole-day total. Below that, "Why there is a gap" explains each gap in plain words, with who/when/how much: it lists the recorded events that could be behind it (an order whose payment method was changed after it was paid, dishes removed or added after payment, a cancelled order with no recorded return, a cash expense dated that day but outside every shift) and finds the combination that adds up to the gap, saying "together these explain the whole gap" or how much is still unexplained. If the gap only appeared after the shift was closed it says so and what changed. For cash that moved between one shift's closing count and the next shift's opening count it works out what the drawer should have held from the cash received and paid out in between (including orders taken while nobody had a shift). The whole-day row covers every cash movement. At the bottom anyone can press "Close the day" to sign the day off: it saves the figures as the day's record (a note explaining the gap is required when there is a cash gap), and later the screen shows anything that changed since closing; Print and Download give a report. "Also check" lists orders taken outside any shift, unpaid orders, shifts still open, auto-closed shifts and shifts without a cash count. Below the drawer table there is a "Cash collected at the end of the day" box: type the cash taken out of the drawer at the end of that business day (for restaurants that collect the day's cash around the last count). The last shift's drawer is then checked as should be − collected = counted, so a real shortage shows up and a correct collection shows as matching; until an amount is typed, a last-shift difference is shown as an "≈ collection" in blue (not a shortage) and does not need a note to close the day. Each day is checked on its own — the next day's first count is never compared with the previous day's (the one exception: a shift that was left open for more than a day by a missed clock-out and finally closed today is compared with the next opening today). On the drawer report (screen and print) the cash paid out is split into separate lines: "Expenses paid out" (cash expenses only), "Delivery agents' share of fees" (what riders kept from the cash they handed in, or were paid, when delivery was settled) and "Returned orders". Below the gaps there is a "Delivery cash settled during this shift" block for each shift in which delivery orders were settled: how many orders, the cash handed in and the fees the agents kept, with a warning list for settlements that look wrong — an order from an earlier day, an order assigned to a delivery app (Talabat, Elmenus...) as if it were a rider, or an order with no cash collected. The cash of a warned settlement is also offered to "Why there is a gap" as a possible cause ("if that cash was never handed over, this explains a shortage of ...").
 - **Staff** (no longer a tab; the employee roster is managed in **Settings › Team & access**, and the leaderboard, team performance, "Open shifts right now", "Day check" and shift history are in the **Dashboard** under Employees and Shifts): manage the employee roster (name + 4-digit PIN). An employee can only ever edit their OWN PIN, not a colleague's. Also shows a 30-day revenue leaderboard, an "Open shifts right now" list (managers only — everyone currently clocked in on any device, with orders/revenue so far), and shift history. Shift numbers in this list are always worked out from the current orders (so an order edited or a pay-later bill that grew after clock-out is reflected) and show the payment-method split; a shift nobody clocked out of is closed automatically the next time that person signs in, and marked "auto-closed". Managers also get a "Day check" card: pick a business day and see every completed order grouped by the shift it was rung up in — plus a "Not in any logged shift" row for orders taken while the person had no shift in the log — adding up to exactly the Dashboard's revenue for that day. Managers can tap any past shift, or any currently open shift, to see its full detail: orders completed, net sales, payment-method breakdown, and every ticket from that shift — reconstructed live from receipts rather than the few numbers stored in the shift log. For a shift that's still in progress, the detail view is marked "Live now" and keeps refreshing every few seconds so a manager can watch that employee's sales come in in real time.
-- **Settings** is a hub with a search box and seven groups — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
+- **Settings** is a hub with a search box on top and the groups as a list on the left (above the settings on a phone); each setting inside a group is a row with a short description that opens when tapped, and searching opens every matching row. The seven groups are — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
 
 ## How the money numbers fit together
 Every money figure — Dashboard, Receipts, Shift, Staff, Close the day, Expenses — is worked out by the same single calculation from the saved orders, expenses and shifts, so tabs only differ when they answer different questions. The rules: an order counts as a sale when it is completed (an unpaid pay-later bill still counts, and is listed separately; cancelled and refunded orders are not sales). A sale belongs to the business day it was created in (the Shift hours in Settings decide where a day starts). Cash enters the drawer when it is paid (delivery cash when the rider settles — only what the rider actually hands over: the cash collected minus the rider's share of the delivery fees, which is saved when you press Settle up; if the restaurant owes the rider instead, that payout leaves the drawer, and Close the day shows the payout as "Rider pay at delivery settlement", while the Shift tab's cash reconciliation shows ONE line, "Cash handed in by delivery riders", with what the riders actually put in the drawer, already net of their share — a minus sign means the restaurant paid them out of the drawer — and "Cash sales" there leaves the riders' cash out so nothing is counted twice) and leaves it when an order is returned or a cash expense is recorded — a cash expense reduces the drawer of the shift it was recorded in. A shift belongs to the business day most of it falls in. Orders created while nobody was clocked in are shown as "not inside any shift". Cash handed from one shift to the next is compared only within the same business day: cash is often collected when a day ends, so the first shift of a day is never compared with the last shift of the day before. Totals saved at clock-out are only a record; screens always recompute from the orders. All screens re-check the server about every 15 seconds, so after a short moment every terminal shows the same figures; if two screens differ for more than a minute, reloading the page forces a fresh read. The Staff tab leaderboard adds up every order each person created in the last 30 days, the same orders the Dashboard counts.
@@ -3078,6 +3224,7 @@ function POSPrototype({ tenantId }) {
   const [bootCache] = useState(() => readBoot(tenantId));
   const [tenantStatus, setTenantStatus] = useState(null); // { status, paid_until, days_remaining, restaurant_name } | null while loading
   const [renewalNoticeDismissed, setRenewalNoticeDismissed] = useState(false);
+  const [tableDetailId, setTableDetailId] = useState(null); // Tables tab: which table the side panel shows
   const [settingsGroup, setSettingsGroup] = useState("language"); // Settings hub: which group is open
   const [settingsQuery, setSettingsQuery] = useState("");
   const [dashSection, setDashSection] = useState(null); // Dashboard: "sales" | "employees" | "shifts"
@@ -3209,6 +3356,7 @@ function POSPrototype({ tenantId }) {
   const [newPayLater, setNewPayLater] = useState(false); // ...and whether its money comes later from an app
   const [paymentConfigLoadFailed, setPaymentConfigLoadFailed] = useState(false);
   const [platformOpenKey, setPlatformOpenKey] = useState(null); // Shift tab's "Owed by delivery apps": which app+month row has its orders expanded
+  const [receiptSelId, setReceiptSelId] = useState(null); // Receipts tab: the receipt shown in the side panel
   const [receiptDetailId, setReceiptDetailId] = useState(null); // Receipts tab: the receipt whose details window is open
   const [riderReportIds, setRiderReportIds] = useState(null); // Delivery tab's employee report: which delivery employees are selected (null = just the first)
   const [receiptsFilterRangeEnd, setReceiptsFilterRangeEnd] = useState(null);
@@ -9995,6 +10143,7 @@ function POSPrototype({ tenantId }) {
   );
 
   // ===== Redesign: Settings hub, Dashboard sections =====
+  const accentText = uiTheme === "dark" ? theme.secondaryLight : theme.primary; // accent used for text: readable on both light and dark
   const SETTINGS_GROUPS = ["language", "restaurant", "team", "sales", "cash", "print", "online"].filter((g) => g !== "online" || hasFeature("onlineOrderingLink"));
   const settingsGroupNow = SETTINGS_GROUPS.includes(settingsGroup) ? settingsGroup : "language";
   const showSet = (group, hay) => {
@@ -10037,19 +10186,103 @@ function POSPrototype({ tenantId }) {
         button { transition: filter .12s ease, background .15s ease, border-color .15s ease, transform .08s ease; }
         button:not(:disabled):hover { filter: brightness(1.14); }
         button:not(:disabled):active { transform: scale(0.98); }
+        details.set-row > summary::-webkit-details-marker { display: none; }
+        .set-row + .set-row { border-top: 1px solid var(--border); }
+        .set-row[open] > summary .set-chev { transform: rotate(90deg); }
+        [dir="rtl"] .set-chev { display: inline-block; transform: scaleX(-1); }
+        [dir="rtl"] .set-row[open] > summary .set-chev { transform: rotate(90deg); }
+        .set-chev { display: inline-block; flex: none; }
       `}</style>
 
       {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: isMobile ? "12px 14px" : "20px 32px", borderBottom: "1px solid #333945", flexWrap: "wrap", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: isMobile ? "10px 14px" : "10px 24px", background: "var(--surface)", borderBottom: "1px solid var(--border)", flexWrap: "wrap", gap: "10px 12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {logoUrl && <img src={logoUrl} alt={restaurantName} style={{ height: isMobile ? 26 : 32, width: "auto", maxWidth: 140, objectFit: "contain", borderRadius: 4 }} />}
-          <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-            <span style={{ fontFamily: "Fraunces, serif", fontSize: isMobile ? 19 : 24, fontWeight: 600, letterSpacing: 0.3 }}>{restaurantName}</span>
-            {!isMobile && <span style={{ fontSize: 12, color: theme.secondaryLight, letterSpacing: 1.5, textTransform: "uppercase" }}>{t("appSubtitle")}</span>}
+          {logoUrl && <img src={logoUrl} alt={restaurantName} style={{ height: isMobile ? 26 : 30, width: "auto", maxWidth: 140, objectFit: "contain", borderRadius: 5 }} />}
+          <span title={t("appSubtitle")} style={{ fontFamily: "Fraunces, serif", fontSize: isMobile ? 17 : 18, fontWeight: 600, whiteSpace: "nowrap" }}>{restaurantName}</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 12, flexWrap: "wrap", width: isCompact ? "100%" : undefined, justifyContent: isCompact ? "flex-start" : "flex-end", flex: isCompact ? undefined : 1 }}>
+          {!isOnline && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, border: "none", background: "rgba(166,83,74,0.16)", color: "#E3A79C", fontSize: 12, fontWeight: 600 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
+              {t("offlineBadge")}
+            </div>
+          )}
+          {menuLoadFailed && (
+            <div title={t("menuLoadFailedHint")} style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, border: "none", background: "rgba(166,83,74,0.16)", color: "#E3A79C", fontSize: 12, fontWeight: 600 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
+              {t("menuLoadFailedBadge")}
+            </div>
+          )}
+          {!menuLoadFailed && (menuProfilesLoadFailed || tablesLoadFailed || taxConfigLoadFailed || deliveryShareConfigLoadFailed || uiThemeLoadFailed) && (
+            <div title={t("configLoadFailedHint")} style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, border: "none", background: "rgba(166,83,74,0.16)", color: "#E3A79C", fontSize: 12, fontWeight: 600 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
+              {t("configLoadFailedBadge")}
+            </div>
+          )}
+          {syncQueue.length > 0 && (
+            <button
+              onClick={flushSyncQueue}
+              title={syncQueue.map((task) => task.label).join(", ")}
+              style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 10px", minHeight: 32, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-primary)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+            >
+              {tCount("syncPendingPill", syncQueue.length)} &middot; {t("retrySync")}
+            </button>
+          )}
+          {activePendingOrders.length > 0 && (
+            <button
+              onClick={() => setReviewTableId(activePendingOrders[0].tableId)}
+              style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, border: "none", background: "rgba(201,162,74,0.18)", color: "#B8892F", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+            >
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3C98A", display: "inline-block" }} />
+              {tCount("pendingOrdersPill", activePendingOrders.length)}
+            </button>
+          )}
+          {checkoutRequests.length > 0 && (
+            <button
+              onClick={() => handleTabClick("tables")}
+              style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, border: "none", background: "rgba(142,184,214,0.2)", color: "#4F86AD", fontSize: 12, fontWeight: 600, cursor: "pointer", animation: "billPulse 1.6s ease-in-out infinite" }}
+            >
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#8EB8D6", display: "inline-block" }} />
+              {tCount("billRequestedPill", checkoutRequests.length)}
+            </button>
+          )}
+          <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 24, fontSize: isMobile ? 12 : 13, color: "var(--text-muted)", flexWrap: "wrap" }}>
+            <span>{t("orderingForLabel")} <b style={{ color: "var(--text-primary)", fontWeight: 500 }}>{tableLabel(activeTableId)}</b></span>
+            {!isMobile && hasFeature("staff") && <span>{t("serverLabel")} <b style={{ color: "var(--text-primary)", fontWeight: 500 }}>{currentEmployee?.name}</b></span>}
+            {hasFeature("shift") && (
+              viewingOnly
+                ? <button onClick={exitViewingMode} style={{ fontSize: 13, fontWeight: 600, minHeight: 32, padding: "4px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-primary)", cursor: "pointer" }}>{t("exitViewMode")}</button>
+                : <button onClick={clockOut} style={{ fontSize: 13, fontWeight: 600, minHeight: 32, padding: "4px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-primary)", cursor: "pointer" }}>{t("clockOut")}</button>
+            )}
+          </div>
+          <div style={{ display: "inline-flex", border: "1px solid var(--border)", borderRadius: 999, overflow: "hidden", background: "var(--surface)" }} title={t("langToggleLabel")}>
+            {["en", "ar"].map((code) => (
+              <button
+                key={code}
+                onClick={() => toggleLang(code)}
+                className="lang-pill"
+                style={{
+                  padding: "4px 12px",
+                  minHeight: 32,
+                  borderRadius: 0,
+                  border: "none",
+                  background: lang === code ? "var(--text-primary)" : "transparent",
+                  color: lang === code ? "var(--bg)" : "var(--text-muted)",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  cursor: "pointer",
+                  fontFamily: "IBM Plex Mono, monospace",
+                }}
+              >
+                {code === "en" ? "EN" : "AR"}
+              </button>
+            ))}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 20, flexWrap: "wrap", width: isCompact ? "100%" : undefined }}>
-          <div style={{ display: "flex", background: "var(--surface)", borderRadius: 999, padding: 3, border: "1px solid var(--border)", flexWrap: isCompact ? "nowrap" : "wrap", overflowX: isCompact ? "auto" : undefined, maxWidth: isCompact ? "100%" : undefined, WebkitOverflowScrolling: "touch" }}>
+      </div>
+
+      {/* Tab bar */}
+        <div role="tablist" style={{ display: "flex", gap: 2, padding: isMobile ? "6px 8px 0" : "8px 20px 0", background: "var(--surface)", borderBottom: "1px solid var(--border)", overflowX: "auto", WebkitOverflowScrolling: "touch", scrollbarWidth: "thin" }}>
             {["order", "menu", "stock", "tables", "receipts", "customers", "expenses", "dashboard", "shift", "closeday", "settings"]
               .filter((key) => {
                 if (key === "order" || key === "settings") return true;
@@ -10071,20 +10304,9 @@ function POSPrototype({ tenantId }) {
                   <React.Fragment key={key}>
                     <button
                       onClick={() => handleTabClick(key)}
-                      className="view-pill"
+                      className="view-pill" role="tab" aria-selected={active}
                       title={locked ? t("gatedTabTooltip") : undefined}
-                      style={{
-                        padding: isMobile ? "7px 11px" : "7px 14px",
-                        borderRadius: 999,
-                        border: "none",
-                        background: active ? theme.primary : "transparent",
-                        color: active ? "#FBF8F2" : "var(--text-muted)",
-                        fontSize: isMobile ? 12.5 : 13,
-                        fontWeight: 500,
-                        cursor: "pointer",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
+                      style={{ padding: isMobile ? "10px 10px" : "10px 14px", border: "none", borderBottom: `3px solid ${active ? theme.primary : "transparent"}`, borderRadius: 0, background: "transparent", color: active ? "var(--text-primary)" : "var(--text-muted)", fontSize: isMobile ? 13 : 14.5, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6 }}
                     >
                       {locked && "🔒 "}{t(`tab_${key}`)}
                     </button>
@@ -10095,19 +10317,8 @@ function POSPrototype({ tenantId }) {
                           <button
                             key={p.id}
                             onClick={() => openMenuProfileTab(p.id)}
-                            className="view-pill"
-                            style={{
-                              padding: isMobile ? "7px 11px" : "7px 14px",
-                              borderRadius: 999,
-                              border: "none",
-                              background: profileActive ? theme.primary : "transparent",
-                              color: profileActive ? "#FBF8F2" : "var(--text-muted)",
-                              fontSize: isMobile ? 12.5 : 13,
-                              fontWeight: 500,
-                              cursor: "pointer",
-                              whiteSpace: "nowrap",
-                              flexShrink: 0,
-                            }}
+                            className="view-pill" role="tab" aria-selected={profileActive}
+                            style={{ padding: isMobile ? "10px 10px" : "10px 14px", border: "none", borderBottom: `3px solid ${profileActive ? theme.primary : "transparent"}`, borderRadius: 0, background: "transparent", color: profileActive ? "var(--text-primary)" : "var(--text-muted)", fontSize: isMobile ? 13 : 14.5, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6 }}
                           >
                             {p.name}
                           </button>
@@ -10117,84 +10328,6 @@ function POSPrototype({ tenantId }) {
                 );
               })}
           </div>
-          <div style={{ display: "flex", background: "var(--surface)", borderRadius: 999, padding: 3, border: "1px solid var(--border)" }} title={t("langToggleLabel")}>
-            {["en", "ar"].map((code) => (
-              <button
-                key={code}
-                onClick={() => toggleLang(code)}
-                className="lang-pill"
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 999,
-                  border: "none",
-                  background: lang === code ? theme.primary : "transparent",
-                  color: lang === code ? "#FBF8F2" : "var(--text-muted)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  fontFamily: "IBM Plex Mono, monospace",
-                }}
-              >
-                {code === "en" ? "EN" : "AR"}
-              </button>
-            ))}
-          </div>
-          {!isOnline && (
-            <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: `1px solid ${COLORS.red}`, background: "rgba(166,83,74,0.15)", color: "#E3A79C", fontSize: 12.5, fontWeight: 600 }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
-              {t("offlineBadge")}
-            </div>
-          )}
-          {menuLoadFailed && (
-            <div title={t("menuLoadFailedHint")} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: `1px solid ${COLORS.red}`, background: "rgba(166,83,74,0.15)", color: "#E3A79C", fontSize: 12.5, fontWeight: 600 }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
-              {t("menuLoadFailedBadge")}
-            </div>
-          )}
-          {!menuLoadFailed && (menuProfilesLoadFailed || tablesLoadFailed || taxConfigLoadFailed || deliveryShareConfigLoadFailed || uiThemeLoadFailed) && (
-            <div title={t("configLoadFailedHint")} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: `1px solid ${COLORS.red}`, background: "rgba(166,83,74,0.15)", color: "#E3A79C", fontSize: 12.5, fontWeight: 600 }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
-              {t("configLoadFailedBadge")}
-            </div>
-          )}
-          {syncQueue.length > 0 && (
-            <button
-              onClick={flushSyncQueue}
-              title={syncQueue.map((task) => task.label).join(", ")}
-              style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
-            >
-              {tCount("syncPendingPill", syncQueue.length)} &middot; {t("retrySync")}
-            </button>
-          )}
-          {activePendingOrders.length > 0 && (
-            <button
-              onClick={() => setReviewTableId(activePendingOrders[0].tableId)}
-              style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: "1px solid #C9A24A", background: "rgba(201,162,74,0.15)", color: "#E3C98A", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}
-            >
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3C98A", display: "inline-block" }} />
-              {tCount("pendingOrdersPill", activePendingOrders.length)}
-            </button>
-          )}
-          {checkoutRequests.length > 0 && (
-            <button
-              onClick={() => handleTabClick("tables")}
-              style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: "1px solid #8EB8D6", background: "rgba(142,184,214,0.15)", color: "#8EB8D6", fontSize: 12.5, fontWeight: 600, cursor: "pointer", animation: "billPulse 1.6s ease-in-out infinite" }}
-            >
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#8EB8D6", display: "inline-block" }} />
-              {tCount("billRequestedPill", checkoutRequests.length)}
-            </button>
-          )}
-          <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 24, fontSize: isMobile ? 12 : 13, color: "var(--text-muted)", flexWrap: "wrap" }}>
-            <span>{t("orderingForLabel")} <b style={{ color: "var(--text-primary)", fontWeight: 500 }}>{tableLabel(activeTableId)}</b></span>
-            {!isMobile && hasFeature("staff") && <span>{t("serverLabel")} <b style={{ color: "var(--text-primary)", fontWeight: 500 }}>{currentEmployee?.name}</b></span>}
-            {hasFeature("shift") && (
-              viewingOnly
-                ? <button onClick={exitViewingMode} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("exitViewMode")}</button>
-                : <button onClick={clockOut} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("clockOut")}</button>
-            )}
-          </div>
-        </div>
-      </div>
 
       <div style={{ textAlign: "right", padding: isMobile ? "5px 14px" : "5px 32px", fontSize: 10, letterSpacing: 0.6, color: "#5A5F6A" }}>
         G&amp;B
@@ -10203,6 +10336,14 @@ function POSPrototype({ tenantId }) {
       {notice && (
         <div className="notice" style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#2E2320", border: `1px solid ${COLORS.red}`, color: "#F0D8D2", padding: "10px 18px", borderRadius: 8, fontSize: 13, zIndex: 50, maxWidth: "80%", textAlign: "center" }}>
           {notice}
+        </div>
+      )}
+
+      {/* Screen title + one plain line, like the approved sketch */}
+      {["order", "menu", "stock", "tables", "receipts", "customers", "expenses", "dashboard", "shift", "closeday", "settings"].includes(view) && (
+        <div style={{ padding: isMobile ? "16px 14px 0" : isTablet ? "20px 20px 0" : "22px 32px 0" }}>
+          <h2 style={{ margin: 0, fontFamily: isRtl ? "Tajawal, sans-serif" : "Fraunces, serif", fontSize: 22, fontWeight: 600 }}>{view === "closeday" ? t("title_closeday") : t(`tab_${view}`)}</h2>
+          {view !== "dashboard" && <p style={{ margin: "4px 0 0", color: "var(--text-muted)", fontSize: 14.5 }}>{t(`lead_${view}`)}</p>}
         </div>
       )}
 
@@ -10233,13 +10374,14 @@ function POSPrototype({ tenantId }) {
                   onClick={() => setActive(cat)}
                   className="tab-pill"
                   style={{
-                    padding: "9px 20px",
+                    padding: "6px 14px",
+                    minHeight: 36,
                     borderRadius: 999,
-                    border: `1px solid ${active === cat ? theme.primary : "var(--border)"}`,
-                    background: active === cat ? theme.primary : "transparent",
-                    color: active === cat ? "#FBF8F2" : "var(--text-muted)",
+                    border: `1px solid ${active === cat ? "transparent" : "var(--border)"}`,
+                    background: active === cat ? "rgba(176,141,87,0.2)" : "var(--surface-2)",
+                    color: active === cat ? accentText : "var(--text-primary)",
                     fontSize: 13.5,
-                    fontWeight: 500,
+                    fontWeight: active === cat ? 600 : 500,
                     cursor: "pointer",
                   }}
                 >
@@ -10331,19 +10473,19 @@ function POSPrototype({ tenantId }) {
                 </button>
               )}
             </div>
-            <div style={{ background: COLORS.paper, color: COLORS.charcoal, borderRadius: "4px 4px 10px 10px", clipPath: "polygon(0% 3%, 4% 0%, 8% 3%, 12% 0%, 16% 3%, 20% 0%, 24% 3%, 28% 0%, 32% 3%, 36% 0%, 40% 3%, 44% 0%, 48% 3%, 52% 0%, 56% 3%, 60% 0%, 64% 3%, 68% 0%, 72% 3%, 76% 0%, 80% 3%, 84% 0%, 88% 3%, 92% 0%, 96% 3%, 100% 0%, 100% 100%, 0% 100%)", padding: "22px 20px 20px", fontFamily: "IBM Plex Mono, monospace" }}>
+            <div style={{ ...SK.card, padding: "16px 18px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
                 <span style={{ fontSize: 15, fontWeight: 500 }}>{ticketNo ? t("ticketNumber", { n: ticketNo }) : t("newTicketLabel")}</span>
                 <span style={{ fontSize: 10.5, letterSpacing: 1, padding: "3px 8px", borderRadius: 999, background: saved ? "#E3EBE3" : "#EFE4CB", color: saved ? COLORS.sage : "#8A6A2E", textTransform: "uppercase", fontFamily: "Inter, sans-serif", fontWeight: 600 }}>
                   {saved ? t("saved") : t("open")}
                 </span>
               </div>
-              <div style={{ fontSize: 11, color: COLORS.charcoalSoft, marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>{tableLabel(activeTableId)} &middot; {assignedTo?.role === "waiter" ? assignedTo.name : currentEmployee?.name}</span>
                 {cart.length > 0 && <button onClick={clearActiveTable} style={{ fontSize: 10.5, color: COLORS.red, background: "none", border: "none", cursor: "pointer", padding: 0 }}>{t("clearTable")}</button>}
               </div>
 
-              <div style={{ borderTop: `1.5px dashed ${COLORS.line}`, paddingTop: 14, minHeight: 100 }}>
+              <div style={{ borderTop: `1px solid var(--border)`, paddingTop: 14, minHeight: 100 }}>
                 {cart.length === 0 && <div style={{ fontSize: 12.5, color: "#A6A196", fontFamily: "Inter, sans-serif", padding: "8px 0 20px" }}>{t("tapMenuItemHint")}</div>}
                 {cart.map((item) => (
                   <div key={item.lineId} className="ticket-row" style={{ marginBottom: 10 }}>
@@ -10352,8 +10494,8 @@ function POSPrototype({ tenantId }) {
                       <span>{money(item.price * item.qty)}</span>
                     </div>
                     <div style={{ display: "flex", gap: 6, marginTop: 4, alignItems: "center" }}>
-                      <button onClick={() => changeQty(item.lineId, -1)} style={{ width: 20, height: 20, borderRadius: 4, border: `1px solid ${COLORS.line}`, background: "transparent", color: COLORS.charcoal, fontSize: 12, cursor: "pointer", lineHeight: 1 }}>&minus;</button>
-                      <button onClick={() => changeQty(item.lineId, 1)} style={{ width: 20, height: 20, borderRadius: 4, border: `1px solid ${COLORS.line}`, background: "transparent", color: COLORS.charcoal, fontSize: 12, cursor: "pointer", lineHeight: 1 }}>+</button>
+                      <button onClick={() => changeQty(item.lineId, -1)} style={{ width: 20, height: 20, borderRadius: 4, border: `1px solid ${"var(--border)"}`, background: "transparent", color: "var(--text-primary)", fontSize: 12, cursor: "pointer", lineHeight: 1 }}>&minus;</button>
+                      <button onClick={() => changeQty(item.lineId, 1)} style={{ width: 20, height: 20, borderRadius: 4, border: `1px solid ${"var(--border)"}`, background: "transparent", color: "var(--text-primary)", fontSize: 12, cursor: "pointer", lineHeight: 1 }}>+</button>
                       {editingNoteLineId !== item.lineId && (
                         <button
                           onClick={() => setEditingNoteLineId(item.lineId)}
@@ -10375,7 +10517,7 @@ function POSPrototype({ tenantId }) {
                             if (e.key === "Enter") setEditingNoteLineId(null);
                           }}
                           placeholder={t("notePlaceholder")}
-                          style={{ flex: 1, fontSize: 11.5, border: `1px solid ${COLORS.line}`, borderRadius: 5, padding: "4px 6px", background: "transparent", fontFamily: "Inter, sans-serif" }}
+                          style={{ flex: 1, fontSize: 11.5, border: `1px solid ${"var(--border)"}`, borderRadius: 5, padding: "4px 6px", background: "transparent", fontFamily: "Inter, sans-serif" }}
                         />
                         <button onClick={() => setEditingNoteLineId(null)} style={{ fontSize: 11, background: theme.primary, color: "#FBF8F2", border: "none", borderRadius: 5, padding: "4px 9px", cursor: "pointer" }}>{t("apply")}</button>
                       </div>
@@ -10385,30 +10527,30 @@ function POSPrototype({ tenantId }) {
               </div>
 
               {hasFeature("discounts") && (
-                <div style={{ borderTop: `1.5px dashed ${COLORS.line}`, marginTop: 6, paddingTop: 12 }}>
+                <div style={{ borderTop: `1px solid var(--border)`, marginTop: 6, paddingTop: 12 }}>
                   {!discount && !discountOpen && (
                     <button onClick={() => setDiscountOpen(true)} style={{ fontSize: 11.5, color: theme.primary, background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "Inter, sans-serif", fontWeight: 500 }}>{t("addDiscount")}</button>
                   )}
                   {discountOpen && (
                     <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", fontFamily: "Inter, sans-serif" }}>
-                      <select value={discountDraft.type} onChange={(e) => setDiscountDraft((d) => ({ ...d, type: e.target.value }))} style={{ fontSize: 11.5, border: `1px solid ${COLORS.line}`, borderRadius: 5, padding: "4px 4px", background: "transparent" }}>
+                      <select value={discountDraft.type} onChange={(e) => setDiscountDraft((d) => ({ ...d, type: e.target.value }))} style={{ fontSize: 11.5, border: `1px solid ${"var(--border)"}`, borderRadius: 5, padding: "4px 4px", background: "transparent" }}>
                         <option value="percent">%</option>
                         <option value="fixed">$</option>
                       </select>
-                      <input type="number" value={discountDraft.value} onChange={(e) => setDiscountDraft((d) => ({ ...d, value: e.target.value }))} placeholder="0" style={{ width: 54, fontSize: 11.5, border: `1px solid ${COLORS.line}`, borderRadius: 5, padding: "4px 6px", background: "transparent" }} />
-                      <input type="text" value={discountDraft.reason || ""} onChange={(e) => setDiscountDraft((d) => ({ ...d, reason: e.target.value }))} placeholder={t("discountReasonPlaceholder")} maxLength={120} style={{ flexBasis: "100%", fontSize: 11.5, border: `1px solid ${COLORS.line}`, borderRadius: 5, padding: "5px 7px", background: "transparent" }} />
+                      <input type="number" value={discountDraft.value} onChange={(e) => setDiscountDraft((d) => ({ ...d, value: e.target.value }))} placeholder="0" style={{ width: 54, fontSize: 11.5, border: `1px solid ${"var(--border)"}`, borderRadius: 5, padding: "4px 6px", background: "transparent" }} />
+                      <input type="text" value={discountDraft.reason || ""} onChange={(e) => setDiscountDraft((d) => ({ ...d, reason: e.target.value }))} placeholder={t("discountReasonPlaceholder")} maxLength={120} style={{ flexBasis: "100%", fontSize: 11.5, border: `1px solid ${"var(--border)"}`, borderRadius: 5, padding: "5px 7px", background: "transparent" }} />
                       <button onClick={applyDiscount} style={{ fontSize: 11, background: theme.primary, color: "#FBF8F2", border: "none", borderRadius: 5, padding: "5px 9px", cursor: "pointer" }}>{t("apply")}</button>
-                      <button onClick={() => setDiscountOpen(false)} style={{ fontSize: 11, background: "none", color: COLORS.charcoalSoft, border: "none", cursor: "pointer" }}>{t("cancel")}</button>
+                      <button onClick={() => setDiscountOpen(false)} style={{ fontSize: 11, background: "none", color: "var(--text-muted)", border: "none", cursor: "pointer" }}>{t("cancel")}</button>
                     </div>
                   )}
                   {discount && !discountOpen && (
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "Inter, sans-serif" }}>
                       <span style={{ fontSize: 12 }}>
                         {t("discountLabel", { value: discount.type === "percent" ? `${discount.value}%` : money(Number(discount.value)) })}
-                        {discount.reason && <span style={{ display: "block", fontSize: 10.5, color: COLORS.charcoalSoft, marginTop: 2 }}>{t("discountReasonLabel", { reason: discount.reason })}</span>}
+                        {discount.reason && <span style={{ display: "block", fontSize: 10.5, color: "var(--text-muted)", marginTop: 2 }}>{t("discountReasonLabel", { reason: discount.reason })}</span>}
                       </span>
                       <div style={{ display: "flex", gap: 8 }}>
-                        <button onClick={() => { setDiscountDraft({ type: discount.type, value: String(discount.value), reason: discount.reason || "" }); setDiscountOpen(true); }} style={{ fontSize: 11, color: COLORS.charcoalSoft, background: "none", border: "none", cursor: "pointer" }}>{t("edit")}</button>
+                        <button onClick={() => { setDiscountDraft({ type: discount.type, value: String(discount.value), reason: discount.reason || "" }); setDiscountOpen(true); }} style={{ fontSize: 11, color: "var(--text-muted)", background: "none", border: "none", cursor: "pointer" }}>{t("edit")}</button>
                         <button onClick={removeDiscount} style={{ fontSize: 11, color: COLORS.red, background: "none", border: "none", cursor: "pointer" }}>{t("remove")}</button>
                       </div>
                     </div>
@@ -10417,7 +10559,7 @@ function POSPrototype({ tenantId }) {
               )}
 
               {hasFeature("splitBill") && (
-              <div style={{ borderTop: `1.5px dashed ${COLORS.line}`, marginTop: 6, paddingTop: 12 }}>
+              <div style={{ borderTop: `1px solid var(--border)`, marginTop: 6, paddingTop: 12 }}>
                 {!splitCount && !splitOpen && (
                   <button onClick={() => setSplitOpen(true)} style={{ fontSize: 11.5, color: theme.primary, background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "Inter, sans-serif", fontWeight: 500 }}>{t("splitBill")}</button>
                 )}
@@ -10429,17 +10571,17 @@ function POSPrototype({ tenantId }) {
                       value={splitDraft}
                       onChange={(e) => setSplitDraft(e.target.value)}
                       placeholder={t("numberOfPeoplePlaceholder")}
-                      style={{ width: 120, fontSize: 11.5, border: `1px solid ${COLORS.line}`, borderRadius: 5, padding: "4px 6px", background: "transparent" }}
+                      style={{ width: 120, fontSize: 11.5, border: `1px solid ${"var(--border)"}`, borderRadius: 5, padding: "4px 6px", background: "transparent" }}
                     />
                     <button onClick={applySplit} style={{ fontSize: 11, background: theme.primary, color: "#FBF8F2", border: "none", borderRadius: 5, padding: "5px 9px", cursor: "pointer" }}>{t("apply")}</button>
-                    <button onClick={() => setSplitOpen(false)} style={{ fontSize: 11, background: "none", color: COLORS.charcoalSoft, border: "none", cursor: "pointer" }}>{t("cancel")}</button>
+                    <button onClick={() => setSplitOpen(false)} style={{ fontSize: 11, background: "none", color: "var(--text-muted)", border: "none", cursor: "pointer" }}>{t("cancel")}</button>
                   </div>
                 )}
                 {splitCount && !splitOpen && (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "Inter, sans-serif" }}>
                     <span style={{ fontSize: 12 }}>{t("splitLabel", { n: splitCount })}</span>
                     <div style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => { setSplitDraft(String(splitCount)); setSplitOpen(true); }} style={{ fontSize: 11, color: COLORS.charcoalSoft, background: "none", border: "none", cursor: "pointer" }}>{t("edit")}</button>
+                      <button onClick={() => { setSplitDraft(String(splitCount)); setSplitOpen(true); }} style={{ fontSize: 11, color: "var(--text-muted)", background: "none", border: "none", cursor: "pointer" }}>{t("edit")}</button>
                       <button onClick={removeSplit} style={{ fontSize: 11, color: COLORS.red, background: "none", border: "none", cursor: "pointer" }}>{t("remove")}</button>
                     </div>
                   </div>
@@ -10450,7 +10592,7 @@ function POSPrototype({ tenantId }) {
               {(() => {
                 if (!addTarget) return null;
                 return (
-                  <div style={{ borderTop: `1.5px dashed ${COLORS.line}`, marginTop: 6, paddingTop: 12, fontFamily: "Inter, sans-serif" }}>
+                  <div style={{ borderTop: `1px solid var(--border)`, marginTop: 6, paddingTop: 12, fontFamily: "Inter, sans-serif" }}>
                     <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>{t("addingToInvoiceBanner", { n: addTarget.ticketNo, table: tableLabel(activeTableId), total: money(addTarget.total) })}</div>
                     <div style={{ display: "flex", gap: 8 }}>
                       <button
@@ -10465,18 +10607,18 @@ function POSPrototype({ tenantId }) {
               })()}
 
               {!addTarget && cart.length > 0 && unpaidInvoicesThisMonth.length > 0 && (
-                <div style={{ borderTop: `1.5px dashed ${COLORS.line}`, marginTop: 6, paddingTop: 12 }}>
+                <div style={{ borderTop: `1px solid var(--border)`, marginTop: 6, paddingTop: 12 }}>
                   <button onClick={() => setAddToInvoiceOpen(true)} style={{ fontSize: 11.5, color: theme.primary, background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "Inter, sans-serif", fontWeight: 500 }}>{t("addToExistingInvoice")}</button>
                 </div>
               )}
 
-              <div style={{ borderTop: `1.5px dashed ${COLORS.line}`, marginTop: 6, paddingTop: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: COLORS.charcoalSoft, marginBottom: 4 }}><span>{t("subtotal")}</span><span>{money(subtotal)}</span></div>
-                {discount && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: COLORS.charcoalSoft, marginBottom: 4 }}><span>{t("discount")}</span><span>-{money(discAmt)}</span></div>}
-                {effectiveServicePercent > 0 && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: COLORS.charcoalSoft, marginBottom: 4 }}><span>{t("serviceCharge")} ({effectiveServicePercent}%)</span><span>{money(serviceAmt)}</span></div>}
-                {effectiveVatPercent > 0 && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: COLORS.charcoalSoft, marginBottom: 4 }}><span>{t("vat")} ({effectiveVatPercent}%)</span><span>{money(vatAmt)}</span></div>}
+              <div style={{ borderTop: `1px solid var(--border)`, marginTop: 6, paddingTop: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--text-muted)", marginBottom: 4 }}><span>{t("subtotal")}</span><span>{money(subtotal)}</span></div>
+                {discount && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--text-muted)", marginBottom: 4 }}><span>{t("discount")}</span><span>-{money(discAmt)}</span></div>}
+                {effectiveServicePercent > 0 && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--text-muted)", marginBottom: 4 }}><span>{t("serviceCharge")} ({effectiveServicePercent}%)</span><span>{money(serviceAmt)}</span></div>}
+                {effectiveVatPercent > 0 && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--text-muted)", marginBottom: 4 }}><span>{t("vat")} ({effectiveVatPercent}%)</span><span>{money(vatAmt)}</span></div>}
                 {deliveryMethod === "delivery" && deliveryFee > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: COLORS.charcoalSoft, marginBottom: 4 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--text-muted)", marginBottom: 4 }}>
                     <span>{t("deliveryFeeLineLabel")}{deliveryZoneLabel ? ` (${deliveryZoneLabel})` : ""}</span><span>{money(deliveryFee)}</span>
                   </div>
                 )}
@@ -10485,13 +10627,13 @@ function POSPrototype({ tenantId }) {
                     {deliveryMethod === "pickup" ? t("pickupBadge") : t("deliveryBadge", { zone: deliveryZoneLabel })}
                   </div>
                 )}
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, fontWeight: 500, borderTop: `1px solid ${COLORS.line}`, paddingTop: 8, marginTop: 4 }}><span>{t("total")}</span><span>{money(total)}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, fontWeight: 500, borderTop: `1px solid ${"var(--border)"}`, paddingTop: 8, marginTop: 4 }}><span>{t("total")}</span><span>{money(total)}</span></div>
                 {splitCount > 1 && (
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 500, color: theme.primary, marginTop: 4 }}>
                     <span>{t("splitLabel", { n: splitCount })}</span><span>{t("eachPays", { amount: money(total / splitCount) })}</span>
                   </div>
                 )}
-                <div style={{ fontSize: 11, color: COLORS.charcoalSoft, marginTop: 4 }}>{tCount("itemCount", itemCount)}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>{tCount("itemCount", itemCount)}</div>
               </div>
             </div>
 
@@ -10690,31 +10832,100 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "menu" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 900 }}>
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("menuEditorTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("menuEditorSubtitle")}</div>
-          </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
+          <div style={{ ...SK.sub, marginBottom: 14 }}>{t("menuEditorSubtitle")}</div>
 
+          <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1.6fr 1fr", gap: 16, alignItems: "start" }}>
+            <div style={{ minWidth: 0 }}>
           {hasFeature("menuScan") && (
-            <div style={{ background: "var(--surface)", border: `1px dashed ${theme.secondary}`, borderRadius: 10, padding: 16, marginBottom: 20, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <div style={{ ...SK.card, marginBottom: 16, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 220 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 3 }}>{t("scanMenuButton")}</div>
                 <div style={{ fontSize: 11.5, color: "var(--text-faint)" }}>{t("scanMenuHint")}</div>
               </div>
-              <label style={{ fontSize: 12.5, padding: "9px 16px", borderRadius: 7, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, cursor: "pointer", fontWeight: 500, flexShrink: 0 }}>
+              <label style={{ ...SK.btn, display: "inline-block", fontWeight: 500, flexShrink: 0 }}>
                 {t("scanMenuButton")}
                 <input type="file" accept="image/*" onChange={(e) => handleMenuScanFile(e.target.files?.[0])} style={{ display: "none" }} />
               </label>
             </div>
           )}
 
-          <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
+          <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
             <input type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} placeholder={t("newCategoryPlaceholder")} className="field" style={{ flex: 1 }} />
-            <button onClick={addCategory} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addCategory")}</button>
+            <button onClick={addCategory} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("addCategory")}</button>
           </div>
 
-          <div style={{ marginBottom: 30, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 18 }}>
+          {categories.map((cat) => (
+            <div key={cat} style={{ ...SK.card, padding: 14, marginBottom: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "Fraunces, serif" }}>{cat}</div>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <button disabled={categories.indexOf(cat) === 0} onClick={() => moveCategory(cat, -1)} title={t("moveCategoryUp")} aria-label={t("moveCategoryUp")} style={{ width: 26, height: 26, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: categories.indexOf(cat) === 0 ? "default" : "pointer", opacity: categories.indexOf(cat) === 0 ? 0.35 : 1, fontSize: 11, padding: 0 }}>▲</button>
+                    <button disabled={categories.indexOf(cat) === categories.length - 1} onClick={() => moveCategory(cat, 1)} title={t("moveCategoryDown")} aria-label={t("moveCategoryDown")} style={{ width: 26, height: 26, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: categories.indexOf(cat) === categories.length - 1 ? "default" : "pointer", opacity: categories.indexOf(cat) === categories.length - 1 ? 0.35 : 1, fontSize: 11, padding: 0 }}>▼</button>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => openNewItem(cat)} style={SK.btnSm}>{t("addItem")}</button>
+                  <button onClick={() => deleteCategory(cat)} style={{ ...SK.btnSm, color: "var(--bad)" }}>{t("deleteCategory")}</button>
+                </div>
+              </div>
+
+              {mainCategories.length > 0 && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
+                  <span style={{ fontSize: 11.5, color: "var(--text-faint)" }}>{t("categoryUnderLabel")}</span>
+                  {mainCategories.filter((m) => m.subs.includes(cat)).map((m) => (
+                    <span key={m.id} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, padding: "3px 6px 3px 10px", borderRadius: 999, border: `1px solid ${theme.secondary}`, color: theme.secondaryLight }}>
+                      {m.name}
+                      <button onClick={() => setMainCategories((prev) => removeSubFromMain(prev, m.id, cat))} aria-label={t("remove")} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, padding: "0 3px" }}>×</button>
+                    </span>
+                  ))}
+                  {mainCategories.some((m) => !m.subs.includes(cat)) && (
+                    <select value="" onChange={(e) => { if (e.target.value) setMainCategories((prev) => addSubToMain(prev, e.target.value, cat)); }} className="field" style={{ fontSize: 11.5, padding: "3px 8px" }}>
+                      <option value="">{t("categoryAddToMain")}</option>
+                      {mainCategories.filter((m) => !m.subs.includes(cat)).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                    </select>
+                  )}
+                </div>
+              )}
+              <div style={SK.list}>
+                {(menu[cat] || []).map((item, ix) => (
+                  <div key={item.id} style={{ padding: "12px 14px", borderTop: ix ? "1px solid var(--border)" : "none" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", gap: 10 }}>
+                        <MenuThumb item={item} size={40} />
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name} <span style={{ color: "var(--text-muted)", fontFamily: "IBM Plex Mono, monospace", fontWeight: 400 }}>{money(item.price)}</span></div>
+                          <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 2 }}>{item.tag}</div>
+                          {manualOutOfStock[item.id] && (
+                            <span style={{ display: "inline-block", marginTop: 6, fontSize: 10.5, padding: "2px 8px", borderRadius: 999, background: "#3A2A28", color: "#E3A79C", fontWeight: 500 }}>{t("manuallyOutBadge")}</span>
+                          )}
+                          <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
+                            {item.recipe.length === 0 ? t("noRecipeSet") : item.recipe.map((r) => `${fmtRecipeQty(r.qty, ingredients[r.ingredientId]?.unit)}${ingredients[r.ingredientId]?.unit || ""} ${ingredients[r.ingredientId]?.name || "?"}`).join(", ")}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                        <button
+                          onClick={() => setItemManualOut(item, !manualOutOfStock[item.id])}
+                          style={{ ...SK.btnSm, color: manualOutOfStock[item.id] ? "var(--ok)" : "var(--bad)" }}
+                        >
+                          {manualOutOfStock[item.id] ? t("markAvailable") : t("markOutOfStock")}
+                        </button>
+                        <button onClick={() => openEditItem(cat, item)} style={SK.btnSm}>{t("edit")}</button>
+                        <button onClick={() => deleteMenuItem(cat, item)} style={{ ...SK.btnSm, color: "var(--bad)" }}>{t("delete")}</button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {(menu[cat] || []).length === 0 && <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>{t("noItemsYet")}</div>}
+              </div>
+            </div>
+          ))}
+
+            </div>
+            <div style={{ minWidth: 0 }}>
+          <div style={{ ...SK.card, marginBottom: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "Fraunces, serif", marginBottom: 3 }}>{t("mainCategoriesTitle")}</div>
             <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>{t("mainCategoriesSubtitle")}</div>
             <div style={{ display: "flex", gap: 8, marginBottom: mainCategories.length ? 14 : 0, flexWrap: "wrap" }}>
@@ -10749,13 +10960,13 @@ function POSPrototype({ tenantId }) {
             </div>
           </div>
 
-          <div style={{ marginBottom: 30, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 18 }}>
+          <div style={{ ...SK.card, marginBottom: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "Fraunces, serif", marginBottom: 3 }}>{t("priceListsTitle")}</div>
             <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 14 }}>{t("priceListsSubtitle")}</div>
 
             <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
               <input type="text" value={newProfileName} onChange={(e) => setNewProfileName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") createMenuProfile(); }} placeholder={t("newProfileNamePlaceholder")} className="field" style={{ flex: 1, minWidth: 180 }} />
-              <button onClick={createMenuProfile} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("createProfile")}</button>
+              <button onClick={createMenuProfile} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("createProfile")}</button>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
               <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("profileStartFromLabel")}</span>
@@ -10877,73 +11088,8 @@ function POSPrototype({ tenantId }) {
             </div>
           </div>
 
-          {categories.map((cat) => (
-            <div key={cat} style={{ marginBottom: 26 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "Fraunces, serif" }}>{cat}</div>
-                  <div style={{ display: "flex", gap: 4 }}>
-                    <button disabled={categories.indexOf(cat) === 0} onClick={() => moveCategory(cat, -1)} title={t("moveCategoryUp")} aria-label={t("moveCategoryUp")} style={{ width: 26, height: 26, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: categories.indexOf(cat) === 0 ? "default" : "pointer", opacity: categories.indexOf(cat) === 0 ? 0.35 : 1, fontSize: 11, padding: 0 }}>▲</button>
-                    <button disabled={categories.indexOf(cat) === categories.length - 1} onClick={() => moveCategory(cat, 1)} title={t("moveCategoryDown")} aria-label={t("moveCategoryDown")} style={{ width: 26, height: 26, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: categories.indexOf(cat) === categories.length - 1 ? "default" : "pointer", opacity: categories.indexOf(cat) === categories.length - 1 ? 0.35 : 1, fontSize: 11, padding: 0 }}>▼</button>
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => openNewItem(cat)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, cursor: "pointer" }}>{t("addItem")}</button>
-                  <button onClick={() => deleteCategory(cat)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("deleteCategory")}</button>
-                </div>
-              </div>
-
-              {mainCategories.length > 0 && (
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-                  <span style={{ fontSize: 11.5, color: "var(--text-faint)" }}>{t("categoryUnderLabel")}</span>
-                  {mainCategories.filter((m) => m.subs.includes(cat)).map((m) => (
-                    <span key={m.id} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, padding: "3px 6px 3px 10px", borderRadius: 999, border: `1px solid ${theme.secondary}`, color: theme.secondaryLight }}>
-                      {m.name}
-                      <button onClick={() => setMainCategories((prev) => removeSubFromMain(prev, m.id, cat))} aria-label={t("remove")} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, padding: "0 3px" }}>×</button>
-                    </span>
-                  ))}
-                  {mainCategories.some((m) => !m.subs.includes(cat)) && (
-                    <select value="" onChange={(e) => { if (e.target.value) setMainCategories((prev) => addSubToMain(prev, e.target.value, cat)); }} className="field" style={{ fontSize: 11.5, padding: "3px 8px" }}>
-                      <option value="">{t("categoryAddToMain")}</option>
-                      {mainCategories.filter((m) => !m.subs.includes(cat)).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                    </select>
-                  )}
-                </div>
-              )}
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {(menu[cat] || []).map((item) => (
-                  <div key={item.id} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
-                      <div style={{ display: "flex", gap: 10 }}>
-                        <MenuThumb item={item} size={40} />
-                        <div>
-                          <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name} <span style={{ color: theme.secondary, fontFamily: "IBM Plex Mono, monospace", fontWeight: 400 }}>{money(item.price)}</span></div>
-                          <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 2 }}>{item.tag}</div>
-                          {manualOutOfStock[item.id] && (
-                            <span style={{ display: "inline-block", marginTop: 6, fontSize: 10.5, padding: "2px 8px", borderRadius: 999, background: "#3A2A28", color: "#E3A79C", fontWeight: 500 }}>{t("manuallyOutBadge")}</span>
-                          )}
-                          <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
-                            {item.recipe.length === 0 ? t("noRecipeSet") : item.recipe.map((r) => `${fmtRecipeQty(r.qty, ingredients[r.ingredientId]?.unit)}${ingredients[r.ingredientId]?.unit || ""} ${ingredients[r.ingredientId]?.name || "?"}`).join(", ")}
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                        <button
-                          onClick={() => setItemManualOut(item, !manualOutOfStock[item.id])}
-                          style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: `1px solid ${manualOutOfStock[item.id] ? "#4E7A47" : "#7A4A42"}`, background: "transparent", color: manualOutOfStock[item.id] ? "#9FCB8E" : "#E3A79C", cursor: "pointer" }}
-                        >
-                          {manualOutOfStock[item.id] ? t("markAvailable") : t("markOutOfStock")}
-                        </button>
-                        <button onClick={() => openEditItem(cat, item)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("edit")}</button>
-                        <button onClick={() => deleteMenuItem(cat, item)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("delete")}</button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {(menu[cat] || []).length === 0 && <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>{t("noItemsYet")}</div>}
-              </div>
             </div>
-          ))}
+          </div>
 
           {itemEditor && (
             <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60, padding: 20 }}>
@@ -11165,21 +11311,64 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "stock" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 780 }}>
-          <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("stockTitle")}</div>
-              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("stockSubtitle")}</div>
-            </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
+          <div style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 220, ...SK.sub }}>{t("stockSubtitle")}</div>
             {isManager && (
-              <button onClick={() => setStockImportOpen(true)} style={{ padding: "9px 16px", borderRadius: 7, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap" }}>
+              <button onClick={() => setStockImportOpen(true)} style={{ ...SK.btn, whiteSpace: "nowrap" }}>
                 {isRtl ? "استيراد من إكسل" : "Import from Excel"}
               </button>
             )}
           </div>
           {stockImportOpen && isManager && <StockImportModal isRtl={isRtl} theme={theme} ingredients={ingredients} onApply={applyStockImport} onClose={() => setStockImportOpen(false)} />}
 
-          <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+          <div style={SK.list}>
+            {Object.values(ingredients).sort((a, b) => a.name.localeCompare(b.name)).map((ing, ii) => {
+              const out = ing.stock === 0;
+              const low = ing.stock > 0 && ing.stock <= 2;
+              const tagColor = out ? { kind: "bad", text: t("outOfStock") } : low ? { kind: "warn", text: t("low") } : { kind: "ok", text: t("inStock") };
+              return (
+                <div key={ing.id} style={{ ...SK.row, borderTop: ii ? "1px solid var(--border)" : "none" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, background: "#3A2A2D", color: theme.secondaryLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, fontFamily: "IBM Plex Mono, monospace" }}>
+                      {initials(ing.name)}
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 500 }}>{ing.name}</div>
+                      <span style={SK.pill(tagColor.kind)}>{tagColor.text} &middot; {fmtStock(ing.stock, ing.unit)} {ing.unit}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    {isManager && (
+                      <button onClick={() => updateIngredientStock(ing.id, -1)} title={t("stockDecreaseTooltip")} style={{ ...SK.btnSm, width: 36, padding: 0 }}>&minus;</button>
+                    )}
+                    {isManager ? (
+                      <input className="stock-input" type="number" step="any" inputMode="decimal" value={ing.stock} onChange={(e) => setIngredientStockValue(ing.id, e.target.value)} onBlur={(e) => commitIngredientStockValue(ing.id, e.target.value)} style={{ width: 64, textAlign: "center", background: "transparent", border: "1px solid var(--border)", borderRadius: 6, color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "5px 0" }} />
+                    ) : (
+                      <span style={{ width: 64, textAlign: "center", color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "5px 0" }}>{fmtStock(ing.stock, ing.unit)}</span>
+                    )}
+                    <button onClick={() => updateIngredientStock(ing.id, 1)} style={{ ...SK.btnSm, width: 36, padding: 0 }}>+</button>
+                    <input
+                      type="number"
+                      value={restockAmounts[ing.id] ?? ""}
+                      onChange={(e) => setRestockAmounts((prev) => ({ ...prev, [ing.id]: e.target.value }))}
+                      onKeyDown={(e) => { if (e.key === "Enter") applyBulkRestock(ing.id); }}
+                      placeholder={t("restockAmountPlaceholder")}
+                      title={t("restockAmountTooltip")}
+                      style={{ width: 64, textAlign: "center", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, minHeight: 32, color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "4px 2px" }}
+                    />
+                    <button onClick={() => applyBulkRestock(ing.id)} style={SK.btnSm}>{t("restockBulk")}</button>
+                    {isManager && (
+                      <button onClick={() => deleteIngredient(ing.id)} style={{ ...SK.btnSm, color: "var(--bad)" }}>{t("delete")}</button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ ...SK.card, marginTop: 16 }}>
+          <div style={{ fontWeight: 600, marginBottom: 10 }}>{t("add")}</div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap", alignItems: "stretch" }}>
             <input type="text" value={newIngName} onChange={(e) => setNewIngName(e.target.value)} placeholder={t("newIngredientPlaceholder")} className="field" style={{ flex: 2, minWidth: 160 }} />
             <select value={newIngUnit} onChange={(e) => setNewIngUnit(e.target.value)} className="field" style={{ flex: 1, minWidth: 100 }}>
               {UNIT_GROUPS.map((group) => (
@@ -11193,87 +11382,41 @@ function POSPrototype({ tenantId }) {
               <input type="text" value={newIngUnitCustom} onChange={(e) => setNewIngUnitCustom(e.target.value)} placeholder={t("customUnitPlaceholder")} className="field" style={{ flex: 1, minWidth: 100 }} />
             )}
             <input type="number" step="any" inputMode="decimal" value={newIngStock} onChange={(e) => setNewIngStock(e.target.value)} placeholder={t("startingStockPlaceholder")} className="field" style={{ flex: 1, minWidth: 110 }} />
-            <button onClick={addIngredient} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("add")}</button>
+            <button onClick={addIngredient} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("add")}</button>
           </div>
-          <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: -12, marginBottom: 20 }}>
+          <div style={{ ...SK.sub, fontSize: 12.5 }}>
             {t("unitHint")}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {Object.values(ingredients).sort((a, b) => a.name.localeCompare(b.name)).map((ing) => {
-              const out = ing.stock === 0;
-              const low = ing.stock > 0 && ing.stock <= 2;
-              const tagColor = out ? { bg: "#3A2A28", fg: "#E3A79C", text: t("outOfStock") } : low ? { bg: "#3A331F", fg: "#E3C98A", text: t("low") } : { bg: "#22301F", fg: "#9FCB8E", text: t("inStock") };
-              return (
-                <div key={ing.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "14px 18px", flexWrap: "wrap", gap: 10 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, background: "#3A2A2D", color: theme.secondaryLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, fontFamily: "IBM Plex Mono, monospace" }}>
-                      {initials(ing.name)}
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 14, fontWeight: 500 }}>{ing.name}</div>
-                      <span style={{ fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: tagColor.bg, color: tagColor.fg, fontWeight: 500 }}>{tagColor.text} &middot; {fmtStock(ing.stock, ing.unit)} {ing.unit}</span>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                    {isManager && (
-                      <button onClick={() => updateIngredientStock(ing.id, -1)} title={t("stockDecreaseTooltip")} style={{ width: 28, height: 28, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-primary)", cursor: "pointer", fontSize: 14 }}>&minus;</button>
-                    )}
-                    {isManager ? (
-                      <input className="stock-input" type="number" step="any" inputMode="decimal" value={ing.stock} onChange={(e) => setIngredientStockValue(ing.id, e.target.value)} onBlur={(e) => commitIngredientStockValue(ing.id, e.target.value)} style={{ width: 64, textAlign: "center", background: "transparent", border: "1px solid var(--border)", borderRadius: 6, color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "5px 0" }} />
-                    ) : (
-                      <span style={{ width: 64, textAlign: "center", color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "5px 0" }}>{fmtStock(ing.stock, ing.unit)}</span>
-                    )}
-                    <button onClick={() => updateIngredientStock(ing.id, 1)} style={{ width: 28, height: 28, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-primary)", cursor: "pointer", fontSize: 14 }}>+</button>
-                    <input
-                      type="number"
-                      value={restockAmounts[ing.id] ?? ""}
-                      onChange={(e) => setRestockAmounts((prev) => ({ ...prev, [ing.id]: e.target.value }))}
-                      onKeyDown={(e) => { if (e.key === "Enter") applyBulkRestock(ing.id); }}
-                      placeholder={t("restockAmountPlaceholder")}
-                      title={t("restockAmountTooltip")}
-                      style={{ width: 56, textAlign: "center", background: "transparent", border: `1px solid ${theme.secondary}`, borderRadius: 6, color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace", fontSize: 12, padding: "5px 2px" }}
-                    />
-                    <button onClick={() => applyBulkRestock(ing.id)} style={{ padding: "6px 10px", borderRadius: 6, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, cursor: "pointer", fontSize: 11.5, fontWeight: 500 }}>{t("restockBulk")}</button>
-                    {isManager && (
-                      <button onClick={() => deleteIngredient(ing.id)} style={{ padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer", fontSize: 11.5 }}>{t("delete")}</button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </div>
       )}
 
       {view === "receipts" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 820 }}>
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("receiptsTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("receiptsSubtitle")}</div>
-          </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
 
           {!monthsLoaded ? (
             <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loadingHistory")}</div>
           ) : (
             <>
+              <div style={{ ...SK.sub, marginBottom: 12 }}>{t("receiptsSubtitle")}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: 6 }}>
+                <div style={{ display: "inline-flex", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 3, gap: 2 }}>
                   <button
                     onClick={() => setReceiptsFilterMode("month")}
-                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${receiptsFilterMode === "month" ? theme.secondary : "var(--border)"}`, background: receiptsFilterMode === "month" ? "rgba(176,141,87,0.18)" : "transparent", color: receiptsFilterMode === "month" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                    style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: receiptsFilterMode === "month" ? "var(--text-primary)" : "transparent", color: receiptsFilterMode === "month" ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
                   >
                     {t("dashboardModeMonth")}
                   </button>
                   <button
                     onClick={() => setReceiptsFilterMode("day")}
-                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${receiptsFilterMode === "day" ? theme.secondary : "var(--border)"}`, background: receiptsFilterMode === "day" ? "rgba(176,141,87,0.18)" : "transparent", color: receiptsFilterMode === "day" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                    style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: receiptsFilterMode === "day" ? "var(--text-primary)" : "transparent", color: receiptsFilterMode === "day" ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
                   >
                     {t("dashboardModeDay")}
                   </button>
                   <button
                     onClick={() => setReceiptsFilterMode("range")}
-                    style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${receiptsFilterMode === "range" ? theme.secondary : "var(--border)"}`, background: receiptsFilterMode === "range" ? "rgba(176,141,87,0.18)" : "transparent", color: receiptsFilterMode === "range" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                    style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: receiptsFilterMode === "range" ? "var(--text-primary)" : "transparent", color: receiptsFilterMode === "range" ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
                   >
                     {t("dashboardModeRange")}
                   </button>
@@ -11329,32 +11472,32 @@ function POSPrototype({ tenantId }) {
               ) : filteredReceipts.length === 0 ? (
                 <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{receiptsFilterMode === "month" ? t("noSavedOrdersForMonth", { month: monthLabel(currentMonth) }) : t("noSavedOrdersForPeriod")}</div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {filteredReceipts.map((r) => {
+                (() => {
+                  const renderReceiptCard = (r) => {
                     const cancelled = r.status === "cancelled";
                     const refunded = r.status === "refunded";
                     const voided = cancelled || refunded;
                     const unpaid = !voided && r.paid === false;
                     const editing = editingReceiptId === r.id;
                     return (
-                      <div key={r.id} style={{ background: "var(--surface)", border: `1px solid ${voided ? "#4A2E2C" : unpaid ? "#5B4F3F" : "var(--border)"}`, borderRadius: 10, padding: "14px 18px", opacity: voided ? 0.7 : 1 }}>
+                      <div key={r.id} style={{ ...SK.card, borderColor: voided ? "var(--bad)" : unpaid ? "var(--warn)" : "var(--border)", opacity: voided ? 0.8 : 1 }}>
                         <div onClick={() => setReceiptDetailId(r.id)} title={t("receiptDetailTapHint")} style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, flexWrap: "wrap", gap: 6, cursor: "pointer" }}>
-                          <span style={{ fontSize: 13, fontFamily: "IBM Plex Mono, monospace" }}>
+                          <span style={{ fontSize: 14, fontWeight: 600 }}>
                             {t("ticketHash", { n: r.ticketNo })} &middot; {new Date(r.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                            {r.table && <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "#2A2E3A", color: "#9CB0E3" }}>{r.table}</span>}
+                            {r.table && <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--surface-2)", color: "var(--text-muted)" }}>{r.table}</span>}
                             {/* A waiter assigned from the duty roster is who actually served the table — show them
                                 here instead of whichever login rang it up, so this doesn't duplicate the separate
                                 "Waiter: X" badge below. Delivery stays as its own badge since it's not "who served it". */}
                             {(r.assignedTo?.role === "waiter" ? r.assignedTo.name : r.servedBy?.name) && (
-                              <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "#2A3A2E", color: "#9CE3B0" }}>
+                              <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--ok-soft)", color: "var(--ok)" }}>
                                 {t("servedByLabel", { name: r.assignedTo?.role === "waiter" ? r.assignedTo.name : r.servedBy.name })}
                               </span>
                             )}
-                            {r.assignedTo?.name && r.assignedTo.role !== "waiter" && <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "#2A2E3A", color: "#B0A8E3" }}>{t("assignedToBadge", { role: t("roleDelivery"), name: r.assignedTo.name })}</span>}
+                            {r.assignedTo?.name && r.assignedTo.role !== "waiter" && <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--surface-2)", color: "var(--text-muted)" }}>{t("assignedToBadge", { role: t("roleDelivery"), name: r.assignedTo.name })}</span>}
                             {r.paymentMethod && <span style={{ marginLeft: 8, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--track)", color: "var(--text-muted)" }}>{t(`payment_${receiptMethodOf(r)}`)}</span>}
-                            {cancelled && <span style={{ marginLeft: 6, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "#33301F", color: "#E3C98A" }}>{t("cancelledBadge")}</span>}
-                            {refunded && <span style={{ marginLeft: 6, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "#3A2A28", color: "#E3A79C" }}>{t("refundedBadge")}</span>}
-                            {unpaid && <span title={t("unpaidOrderTooltip")} style={{ marginLeft: 6, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "#5B4F3F", color: "#F0D9A0", fontWeight: 700 }}>{t("unpaidBadge")}</span>}
+                            {cancelled && <span style={{ marginLeft: 6, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--warn-soft)", color: "var(--warn)" }}>{t("cancelledBadge")}</span>}
+                            {refunded && <span style={{ marginLeft: 6, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--bad-soft)", color: "var(--bad)" }}>{t("refundedBadge")}</span>}
+                            {unpaid && <span title={t("unpaidOrderTooltip")} style={{ marginLeft: 6, fontSize: 10.5, padding: "2px 7px", borderRadius: 999, background: "var(--warn-soft)", color: "var(--warn)", fontWeight: 700 }}>{t("unpaidBadge")}</span>}
                           </span>
                           <span style={{ fontSize: 13, fontWeight: 600, color: voided ? "var(--text-faint)" : theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace", textDecoration: voided ? "line-through" : "none" }}>{money(r.total)}</span>
                         </div>
@@ -11566,8 +11709,8 @@ function POSPrototype({ tenantId }) {
 
                         {!editing && (
                           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: voided ? 0 : 8 }}>
-                            <button onClick={() => printSavedReceipt(r)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("printReceipt")}</button>
-                            <button onClick={() => printKitchenTicket(kitchenTicketFromReceipt(r))} title={t("kitchenTicketTooltip")} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("kitchenTicketButton")}</button>
+                            <button onClick={() => printSavedReceipt(r)} style={SK.btnSm}>{t("printReceipt")}</button>
+                            <button onClick={() => printKitchenTicket(kitchenTicketFromReceipt(r))} title={t("kitchenTicketTooltip")} style={SK.btnSm}>{t("kitchenTicketButton")}</button>
                           </div>
                         )}
 
@@ -11575,17 +11718,17 @@ function POSPrototype({ tenantId }) {
                           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                             {editing ? (
                               <>
-                                <button onClick={() => saveEditReceipt(r)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "none", background: theme.primary, color: "#FBF8F2", cursor: "pointer", fontWeight: 500 }}>{t("saveChanges")}</button>
-                                <button onClick={cancelEditReceipt} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("cancelEdit")}</button>
+                                <button onClick={() => saveEditReceipt(r)} style={{ ...SK.btnSm, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("saveChanges")}</button>
+                                <button onClick={cancelEditReceipt} style={SK.btnSm}>{t("cancelEdit")}</button>
                               </>
                             ) : (
                               <>
                                 {unpaid && (
-                                  <button onClick={() => markReceiptPaid(r)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "none", background: "#8A6A2E", color: "#FBF8F2", cursor: "pointer", fontWeight: 600 }}>{t("markOrderPaid")}</button>
+                                  <button onClick={() => markReceiptPaid(r)} style={{ ...SK.btnSm, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("markOrderPaid")}</button>
                                 )}
-                                <button onClick={() => startEditReceipt(r)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("edit")}</button>
-                                <button onClick={() => cancelReceipt(r)} title={t("cancelOrderTooltip")} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: "1px solid #C9A24A", background: "transparent", color: "#E3C98A", cursor: "pointer" }}>{t("cancelOrder")}</button>
-                                <button onClick={() => refundReceipt(r)} title={t("refundOrderTooltip")} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("refundOrder")}</button>
+                                <button onClick={() => startEditReceipt(r)} style={SK.btnSm}>{t("edit")}</button>
+                                <button onClick={() => cancelReceipt(r)} title={t("cancelOrderTooltip")} style={{ ...SK.btnSm, color: "var(--warn)" }}>{t("cancelOrder")}</button>
+                                <button onClick={() => refundReceipt(r)} title={t("refundOrderTooltip")} style={{ ...SK.btnSm, color: "var(--bad)" }}>{t("refundOrder")}</button>
                               </>
                             )}
                           </div>
@@ -11649,8 +11792,35 @@ function POSPrototype({ tenantId }) {
                         )}
                       </div>
                     );
-                  })}
-                </div>
+                  };
+                  const selR = filteredReceipts.find((x) => x.id === receiptSelId) || null;
+                  const tintSel = `color-mix(in srgb, ${theme.secondary} 18%, transparent)`;
+                  return (
+                    <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1.5fr 1fr", gap: 16, alignItems: "start" }}>
+                      <div style={SK.list}>
+                        {filteredReceipts.map((r, idx) => {
+                          const cancelled = r.status === "cancelled";
+                          const refunded = r.status === "refunded";
+                          const unpaid = !cancelled && !refunded && r.paid === false;
+                          const when = new Date(r.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+                          return (
+                            <button key={r.id} type="button" onClick={() => setReceiptSelId(r.id)} aria-pressed={receiptSelId === r.id} style={{ ...SK.row, width: "100%", border: 0, borderTop: idx ? "1px solid var(--border)" : "none", background: receiptSelId === r.id ? tintSel : "transparent", color: "inherit", textAlign: isRtl ? "right" : "left", cursor: "pointer", font: "inherit", opacity: cancelled || refunded ? 0.75 : 1 }}>
+                              <span style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+                                <span>{t("ticketHash", { n: r.ticketNo })}{r.table ? ` · ${r.table}` : ""}</span>
+                                <small style={SK.sub}>{when}{r.paymentMethod ? ` · ${t(`payment_${receiptMethodOf(r)}`)}` : ""}</small>
+                              </span>
+                              <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                                <span style={{ fontFamily: "IBM Plex Mono, monospace", textDecoration: cancelled || refunded ? "line-through" : "none" }}>{money(r.total)}</span>
+                                {cancelled ? <span style={SK.pill("mute")}>{t("cancelledBadge")}</span> : refunded ? <span style={SK.pill("mute")}>{t("refundedBadge")}</span> : unpaid ? <span style={SK.pill("warn")} title={t("unpaidOrderTooltip")}>{t("unpaidBadge")}</span> : <span style={SK.pill("ok")}>{t("paidBadge")}</span>}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {selR ? renderReceiptCard(selR) : <div style={SK.card}><p style={{ ...SK.sub, margin: 0 }}>{t("receiptDetailTapHint")}</p></div>}
+                    </div>
+                  );
+                })()
               )}
             </>
           )}
@@ -11658,26 +11828,23 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "expenses" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 900 }}>
-          <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
-            <div>
-              <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("expensesTitle")}</div>
-              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("expensesSubtitle")}</div>
-            </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
+          <div style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <div style={SK.sub}>{t("expensesSubtitle")}</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setShowSupplierManager(true)} style={{ padding: "9px 14px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}>{t("manageSuppliers")}</button>
-              <button onClick={openNewExpense} style={{ padding: "9px 16px", borderRadius: 7, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{t("addExpense")}</button>
+              <button onClick={() => setShowSupplierManager(true)} style={SK.btn}>{t("manageSuppliers")}</button>
+              <button onClick={openNewExpense} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("addExpense")}</button>
             </div>
           </div>
 
           <>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: 6 }}>
+                <div style={{ display: "inline-flex", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 3, gap: 2 }}>
                   {[["month", "dashboardModeMonth"], ["day", "dashboardModeDay"], ["range", "dashboardModeRange"]].map(([mode, label]) => (
                     <button
                       key={mode}
                       onClick={() => setExpenseFilterMode(mode)}
-                      style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${expenseFilterMode === mode ? theme.secondary : "var(--border)"}`, background: expenseFilterMode === mode ? "rgba(176,141,87,0.18)" : "transparent", color: expenseFilterMode === mode ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                      style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: expenseFilterMode === mode ? "var(--text-primary)" : "transparent", color: expenseFilterMode === mode ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
                     >
                       {t(label)}
                     </button>
@@ -11717,24 +11884,31 @@ function POSPrototype({ tenantId }) {
                 )}
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
-                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>{t(expenseFilterMode === "month" ? "totalExpensesLabel" : "totalExpensesPeriodLabel")}</div>
-                  <div style={{ fontSize: 22, fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(expenseTotalThisMonth)}</div>
+              <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1fr 1fr", gap: 12, marginBottom: 14, alignItems: "start" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                  <div style={SK.sub}>{t(expenseFilterMode === "month" ? "totalExpensesLabel" : "totalExpensesPeriodLabel")}</div>
+                  <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{money(expenseTotalThisMonth)}</div>
                 </div>
-                <div style={{ background: "var(--surface)", border: `1px solid ${outstandingTotal > 0 ? "#C9A24A" : "var(--border)"}`, borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>{t("outstandingPayables")}</div>
-                  <div style={{ fontSize: 22, fontFamily: "IBM Plex Mono, monospace", color: outstandingTotal > 0 ? "#E3C98A" : theme.secondaryLight }}>{money(outstandingTotal)}</div>
+                <div style={{ background: "var(--surface)", border: `1px solid ${outstandingTotal > 0 ? "var(--warn)" : "var(--border)"}`, borderRadius: 12, padding: 14 }}>
+                  <div style={SK.sub}>{t("outstandingPayables")}</div>
+                  <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{money(outstandingTotal)}</div>
                 </div>
-                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8 }}>{t("byCategory")}</div>
+                </div>
+                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{t("byCategory")}</div>
                   {expenseByCategory.length === 0 ? (
                     <div style={{ fontSize: 11.5, color: "var(--text-faint)" }}>—</div>
                   ) : (
                     expenseByCategory.map((c) => (
-                      <div key={c.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, marginBottom: 3 }}>
-                        <span style={{ color: "var(--text-muted)" }}>{t(`category_${c.id}`)}</span>
-                        <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(c.total)}</span>
+                      <div key={c.id} style={{ marginBottom: 8 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                          <span>{t(`category_${c.id}`)}</span>
+                          <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(c.total)}</span>
+                        </div>
+                        <div style={{ height: 6, borderRadius: 999, background: "var(--surface-2)", border: "1px solid var(--border)", overflow: "hidden", marginTop: 3 }}>
+                          <i style={{ display: "block", height: "100%", width: `${Math.max(3, Math.round((c.total / Math.max(...expenseByCategory.map((x) => x.total), 1)) * 100))}%`, background: theme.primary, borderRadius: 999 }} />
+                        </div>
                       </div>
                     ))
                   )}
@@ -11746,9 +11920,9 @@ function POSPrototype({ tenantId }) {
               ) : monthExpenses.length === 0 ? (
                 <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{expenseFilterMode === "month" ? t("noExpensesForMonth", { month: monthLabel(currentExpenseMonth) }) : t("noExpensesForPeriod")}</div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {monthExpenses.map((e) => (
-                    <div key={e.id} style={{ background: "var(--surface)", border: `1px solid ${e.status === "unpaid" ? "#C9A24A" : "var(--border)"}`, borderRadius: 10, padding: "14px 18px" }}>
+                <div style={SK.list}>
+                  {monthExpenses.map((e, ei) => (
+                    <div key={e.id} style={{ padding: "12px 14px", borderTop: ei ? "1px solid var(--border)" : "none" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                         <div>
                           <div style={{ fontSize: 13.5, fontWeight: 500 }}>
@@ -11767,10 +11941,10 @@ function POSPrototype({ tenantId }) {
                       </div>
                       <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                         {e.status === "unpaid" && (
-                          <button onClick={() => markExpensePaid(e.date.slice(0, 7), e)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, cursor: "pointer" }}>{t("markAsPaid")}</button>
+                          <button onClick={() => markExpensePaid(e.date.slice(0, 7), e)} style={SK.btnSm}>{t("markAsPaid")}</button>
                         )}
-                        <button onClick={() => openEditExpense(e.date.slice(0, 7), e)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("edit")}</button>
-                        <button onClick={() => deleteExpense(e.date.slice(0, 7), e)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("deleteExpense")}</button>
+                        <button onClick={() => openEditExpense(e.date.slice(0, 7), e)} style={SK.btnSm}>{t("edit")}</button>
+                        <button onClick={() => deleteExpense(e.date.slice(0, 7), e)} style={{ ...SK.btnSm, color: "var(--bad)" }}>{t("deleteExpense")}</button>
                       </div>
                     </div>
                   ))}
@@ -11884,38 +12058,34 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "dashboard" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 1000 }}>
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("dashboardTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{dashSec === "sales" ? t("dashboardSubtitle") : ""}</div>
-          </div>
+        <div title={t("dashboardSubtitle")} style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
 
           {dashSections.length > 1 && (
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 18 }}>
+            <div style={{ display: "inline-flex", gap: 2, flexWrap: "wrap", marginBottom: 16, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 3 }}>
               {dashSections.map((s) => (
-                <button key={s} onClick={() => setDashSection(s)} aria-pressed={dashSec === s} style={{ padding: "7px 16px", borderRadius: 999, border: `1px solid ${dashSec === s ? theme.secondary : "var(--border)"}`, background: dashSec === s ? "rgba(176,141,87,0.18)" : "transparent", color: dashSec === s ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: dashSec === s ? 600 : 400, cursor: "pointer" }}>{t(`dashSec_${s}`)}</button>
+                <button key={s} onClick={() => setDashSection(s)} aria-pressed={dashSec === s} style={{ padding: "8px 18px", borderRadius: 9, border: "none", minHeight: 40, background: dashSec === s ? "rgba(176,141,87,0.18)" : "transparent", color: dashSec === s ? accentText : "var(--text-muted)", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{t(`dashSec_${s}`)}</button>
               ))}
             </div>
           )}
           {dashSec === "sales" && hasFeature("dashboard") && (
           <>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>
-            <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
+            <div style={{ display: "inline-flex", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 3, gap: 2 }}>
               <button
                 onClick={() => setDashboardMode("month")}
-                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${dashboardMode === "month" ? theme.secondary : "var(--border)"}`, background: dashboardMode === "month" ? "rgba(176,141,87,0.18)" : "transparent", color: dashboardMode === "month" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: dashboardMode === "month" ? "var(--text-primary)" : "transparent", color: dashboardMode === "month" ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
               >
                 {t("dashboardModeMonth")}
               </button>
               <button
                 onClick={() => setDashboardMode("day")}
-                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${dashboardMode === "day" ? theme.secondary : "var(--border)"}`, background: dashboardMode === "day" ? "rgba(176,141,87,0.18)" : "transparent", color: dashboardMode === "day" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: dashboardMode === "day" ? "var(--text-primary)" : "transparent", color: dashboardMode === "day" ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
               >
                 {t("dashboardModeDay")}
               </button>
               <button
                 onClick={() => setDashboardMode("range")}
-                style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${dashboardMode === "range" ? theme.secondary : "var(--border)"}`, background: dashboardMode === "range" ? "rgba(176,141,87,0.18)" : "transparent", color: dashboardMode === "range" ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}
+                style={{ padding: "7px 14px", borderRadius: 9, border: "none", minHeight: 36, background: dashboardMode === "range" ? "var(--text-primary)" : "transparent", color: dashboardMode === "range" ? "var(--bg)" : "var(--text-muted)", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
               >
                 {t("dashboardModeRange")}
               </button>
@@ -11956,7 +12126,7 @@ function POSPrototype({ tenantId }) {
 
           {dashboardSourceOffered && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: -12, marginBottom: 20, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>{t("dashSourceLabel")}</span>
+              <span style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "none" }}>{t("dashSourceLabel")}</span>
               {dashboardSourceOptions.map((o) => (
                 <button key={o.id} onClick={() => setDashboardSource(o.id)} style={{ padding: "6px 14px", borderRadius: 999, border: `1px solid ${dashboardSource === o.id ? theme.secondary : "var(--border)"}`, background: dashboardSource === o.id ? "rgba(176,141,87,0.18)" : "transparent", color: dashboardSource === o.id ? theme.secondaryLight : "var(--text-muted)", fontSize: 12, fontWeight: dashboardSource === o.id ? 600 : 400, cursor: "pointer" }}>{o.label}</button>
               ))}
@@ -11967,7 +12137,7 @@ function POSPrototype({ tenantId }) {
             <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
           ) : (
           <>
-          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : dashboardSource === "all" ? "repeat(6, 1fr)" : "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(3, 1fr)", gap: 12, marginBottom: 16 }}>
             {[
               {
                 label: t("periodRevenueLabel"),
@@ -11988,17 +12158,17 @@ function POSPrototype({ tenantId }) {
               ] : []),
               { label: t("discountsGivenLabel"), value: money(dashboardDiscountTotal) },
             ].map((card, i) => (
-              <div key={i} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16 }}>
-                <div style={{ fontSize: 10.5, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 }}>{card.label}</div>
-                <div style={{ fontSize: 19, fontFamily: "IBM Plex Mono, monospace", color: card.accent || theme.secondaryLight }}>{card.value}</div>
+              <div key={i} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                <div style={SK.sub}>{card.label}</div>
+                <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2, color: card.accent || "var(--text-primary)" }}>{card.value}</div>
                 {card.hint && <div style={{ fontSize: 9.5, color: card.hintColor || "#6B6F78", marginTop: 4 }}>{card.hint}</div>}
               </div>
             ))}
           </div>
 
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 18, marginBottom: 20 }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 18, marginBottom: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-              <div style={{ fontSize: 12, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>{t(dashboardMode === "day" ? "revenueTrendTitleDay" : dashboardMode === "range" ? "revenueTrendTitleRange" : "revenueTrendTitleMonth")}</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>{t(dashboardMode === "day" ? "revenueTrendTitleDay" : dashboardMode === "range" ? "revenueTrendTitleRange" : "revenueTrendTitleMonth")}</div>
               {bestTrendBar.key !== null && bestTrendBar.total > 0 && (
                 <div style={{ fontSize: 11.5, color: theme.secondaryLight }}>
                   {dashboardMode === "day"
@@ -12040,9 +12210,9 @@ function POSPrototype({ tenantId }) {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1fr 1fr", gap: 20, marginBottom: 20 }}>
-            <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 18 }}>
+            <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 18 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
-                <div style={{ fontSize: 12, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4 }}>{t("topSellersTitle")}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>{t("topSellersTitle")}</div>
                 {dashboardCategoryOptions.length > 0 && (
                   <select value={activeDashboardCategory} onChange={(e) => setDashboardCategory(e.target.value)} aria-label={t("dashCategoryFilter")} className="field" style={{ fontSize: 12.5, padding: "6px 10px", maxWidth: "100%" }}>
                     <option value="">{t("dashAllCategories")}</option>
@@ -12074,8 +12244,8 @@ function POSPrototype({ tenantId }) {
               )}
             </div>
 
-            <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 18 }}>
-              <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12, textTransform: "uppercase", letterSpacing: 0.4 }}>{t("paymentMixTitle")}</div>
+            <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 18 }}>
+              <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12, textTransform: "none" }}>{t("paymentMixTitle")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {dashboardByMethodShown.map((m) => (
                   <div key={m.id}>
@@ -12102,8 +12272,8 @@ function POSPrototype({ tenantId }) {
             </div>
           </div>
 
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 18 }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12, textTransform: "uppercase", letterSpacing: 0.4 }}>{t("orderSourceTitle")}</div>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 18 }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12, textTransform: "none" }}>{t("orderSourceTitle")}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {[
                 { label: t("sourceDineIn"), count: sourceCounts.dineIn },
@@ -12123,7 +12293,7 @@ function POSPrototype({ tenantId }) {
             </div>
           </div>
 
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 18, marginTop: 20 }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 18, marginTop: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 6 }}>
               <div style={{ fontFamily: "Fraunces, serif", fontSize: 17, fontWeight: 600 }}>{t("dlvRepTitle")}</div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -12145,7 +12315,7 @@ function POSPrototype({ tenantId }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 {dlvRepShown.map((a) => {
                   const cellStyle = { padding: "8px 10px", fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5, textAlign: isRtl ? "left" : "right", whiteSpace: "nowrap" };
-                  const headStyle = { padding: "8px 10px", fontSize: 10.5, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.4, textAlign: isRtl ? "left" : "right", whiteSpace: "nowrap", fontWeight: 500 };
+                  const headStyle = { padding: "8px 10px", fontSize: 10.5, color: "var(--text-muted)", textTransform: "none", textAlign: isRtl ? "left" : "right", whiteSpace: "nowrap", fontWeight: 500 };
                   const numCells = (x) => (
                     <>
                       <td style={cellStyle}>{x.orders}</td>
@@ -12237,16 +12407,13 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "customers" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 780 }}>
-          <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("customersTitle")}</div>
-              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("customersSubtitle")}</div>
-            </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
+          <div style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 220, ...SK.sub }}>{t("customersSubtitle")}</div>
             {isManager && customersLoaded && (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button onClick={() => setCustomersImportOpen(true)} style={{ padding: "9px 16px", borderRadius: 7, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap" }}>{t("customersImportBtn")}</button>
-                <button disabled={Object.keys(customers).length === 0} onClick={exportCustomers} style={{ padding: "9px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 13, fontWeight: 500, cursor: Object.keys(customers).length === 0 ? "default" : "pointer", opacity: Object.keys(customers).length === 0 ? 0.5 : 1, whiteSpace: "nowrap" }}>{t("customersExportBtn")}</button>
+                <button onClick={() => setCustomersImportOpen(true)} style={{ ...SK.btn, whiteSpace: "nowrap" }}>{t("customersImportBtn")}</button>
+                <button disabled={Object.keys(customers).length === 0} onClick={exportCustomers} style={{ ...SK.btn, cursor: Object.keys(customers).length === 0 ? "default" : "pointer", opacity: Object.keys(customers).length === 0 ? 0.5 : 1, whiteSpace: "nowrap" }}>{t("customersExportBtn")}</button>
               </div>
             )}
           </div>
@@ -12272,18 +12439,18 @@ function POSPrototype({ tenantId }) {
             };
             return (
               <>
-                <input type="text" value={customerSearch} onChange={(e) => setCustomerSearch(e.target.value)} placeholder={t("customersSearchPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12 }} />
+                <input type="text" value={customerSearch} onChange={(e) => setCustomerSearch(e.target.value)} placeholder={t("customersSearchPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12, minHeight: 44, borderRadius: 12 }} />
                 {shown.length === 0 ? (
                   <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("customersNoMatch")}</div>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {shown.slice(0, 100).map((c) => {
+                  <div style={SK.list}>
+                    {shown.slice(0, 100).map((c, ci) => {
                       const open = openCustomerPhone === c.phone || (shown.length === 1 && q !== "");
                       const orders = open ? historyOf(c) : [];
                       const counted = orders.filter((r) => r.status === "completed");
                       return (
-                        <div key={c.phone} style={{ background: "var(--surface)", border: `1px solid ${open ? theme.secondary : "var(--border)"}`, borderRadius: 10 }}>
-                          <div onClick={() => setOpenCustomerPhone(openCustomerPhone === c.phone ? null : c.phone)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", flexWrap: "wrap", gap: 10, cursor: "pointer" }}>
+                        <div key={c.phone} style={{ borderTop: ci ? "1px solid var(--border)" : "none", background: open ? "var(--surface-2)" : "transparent" }}>
+                          <div onClick={() => setOpenCustomerPhone(openCustomerPhone === c.phone ? null : c.phone)} style={{ ...SK.row, cursor: "pointer" }}>
                             <div>
                               <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 3 }}>{c.name || t("unnamedCustomer")}</div>
                               <div style={{ fontSize: 12, color: "var(--text-muted)", fontFamily: "IBM Plex Mono, monospace" }}>{c.phone}</div>
@@ -12341,8 +12508,8 @@ function POSPrototype({ tenantId }) {
         const day = closeDayDate || businessDateForTimestamp(new Date().toISOString(), shiftHoursConfig);
         const cd = buildCloseDay(day);
         const m2 = (n) => money(Math.abs(n));
-        const card = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 18 };
-        const h = { fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600, marginBottom: 10 };
+        const card = { ...SK.card, marginBottom: 16 };
+        const h = { fontSize: 15, fontWeight: 600, marginBottom: 10 };
         const num = { fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5, textAlign: "right" };
         const lbl = (id) => t(`payment_${id}`);
         const timeFmt = { hour: "numeric", minute: "2-digit" };
@@ -12379,12 +12546,11 @@ function POSPrototype({ tenantId }) {
         );
         const cellTop = { borderTop: "1px solid var(--border)", paddingTop: 8 };
         return (
-          <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 900 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
-              <div style={{ fontFamily: "Fraunces, serif", fontSize: 22, fontWeight: 600 }}>{t("closeDayTitle")}</div>
+          <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+              <div style={{ ...SK.sub, flex: 1, minWidth: 220, lineHeight: 1.5 }}>{t("closeDayHint")}</div>
               <DayPickerButton value={day} maxDate={todayLocalStr()} isRtl={isRtl} theme={theme} onChange={setCloseDayDate} />
             </div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16, lineHeight: 1.5 }}>{t("closeDayHint")}</div>
 
             {latest && (
               <div style={{ ...card, borderColor: changes.length > 0 ? "#C9A24A" : "#4E7A47", marginBottom: 18 }}>
@@ -12414,9 +12580,9 @@ function POSPrototype({ tenantId }) {
                       [t("cdExpenses"), money(cd.expenseTotal)],
                       [t("cdNet"), money(cd.revenue - cd.expenseTotal)],
                     ].map(([k, v]) => (
-                      <div key={k} style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 8, padding: 12 }}>
-                        <div style={{ fontSize: 10.5, color: "var(--text-muted)", marginBottom: 4 }}>{k}</div>
-                        <div style={{ fontSize: 17, fontFamily: "IBM Plex Mono, monospace" }}>{v}</div>
+                      <div key={k} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                        <div style={SK.sub}>{k}</div>
+                        <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{v}</div>
                       </div>
                     ))}
                   </div>
@@ -12635,87 +12801,32 @@ function POSPrototype({ tenantId }) {
         </div>
       )}
       {view === "shift" && !viewingOnly && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 620 }}>
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("yourShift")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{shiftLoaded && shiftStart ? t("clockedInSince", { time: new Date(shiftStart).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }) : t("loading")}</div>
-          </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
           {shiftLoaded && (
             <>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 20 }}>
-                <div style={{ background: "var(--surface)", border: `1px solid ${theme.secondary}`, borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>{t("hoursWorked")}</div>
-                  <div style={{ fontSize: 20, fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{hoursWorkedSoFar || "—"}</div>
+              <div style={{ ...SK.card, marginBottom: 16 }}>
+                <div style={{ fontWeight: 600 }}>{t("yourShift")}</div>
+                <div style={{ ...SK.sub, marginBottom: 12 }}>{shiftLoaded && shiftStart ? t("clockedInSince", { time: new Date(shiftStart).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }) : t("loading")}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 12 }}>
+                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                  <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("hoursWorked")}</div>
+                  <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{hoursWorkedSoFar || "—"}</div>
                 </div>
-                <div style={{ background: "var(--surface)", border: `1px solid ${theme.secondary}`, borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>{t("yourOrders")}</div>
-                  <div style={{ fontSize: 20, fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{myShiftCompleted.length}</div>
+                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                  <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("yourOrders")}</div>
+                  <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{myShiftCompleted.length}</div>
                 </div>
-                <div style={{ background: "var(--surface)", border: `1px solid ${theme.secondary}`, borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>{t("yourRevenue")}</div>
-                  <div style={{ fontSize: 20, fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(myShiftRevenue)}</div>
+                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+                  <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("yourRevenue")}</div>
+                  <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{money(myShiftRevenue)}</div>
                 </div>
               </div>
-              <button onClick={clockOut} style={{ width: "100%", padding: "13px 0", borderRadius: 8, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 14, fontWeight: 600, cursor: "pointer", marginBottom: 28 }}>{t("clockOut")}</button>
+              <button onClick={clockOut} style={{ ...SK.btn, width: "100%" }}>{t("clockOut")}</button>
 
-              <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 20 }}>
-                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>{t("byPaymentMethod")}</div>
-                {shiftByMethod.map((m) => (
-                  <div key={m.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
-                    <span>{t(`payment_${m.id}`)} &middot; {tCount("orderCount", m.count)}</span>
-                    <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(m.total)}</span>
-                  </div>
-                ))}
-                {shiftRefunded.length > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: "1px dashed var(--border)", color: "#E3A79C" }}>
-                    <span>{t("refundedCount", { n: shiftRefunded.length })}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(shiftRefundsTotal)}</span>
-                  </div>
-                )}
-                {shiftCancelled.length > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: shiftRefunded.length > 0 ? 6 : 8, color: "#E3C98A" }}>
-                    <span>{t("cancelledCountNote", { n: shiftCancelled.length })}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(shiftCancelledTotal)}</span>
-                  </div>
-                )}
-                {shiftDiscountTotal > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: "1px dashed var(--border)" }}>
-                    <span>{t("discountedCountNote", { n: shiftDiscountedOrders.length })}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(shiftDiscountTotal)}</span>
-                  </div>
-                )}
-                {shiftExpenseTotal > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: "1px dashed var(--border)", color: "#E3A79C" }}>
-                    <span title={shiftExpenses.map((e) => `${e.category} ${money(e.amount)}`).join(", ")}>{tCount("expensesThisShiftCount", shiftExpenses.length)}</span>
-                    <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(shiftExpenseTotal)}</span>
-                  </div>
-                )}
-                {shiftExpenseTotal > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-                    <span>{t("netAfterExpensesLabel")}</span>
-                    <span style={{ fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(shiftGross - shiftRefundsTotal - shiftExpenseTotal)}</span>
-                  </div>
-                )}
               </div>
-
-              <div style={{ background: shiftUnpaid.length > 0 ? "#2A2717" : "var(--surface)", border: `1px solid ${shiftUnpaid.length > 0 ? "#5B4F3F" : "var(--border)"}`, borderRadius: 10, padding: 16, marginBottom: 20 }}>
-                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>{t("unpaidThisShiftLabel")}</div>
-                {shiftUnpaid.length === 0 ? (
-                  <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>{t("noUnpaidThisShift")}</div>
-                ) : (
-                  <>
-                    {shiftUnpaid.map((r) => (
-                      <div key={r.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6, color: "#F0D9A0" }}>
-                        <span>{t("ticketHash", { n: r.ticketNo })}{r.table ? ` · ${r.table}` : ""}</span>
-                        <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(r.total)}</span>
-                      </div>
-                    ))}
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 700, marginTop: 8, paddingTop: 8, borderTop: "1px dashed #5B4F3F", color: "#F0D9A0" }}>
-                      <span>{tCount("orderCount", shiftUnpaid.length)}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(shiftUnpaidTotal)}</span>
-                    </div>
-                  </>
-                )}
-              </div>
-
+              <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1fr 1fr", gap: 16, marginBottom: 16, alignItems: "start" }}>
               {(
-                <div style={{ background: "var(--surface)", border: `1px solid ${theme.secondary}`, borderRadius: 10, padding: 16, marginBottom: 20 }}>
+                <div style={{ ...SK.card, marginBottom: 0 }}>
                   <div style={{ fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{t("cashReconciliationTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 14 }}>{t("cashReconciliationSubtitle")}</div>
 
@@ -12801,7 +12912,7 @@ function POSPrototype({ tenantId }) {
               )}
 
               {(
-                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+                <div style={{ ...SK.card, marginBottom: 0 }}>
                   <div style={{ fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{t("electronicReconciliationTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 14 }}>{t("electronicReconciliationSubtitle")}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -12844,8 +12955,65 @@ function POSPrototype({ tenantId }) {
                 </div>
               )}
 
+              </div>
+              <div style={{ ...SK.card, marginBottom: 16 }}>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>{t("byPaymentMethod")}</div>
+                {shiftByMethod.map((m) => (
+                  <div key={m.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                    <span>{t(`payment_${m.id}`)} &middot; {tCount("orderCount", m.count)}</span>
+                    <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(m.total)}</span>
+                  </div>
+                ))}
+                {shiftRefunded.length > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: "1px dashed var(--border)", color: "#E3A79C" }}>
+                    <span>{t("refundedCount", { n: shiftRefunded.length })}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(shiftRefundsTotal)}</span>
+                  </div>
+                )}
+                {shiftCancelled.length > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: shiftRefunded.length > 0 ? 6 : 8, color: "#E3C98A" }}>
+                    <span>{t("cancelledCountNote", { n: shiftCancelled.length })}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(shiftCancelledTotal)}</span>
+                  </div>
+                )}
+                {shiftDiscountTotal > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: "1px dashed var(--border)" }}>
+                    <span>{t("discountedCountNote", { n: shiftDiscountedOrders.length })}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(shiftDiscountTotal)}</span>
+                  </div>
+                )}
+                {shiftExpenseTotal > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: "1px dashed var(--border)", color: "#E3A79C" }}>
+                    <span title={shiftExpenses.map((e) => `${e.category} ${money(e.amount)}`).join(", ")}>{tCount("expensesThisShiftCount", shiftExpenses.length)}</span>
+                    <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>-{money(shiftExpenseTotal)}</span>
+                  </div>
+                )}
+                {shiftExpenseTotal > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
+                    <span>{t("netAfterExpensesLabel")}</span>
+                    <span style={{ fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(shiftGross - shiftRefundsTotal - shiftExpenseTotal)}</span>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ background: shiftUnpaid.length > 0 ? "#2A2717" : "var(--surface)", border: `1px solid ${shiftUnpaid.length > 0 ? "#5B4F3F" : "var(--border)"}`, borderRadius: 10, padding: 16, marginBottom: 20 }}>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>{t("unpaidThisShiftLabel")}</div>
+                {shiftUnpaid.length === 0 ? (
+                  <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>{t("noUnpaidThisShift")}</div>
+                ) : (
+                  <>
+                    {shiftUnpaid.map((r) => (
+                      <div key={r.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6, color: "#F0D9A0" }}>
+                        <span>{t("ticketHash", { n: r.ticketNo })}{r.table ? ` · ${r.table}` : ""}</span>
+                        <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(r.total)}</span>
+                      </div>
+                    ))}
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 700, marginTop: 8, paddingTop: 8, borderTop: "1px dashed #5B4F3F", color: "#F0D9A0" }}>
+                      <span>{tCount("orderCount", shiftUnpaid.length)}</span><span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(shiftUnpaidTotal)}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+
               {hasFeature("teamTracking") && deliveryReconciliation.length > 0 && (
-                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+                <div style={{ ...SK.card, marginBottom: 16 }}>
                   <div style={{ fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{t("deliveryReconciliationTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 14 }}>
                     {t("deliveryReconciliationSubtitle", { cut: deliveryFeeRetentionMode === "fixed" ? money(deliveryFeeRetentionFixed) : `${deliveryFeeRetentionPercent}%` })}
@@ -12902,7 +13070,7 @@ function POSPrototype({ tenantId }) {
               )}
 
               {platformOwedByApp.length > 0 && (
-                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+                <div style={{ ...SK.card, marginBottom: 16 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
                     <div style={{ fontFamily: "Fraunces, serif", fontSize: 17, fontWeight: 600 }}>{t("platformOwedTitle")}</div>
                     <div style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{t("platformOwedTotal")} <b style={{ fontFamily: "IBM Plex Mono, monospace", fontSize: 16, color: theme.secondaryLight }}>{money(platformOwedGrandTotal)}</b></div>
@@ -12953,7 +13121,7 @@ function POSPrototype({ tenantId }) {
               )}
 
               {hasFeature("teamTracking") && isManager && teamPerformance.some((p) => p.orders > 0) && (
-                <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+                <div style={{ ...SK.card, marginBottom: 16 }}>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>{t("teamPerformanceTitle")}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {teamPerformance.filter((p) => p.orders > 0).sort((a, b) => b.revenue - a.revenue).map((p) => (
@@ -12985,99 +13153,120 @@ function POSPrototype({ tenantId }) {
         </div>
       )}
 
-      {view === "tables" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: 900 }}>
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("tablesTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("tablesSubtitle")}</div>
-          </div>
-
-          {!tablesLoaded ? (
-            <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
-          ) : (
-            <>
-              <div style={{ fontSize: 12, color: "var(--text-faint)", marginBottom: 18 }}>{t("navHintTables")}</div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}>
-                {tableIds.map((id) => {
-                  const checkoutReq = checkoutRequestForTable(id);
-                  const hasOpenCart = tableItemCount(id) > 0 || !!checkoutReq;
-                  const unpaidHere = unpaidInvoicesForTable(id);
-                  const occupied = hasOpenCart || unpaidHere.length > 0;
-                  const isActive = activeTableId === id;
-                  const pendingHere = pendingOrdersForTable(id);
-                  return (
-                    <div key={id} style={{ background: "var(--surface)", border: `1px solid ${pendingHere.length > 0 ? "#C9A24A" : checkoutReq ? "#8EB8D6" : isActive ? theme.secondary : "var(--border)"}`, borderRadius: 10, padding: 14 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
-                        <input
-                          type="text"
-                          value={tableNames[id] || ""}
-                          onChange={(e) => updateTableName(id, e.target.value)}
-                          placeholder={t("tableNumbered", { n: id })}
-                          style={{ background: "#FFFFFF", border: "1px solid var(--border)", borderRadius: 5, color: "#111111", fontSize: 14, fontWeight: 500, padding: "3px 6px", width: "70%", fontFamily: "Fraunces, serif" }}
-                        />
-                        <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 999, background: occupied ? "#3A2A28" : "#22301F", color: occupied ? "#E3A79C" : "#9FCB8E", fontWeight: 500, flexShrink: 0 }}>
-                          {occupied ? t("tableOccupied") : t("tableAvailable")}
-                        </span>
-                      </div>
-                      {pendingHere.length > 0 && (
-                        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10.5, color: "#E3C98A", marginBottom: 8 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#E3C98A", display: "inline-block" }} />
-                          {t("newOrderBadge")}
-                        </div>
-                      )}
-                      {checkoutReq && (
-                        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10.5, color: "#8EB8D6", marginBottom: 8 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#8EB8D6", display: "inline-block" }} />
-                          {t("billRequestedBadge", { method: t(`payment_${checkoutReq.paymentMethod}`) })}
-                        </div>
-                      )}
-                      {unpaidHere.map((inv) => (
-                        <div key={inv.id} style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 10px", marginBottom: 8 }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
-                            <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{t("tableUnpaidInvoice", { n: inv.ticketNo })} · {new Date(inv.timestamp).toLocaleDateString(isRtl ? "ar-EG" : "en-US", { day: "numeric", month: "short" })}</span>
-                            <span style={{ fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(inv.total)}</span>
-                          </div>
-                          <div style={{ fontSize: 11.5, color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{inv.items.map((it) => `${it.qty}× ${it.name}`).join(", ")}</div>
-                          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                            <button onClick={() => markReceiptPaid(inv)} style={{ fontSize: 11, padding: "5px 9px", borderRadius: 6, border: "1px solid #8EB8D6", background: "rgba(142,184,214,0.15)", color: "#8EB8D6", cursor: "pointer", fontWeight: 600 }}>{t("markAsPaid")}</button>
-                            <button onClick={() => { switchTable(id); setAddTargetId(inv.id); setView("order"); }} style={{ fontSize: 11, padding: "5px 9px", borderRadius: 6, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, cursor: "pointer" }}>{t("tableAddItems")}</button>
-                          </div>
-                        </div>
-                      ))}
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        {pendingHere.length > 0 ? (
-                          <button
-                            onClick={() => setReviewTableId(id)}
-                            style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid #C9A24A", background: "rgba(201,162,74,0.15)", color: "#E3C98A", cursor: "pointer", fontWeight: 600 }}
-                          >
-                            {t("reviewOrder")}
-                          </button>
-                        ) : unpaidHere.length > 0 && !hasOpenCart ? null : (
-                          <button
-                            onClick={() => { switchTable(id); setView("order"); }}
-                            style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: `1px solid ${theme.secondary}`, background: "transparent", color: theme.secondaryLight, cursor: "pointer" }}
-                          >
-                            {t("openTicket")}
-                          </button>
-                        )}
-                        {hasOpenCart && (
-                          <button
-                            onClick={() => openPayTableModal(id)}
-                            style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid #8EB8D6", background: "rgba(142,184,214,0.15)", color: "#8EB8D6", cursor: "pointer", fontWeight: 600 }}
-                          >
-                            {t("markAsPaid")}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+      {view === "tables" && (() => {
+        const selId = tableDetailId && tableIds.includes(tableDetailId) ? tableDetailId : null;
+        const draftLines = (id) => (id === activeTableId ? cart : tableDrafts[id]?.cart) || [];
+        const tint = `color-mix(in srgb, ${theme.secondary} 18%, transparent)`;
+        const primaryBtn = { ...SK.btnSm, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" };
+        const renderDetail = (id) => {
+          const checkoutReq = checkoutRequestForTable(id);
+          const lines = draftLines(id);
+          const hasOpenCart = tableItemCount(id) > 0 || !!checkoutReq;
+          const unpaidHere = unpaidInvoicesForTable(id);
+          const occupied = hasOpenCart || unpaidHere.length > 0;
+          const pendingHere = pendingOrdersForTable(id);
+          const subtotalHere = lines.reduce((sum, it) => sum + it.price * it.qty, 0);
+          return (
+            <div style={{ ...SK.card, display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <div style={{ fontFamily: isRtl ? "Tajawal, sans-serif" : "Fraunces, serif", fontSize: 18, fontWeight: 600 }}>{tableLabel(id)}</div>
+                <span style={SK.pill(occupied ? "warn" : "ok")}>{occupied ? t("tableOccupied") : t("tableAvailable")}</span>
               </div>
-            </>
-          )}
-        </div>
-      )}
+              <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={SK.label}>{t("tableRenameLabel")}</span>
+                <input type="text" className="field" value={tableNames[id] || ""} onChange={(e) => updateTableName(id, e.target.value)} placeholder={t("tableNumbered", { n: id })} style={{ minHeight: 40, boxSizing: "border-box", width: "100%" }} />
+              </label>
+              {checkoutReq && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "space-between", borderRadius: 12, padding: "12px 14px", background: "var(--bad-soft)" }}>
+                  <span>{t("billRequestedBadge", { method: t(`payment_${checkoutReq.paymentMethod}`) })}</span>
+                  {hasOpenCart && <button onClick={() => openPayTableModal(id)} style={primaryBtn}>{t("markAsPaid")}</button>}
+                </div>
+              )}
+              {pendingHere.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "space-between", borderRadius: 12, padding: "12px 14px", background: "var(--warn-soft)" }}>
+                  <span>{t("newOrderBadge")}</span>
+                  <button onClick={() => setReviewTableId(id)} style={primaryBtn}>{t("reviewOrder")}</button>
+                </div>
+              )}
+              {lines.length > 0 && (
+                <>
+                  <div style={SK.list}>
+                    {lines.map((it, idx) => (
+                      <div key={idx} style={{ ...SK.row, borderTop: idx ? "1px solid var(--border)" : "none" }}>
+                        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                          <span>{it.qty} × {it.name}</span>
+                          {it.note && <small style={SK.sub}>{it.note}</small>}
+                        </span>
+                        <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(it.price * it.qty)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+                    <span>{t("subtotal")}</span>
+                    <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(subtotalHere)}</span>
+                  </div>
+                </>
+              )}
+              {unpaidHere.map((inv) => (
+                <div key={inv.id} style={{ ...SK.card, background: "var(--warn-soft)", borderColor: "transparent", display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+                    <span>{t("tableUnpaidInvoice", { n: inv.ticketNo })} · {new Date(inv.timestamp).toLocaleDateString(isRtl ? "ar-EG" : "en-US", { day: "numeric", month: "short" })}</span>
+                    <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(inv.total)}</span>
+                  </div>
+                  <div style={{ ...SK.sub, lineHeight: 1.5 }}>{inv.items.map((it) => `${it.qty}× ${it.name}`).join(", ")}</div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button onClick={() => markReceiptPaid(inv)} style={primaryBtn}>{t("markAsPaid")}</button>
+                    <button onClick={() => { switchTable(id); setAddTargetId(inv.id); setView("order"); }} style={SK.btnSm}>{t("tableAddItems")}</button>
+                  </div>
+                </div>
+              ))}
+              {!occupied && pendingHere.length === 0 && <p style={{ ...SK.sub, margin: 0 }}>{t("tableNothingOpen")}</p>}
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {pendingHere.length > 0 ? null : unpaidHere.length > 0 && !hasOpenCart ? null : (
+                  <button onClick={() => { switchTable(id); setView("order"); }} style={SK.btn}>{t("openTicket")}</button>
+                )}
+                {hasOpenCart && <button onClick={() => openPayTableModal(id)} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("markAsPaid")}</button>}
+              </div>
+            </div>
+          );
+        };
+        return (
+          <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
+            {!tablesLoaded ? (
+              <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
+            ) : (
+              <>
+                <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "1.5fr 1fr", gap: 16, alignItems: "start" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
+                    {tableIds.map((id) => {
+                      const checkoutReq = checkoutRequestForTable(id);
+                      const hasOpenCart = tableItemCount(id) > 0 || !!checkoutReq;
+                      const unpaidHere = unpaidInvoicesForTable(id);
+                      const occupied = hasOpenCart || unpaidHere.length > 0;
+                      const pendingHere = pendingOrdersForTable(id);
+                      const itemsHere = tableItemCount(id);
+                      return (
+                        <div key={id} style={{ borderRadius: 12, padding: 12, border: "1px solid " + (occupied ? "transparent" : "var(--border)"), background: occupied ? tint : "var(--surface)", minHeight: 72, outline: selId === id ? `2px solid ${theme.primary}` : "none", outlineOffset: 1 }}>
+                          <button type="button" onClick={() => setTableDetailId(id)} aria-pressed={selId === id} style={{ display: "block", width: "100%", border: 0, background: "transparent", color: "inherit", textAlign: isRtl ? "right" : "left", padding: 0, minHeight: 44, cursor: "pointer", font: "inherit" }}>
+                            <b style={{ fontSize: 17 }}>{tableLabel(id)}</b>
+                            <small style={{ display: "block", color: "var(--text-muted)" }}>{occupied ? t("tableOccupied") : t("tableAvailable")}{itemsHere > 0 ? ` · ${itemsHere}` : ""}</small>
+                          </button>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
+                            {pendingHere.length > 0 && <span style={SK.pill("warn")}>{t("newOrderBadge")}</span>}
+                            {checkoutReq && <span style={SK.pill("bad")}>{t("billRequestedBadge", { method: t(`payment_${checkoutReq.paymentMethod}`) })}</span>}
+                            {unpaidHere.map((inv) => <span key={inv.id} style={SK.pill("warn")}>{t("tableUnpaidInvoice", { n: inv.ticketNo })}</span>)}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {selId ? renderDetail(selId) : <div style={SK.card}><p style={{ ...SK.sub, margin: 0 }}>{t("tablesTapHint")}</p></div>}
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })()}
 
       {qrTableId && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 70, padding: 20 }} onClick={() => setQrTableId(null)}>
@@ -13768,27 +13957,38 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "settings" && (
-        <div style={{ padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px", maxWidth: settingsGroupNow === "online" && !settingsQuery.trim() ? 1100 : 760 }}>
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("settingsTitle")}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("settingsSubtitle")}</div>
-          </div>
+        <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
           <input type="text" value={settingsQuery} onChange={(e) => setSettingsQuery(e.target.value)} placeholder={t("settingsSearchPlaceholder")} aria-label={t("settingsSearchPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12 }} />
-          {!settingsQuery.trim() && (
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
-              {SETTINGS_GROUPS.map((g) => (
-                <button key={g} onClick={() => setSettingsGroup(g)} aria-pressed={settingsGroupNow === g} style={{ padding: "7px 14px", borderRadius: 999, border: `1px solid ${settingsGroupNow === g ? theme.secondary : "var(--border)"}`, background: settingsGroupNow === g ? "rgba(176,141,87,0.18)" : "transparent", color: settingsGroupNow === g ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: settingsGroupNow === g ? 600 : 400, cursor: "pointer" }}>{t(`settingsGroup_${g}`)}</button>
+          <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "230px 1fr", gap: 16, alignItems: "start" }}>
+            <div style={{ ...SK.list, alignSelf: "start" }} role="navigation">
+              {SETTINGS_GROUPS.map((g, gi) => (
+                <button key={g} onClick={() => { setSettingsQuery(""); setSettingsGroup(g); }} aria-current={!settingsQuery.trim() && settingsGroupNow === g ? "true" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", border: 0, borderTop: gi ? "1px solid var(--border)" : "none", background: !settingsQuery.trim() && settingsGroupNow === g ? "rgba(176,141,87,0.18)" : "transparent", color: !settingsQuery.trim() && settingsGroupNow === g ? accentText : "var(--text-primary)", padding: "13px 14px", minHeight: 46, textAlign: isRtl ? "right" : "left", fontWeight: !settingsQuery.trim() && settingsGroupNow === g ? 600 : 500, fontSize: 14.5, cursor: "pointer", font: "inherit" }}>
+                  <span>{t(`settingsGroup_${g}`)}</span>
+                  <span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+                </button>
               ))}
+            </div>
+            <div>
+          {!settingsQuery.trim() && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ fontFamily: isRtl ? "Tajawal, sans-serif" : "Fraunces, serif", fontSize: 18, fontWeight: 600 }}>{t(`settingsGroup_${settingsGroupNow}`)}</div>
+              <div style={SK.sub}>{t(`settingsBlurb_${settingsGroupNow}`)}</div>
             </div>
           )}
 
           {!brandingLoaded ? (
             <div style={{ fontSize: 13, color: "var(--text-faint)" }}>{t("loading")}</div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <div style={SK.list}>
               {showSet("language", "language english arabic switch direction " + t("settingsGroup_language")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("settingsGroup_language")}</span><small style={SK.sub}>{t("setdesc_lang")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("settingsGroup_language")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("settingsGroup_language")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {[["en", "English"], ["ar", "العربية"]].map(([code, label]) => (
                     <button key={code} onClick={() => toggleLang(code)} style={{ padding: "8px 16px", borderRadius: 7, border: `1px solid ${lang === code ? theme.secondary : "var(--border)"}`, background: lang === code ? "rgba(176,141,87,0.18)" : "transparent", color: lang === code ? theme.secondaryLight : "var(--text-muted)", fontSize: 12.5, fontWeight: 500, cursor: "pointer" }}>{label}</button>
@@ -13796,18 +13996,34 @@ function POSPrototype({ tenantId }) {
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("settingsLanguageHint")}</div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "restaurant name brand " + t("restaurantNameLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("restaurantNameLabel")}</span><small style={SK.sub}>{t("setdesc_name")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("restaurantNameLabel")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("restaurantNameLabel")}</div>
                 <input type="text" value={restaurantName} onChange={(e) => updateRestaurantName(e.target.value)} onFocus={handleNameFocus} onBlur={handleNameBlur} placeholder={t("restaurantNamePlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box" }} />
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "logo picture brand " + t("logoLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("logoLabel")}</span><small style={SK.sub}>{t("setdesc_name")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("logoLabel")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("logoLabel")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 64, height: 64, borderRadius: 10, background: "var(--surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
                     {logoUrl ? (
@@ -13828,28 +14044,52 @@ function POSPrototype({ tenantId }) {
                 </div>
                 {!logoUrl && <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 8 }}>{t("noLogoUploaded")}</div>}
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "location address map directions " + t("locationLabel")) && hasFeature("googleMapsDirections") && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("locationLabel")}</span><small style={SK.sub}>{t("setdesc_contact")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("locationLabel")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("locationLabel")}</div>
                 <input type="text" value={mapsLink} onChange={(e) => updateMapsLink(e.target.value)} placeholder={t("locationPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box" }} />
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("locationHint")}</div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "phone number call " + t("phoneNumberLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("phoneNumberLabel")}</span><small style={SK.sub}>{t("setdesc_contact")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("phoneNumberLabel")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("phoneNumberLabel")}</div>
                 <input type="tel" value={phoneNumber} onChange={(e) => updatePhoneNumber(e.target.value)} placeholder={t("phoneNumberPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box" }} />
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("phoneNumberHint")}</div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "colour color primary secondary brand " + t("primaryColorLabel") + " " + t("secondaryColorLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("primaryColorLabel")} · {t("secondaryColorLabel")}</span><small style={SK.sub}>{t("setdesc_colours")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 200 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("primaryColorLabel")}</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("primaryColorLabel")}</div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <input type="color" value={primaryColor} onChange={(e) => updatePrimaryColor(e.target.value)} style={{ width: 44, height: 36, padding: 0, border: "1px solid var(--border)", borderRadius: 6, background: "transparent", cursor: "pointer" }} />
                     <input type="text" value={primaryColor} onChange={(e) => updatePrimaryColor(e.target.value)} className="field" style={{ width: 100, fontFamily: "IBM Plex Mono, monospace" }} />
@@ -13857,7 +14097,7 @@ function POSPrototype({ tenantId }) {
                   <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("primaryColorHint")}</div>
                 </div>
                 <div style={{ flex: 1, minWidth: 200 }}>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("secondaryColorLabel")}</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("secondaryColorLabel")}</div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <input type="color" value={secondaryColor} onChange={(e) => updateSecondaryColor(e.target.value)} style={{ width: 44, height: 36, padding: 0, border: "1px solid var(--border)", borderRadius: 6, background: "transparent", cursor: "pointer" }} />
                     <input type="text" value={secondaryColor} onChange={(e) => updateSecondaryColor(e.target.value)} className="field" style={{ width: 100, fontFamily: "IBM Plex Mono, monospace" }} />
@@ -13865,11 +14105,19 @@ function POSPrototype({ tenantId }) {
                   <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("secondaryColorHint")}</div>
                 </div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "theme dark light " + t("themeLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("themeLabel")}</span><small style={SK.sub}>{t("setdesc_colours")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("themeLabel")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("themeLabel")}</div>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button
                     onClick={() => setUiTheme("dark")}
@@ -13886,24 +14134,40 @@ function POSPrototype({ tenantId }) {
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("themeHint")}</div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "tables number of tables count floor " + t("numberOfTablesLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("numberOfTablesLabel")}</span><small style={SK.sub}>{t("setdesc_tablescount")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {hasFeature("tables") && (
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("settingsTablesTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("settingsTablesTitle")}</div>
                 {slotTableCount}
               </div>
               )}
 </>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "qr code table menu print scan " + t("settingsQrTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("settingsQrTitle")}</span><small style={SK.sub}>{t("setdesc_tablesqr")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {hasFeature("tables") && hasFeature("tableQrOrdering") && (
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("settingsQrTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("settingsQrTitle")}</div>
                 <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>{t("settingsQrHint")}</div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
                   <button onClick={() => setQrPick(Object.fromEntries(tableIds.map((id) => [id, true])))} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("qrSelectAll")}</button>
@@ -13923,11 +14187,19 @@ function POSPrototype({ tenantId }) {
               </div>
               )}
 </>
+</div>
+</details>
               )}
 
               {showSet("restaurant", "preview " + t("previewLabel")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("previewLabel")}</span></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("previewLabel")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8, textTransform: "none" }}>{t("previewLabel")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: 16, flexWrap: "wrap" }}>
                   {logoUrl && <img src={logoUrl} alt={restaurantName} style={{ height: 28, width: "auto", maxWidth: 120, objectFit: "contain", borderRadius: 4 }} />}
                   <span style={{ fontFamily: "Fraunces, serif", fontSize: 18, fontWeight: 600 }}>{restaurantName}</span>
@@ -13935,9 +14207,17 @@ function POSPrototype({ tenantId }) {
                   <span style={{ fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: theme.secondaryLight, color: "#5A431F" }}>{t("available", { n: 12 })}</span>
                 </div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("team", "employees staff pin password role manager add " + t("staffTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("staffTitle")}</span><small style={SK.sub}>{t("setdesc_employees")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {hasFeature("staff") && (
               <div>
@@ -13948,17 +14228,33 @@ function POSPrototype({ tenantId }) {
               </div>
               )}
 </>
+</div>
+</details>
               )}
 
               {showSet("team", "waiter delivery rider driver roster " + t("teamRosterTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("teamRosterTitle")}</span><small style={SK.sub}>{t("setdesc_roster")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {slotRoster}
 </>
+</div>
+</details>
               )}
 
               {showSet("team", "tab lock pin access protect " + t("tabAccessTitle")) && isManager && hasFeature("tabAccessControl") && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("tabAccessTitle")}</span><small style={SK.sub}>{t("setdesc_tabpins")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
                 <div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("tabAccessTitle")}</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("tabAccessTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 12 }}>{t("tabAccessHint")}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 2, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
                     {GATEABLE_TABS.filter((k) => k !== "delivery" && k !== "staff").map((key, i) => {
@@ -14007,11 +14303,19 @@ function POSPrototype({ tenantId }) {
                     })}
                   </div>
                 </div>
+</div>
+</details>
               )}
 
               {showSet("sales", "tax vat service charge " + t("taxesTitle")) && hasFeature("vatService") && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("taxesTitle")}</span><small style={SK.sub}>{t("setdesc_taxes")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
                 <div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("taxesTitle")}</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("taxesTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 10 }}>{t("taxesHint")}</div>
                   <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
                     <div style={{ flex: 1, minWidth: 160 }}>
@@ -14049,11 +14353,19 @@ function POSPrototype({ tenantId }) {
                   </div>
                   <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 8 }}>{t("taxesOrderNote")}</div>
                 </div>
+</div>
+</details>
               )}
 
               {showSet("sales", "payment cash visa card instapay wallet talabat elmenus method " + t("paymentSettingsTitle")) && isManager && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("paymentSettingsTitle")}</span><small style={SK.sub}>{t("setdesc_payments")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
                 <div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("paymentSettingsTitle")}</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("paymentSettingsTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 12, lineHeight: 1.5 }}>{t("paymentSettingsHint")}</div>
                   {paymentConfigLoadFailed && <div style={{ fontSize: 11.5, color: "#E3A79C", marginBottom: 10 }}>{t("paymentSettingsLoadFailed")}</div>}
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -14127,17 +14439,33 @@ function POSPrototype({ tenantId }) {
                     </div>
                   )}
                 </div>
+</div>
+</details>
               )}
 
               {showSet("sales", "delivery zones areas fees agent share rider " + t("deliveryZonesTitle") + " " + t("deliveryAgentShareTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("deliveryZonesTitle")}</span><small style={SK.sub}>{t("setdesc_zones")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {slotZonesShare}
 </>
+</div>
+</details>
               )}
 
               {showSet("cash", "shift hours day start end " + t("shiftHoursTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("shiftHoursTitle")}</span><small style={SK.sub}>{t("setdesc_hours")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("shiftHoursTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("shiftHoursTitle")}</div>
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginBottom: 10, lineHeight: 1.5 }}>{t("shiftHoursHint")}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {WEEKDAY_KEYS.map((wd) => (
@@ -14150,11 +14478,19 @@ function POSPrototype({ tenantId }) {
                   ))}
                 </div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("cash", "cash drawer open f10 helper " + t("drawerTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("drawerTitle")}</span><small style={SK.sub}>{t("setdesc_drawer")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("drawerTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("drawerTitle")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {[["off", "drawerOff"], ["manual", "drawerManual"], ["auto", "drawerAuto"]].map(([mode, label]) => (
                     <button
@@ -14183,11 +14519,19 @@ function POSPrototype({ tenantId }) {
                   </>
                 )}
               </div>
+</div>
+</details>
               )}
 
               {showSet("print", "print automatically receipt kitchen ticket " + t("autoPrintTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("autoPrintTitle")}</span><small style={SK.sub}>{t("setdesc_autoprint")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("autoPrintTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("autoPrintTitle")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {[["none", "autoPrintNone"], ["receipt", "autoPrintReceipt"], ["kitchen", "autoPrintKitchen"], ["both", "autoPrintBoth"]].map(([mode, label]) => (
                     <button
@@ -14203,11 +14547,19 @@ function POSPrototype({ tenantId }) {
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.5 }}>{t("autoPrintSetupHint")}</div>
                 <button onClick={downloadAutoPrintSetup} style={{ marginTop: 10, padding: "8px 16px", borderRadius: 7, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", fontSize: 12.5, cursor: "pointer" }}>{t("autoPrintSetupButton")}</button>
               </div>
+</div>
+</details>
               )}
 
               {showSet("print", "kitchen ticket printer station " + t("kitchenWhereTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("kitchenWhereTitle")}</span><small style={SK.sub}>{t("setdesc_kitchen")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("kitchenWhereTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("kitchenWhereTitle")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {KITCHEN_MODES.filter((mode) => mode !== "off").map((mode) => (
                     <button
@@ -14229,7 +14581,7 @@ function POSPrototype({ tenantId }) {
                     <div style={{ fontSize: 12, color: theme.secondaryLight, marginBottom: 8 }}>{t("kitchenStationWaiting")}</div>
                     {kitchenRecent.length > 0 && (
                       <>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("kitchenRecentTitle")}</div>
+                        <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("kitchenRecentTitle")}</div>
                         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                           {kitchenRecent.map((tk) => (
                             <div key={tk.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", fontSize: 12.5 }}>
@@ -14245,11 +14597,19 @@ function POSPrototype({ tenantId }) {
                   </div>
                 )}
               </div>
+</div>
+</details>
               )}
 
               {showSet("print", "sound new order bell " + t("soundSettingTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("soundSettingTitle")}</span><small style={SK.sub}>{t("setdesc_sound")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("soundSettingTitle")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("soundSettingTitle")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   <button
                     onClick={() => toggleOrderSound(true)}
@@ -14267,21 +14627,45 @@ function POSPrototype({ tenantId }) {
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{t("soundSettingHint")}</div>
               </div>
+</div>
+</details>
               )}
 
               {showSet("online", "online ordering link store qr " + t("storeLinkTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("storeLinkTitle")}</span><small style={SK.sub}>{t("setdesc_store")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {slotStoreLink}
 </>
+</div>
+</details>
               )}
 
               {showSet("online", "call center centre link " + t("callCenterLinkTitle")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("callCenterLinkTitle")}</span><small style={SK.sub}>{t("setdesc_cclink")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {slotCallCenterLink}
 </>
+</div>
+</details>
               )}
 
               {showSet("online", "website builder look preset cover photo gallery tagline about announcement banner publish address slug instagram facebook tiktok social " + t("tab_website")) && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("tab_website")}</span><small style={SK.sub}>{t("setdesc_website")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
 <>
               {hasFeature("onlineOrderingLink") && isManager && (
               <div>
@@ -14290,11 +14674,37 @@ function POSPrototype({ tenantId }) {
               </div>
               )}
 </>
+</div>
+</details>
               )}
             </div>
           )}
+            </div>
+          </div>
         </div>
       )}
+      {(() => {
+        // "Looking for X? Settings › …": a tab that handed a setup option over to Settings says where it went
+        const ONLINE = hasFeature("onlineOrderingLink");
+        const map = {
+          order: ONLINE && ["order", "online"],
+          menu: ONLINE && isManager && ["menu", "online"],
+          tables: ["tables" + (hasFeature("tableQrOrdering") ? "" : "NoQr"), "restaurant"],
+          receipts: ["receipts", "sales"],
+          dashboard: ["dashboard", "team"],
+          shift: !viewingOnly && ["shift", "sales"],
+          closeday: ["closeday", "cash"],
+        };
+        const h = map[view];
+        if (!h) return null;
+        return (
+          <div style={{ padding: isMobile ? "0 14px 24px" : isTablet ? "0 20px 24px" : "0 32px 28px" }}>
+            <button type="button" onClick={() => { setSettingsGroup(h[1]); handleTabClick("settings"); }} style={{ display: "block", width: "100%", textAlign: isRtl ? "right" : "left", border: 0, borderTop: "1px solid var(--border)", background: "transparent", padding: "14px 4px 0", color: "var(--text-muted)", cursor: "pointer", font: "inherit", fontSize: 13 }}>
+              {t(`hintQ_${h[0]}`)} <strong style={{ color: accentText, fontWeight: 600 }}>{t(`hintLink_${h[0]}`)} ›</strong>
+            </button>
+          </div>
+        );
+      })()}
       {hasFeature("helpChat") && helpChatWidget}
     </div>
   );
