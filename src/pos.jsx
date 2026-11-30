@@ -354,6 +354,40 @@ const STRINGS = {
     searchIngredient: "Search ingredient…",
     noIngredientMatches: "No ingredient matches that search.",
     tab_closeday: "Closing",
+    drawerOpenPill: "Cash drawer open",
+    supportSessionPill: "Support session",
+    notClockedInBanner: "You are not clocked in, so you cannot take payment yet.",
+    goToShift: "Go to Shift",
+    settingsPackageTitle: "Package and subscription",
+    setdesc_package: "Your package and when access ends.",
+    pkgYourPackage: "Your package",
+    pkgSetByProvider: "Set by your provider. It decides which tabs and options you see.",
+    pkgExpiresOn: "Access expires on",
+    pkgRenewNote: "A \"Time to renew\" notice appears for everyone in the last 7 days.",
+    pkgContact: "To change your package or renew, contact your provider.",
+    pkgName_basic: "Basic",
+    pkgName_standard: "Standard",
+    pkgName_premium: "Premium",
+    stockLowBelow: "Low below",
+    custOrderAgain: "Order again",
+    custPrevOrders: "Previous orders",
+    custMostOrdered: "Orders most",
+    custRemove: "Remove",
+    custTypeName: "Type a name.",
+    custReorderAll: "Items added from the previous order. Check the cart.",
+    custReorderSome: "Some dishes are no longer available and were left out. Check the cart.",
+    custReorderNone: "None of those dishes are available any more.",
+    custAddTitle: "Add",
+    custAddName: "Name",
+    custAddPhone: "Phone number",
+    custAddAddress: "Address (for delivery)",
+    confirm_removeCustomer: "Remove {{name}} from your customers? Their past orders stay in Receipts.",
+    notice_customerAdded: "{{name}} added to your customers.",
+    notice_customerRemoved: "{{name}} removed from your customers.",
+    notice_customerExists: "A customer with this phone number is already saved.",
+    orderMenuPicker: "Menu",
+    orderMainMenu: "Main menu",
+    callCenterBannerLabel: "Call center",
     orderTablePicker: "Table",
     hintQ_order: "Looking for the online ordering link or QR code?",
     hintLink_order: "Settings › Online ordering",
@@ -1518,6 +1552,40 @@ const STRINGS = {
     searchIngredient: "ابحث عن مكوّن…",
     noIngredientMatches: "لا يوجد مكوّن مطابق للبحث.",
     tab_closeday: "الإغلاق",
+    drawerOpenPill: "درج النقدية مفتوح",
+    supportSessionPill: "جلسة دعم",
+    notClockedInBanner: "لم تسجّل حضورك، لذلك لا يمكنك تحصيل الدفع بعد.",
+    goToShift: "اذهب إلى الوردية",
+    settingsPackageTitle: "الباقة والاشتراك",
+    setdesc_package: "باقتك ومتى ينتهي الوصول.",
+    pkgYourPackage: "باقتك",
+    pkgSetByProvider: "يحددها مزوّد الخدمة. وهي تحدد التبويبات والخيارات التي تراها.",
+    pkgExpiresOn: "ينتهي الوصول في",
+    pkgRenewNote: "يظهر إشعار «حان وقت التجديد» للجميع في آخر 7 أيام.",
+    pkgContact: "لتغيير باقتك أو تجديدها، تواصل مع مزوّد الخدمة.",
+    pkgName_basic: "أساسية",
+    pkgName_standard: "قياسية",
+    pkgName_premium: "مميزة",
+    stockLowBelow: "منخفض عند أقل من",
+    custOrderAgain: "اطلب مرة أخرى",
+    custPrevOrders: "الطلبات السابقة",
+    custMostOrdered: "الأكثر طلبًا",
+    custRemove: "إزالة",
+    custTypeName: "اكتب اسمًا.",
+    custReorderAll: "تمت إضافة أصناف الطلب السابق. راجع السلة.",
+    custReorderSome: "بعض الأطباق لم تعد متاحة وتم استبعادها. راجع السلة.",
+    custReorderNone: "لم يعد أي من هذه الأصناف متاحًا.",
+    custAddTitle: "أضف",
+    custAddName: "الاسم",
+    custAddPhone: "رقم الهاتف",
+    custAddAddress: "العنوان (للتوصيل)",
+    confirm_removeCustomer: "إزالة {{name}} من عملائك؟ تبقى طلباته السابقة في الإيصالات.",
+    notice_customerAdded: "تمت إضافة {{name}} إلى عملائك.",
+    notice_customerRemoved: "تمت إزالة {{name}} من عملائك.",
+    notice_customerExists: "يوجد عميل بنفس رقم الهاتف محفوظ بالفعل.",
+    orderMenuPicker: "القائمة",
+    orderMainMenu: "القائمة الرئيسية",
+    callCenterBannerLabel: "الكول سنتر",
     orderTablePicker: "الطاولة",
     hintQ_order: "تبحث عن رابط الطلب عبر الإنترنت أو رمز QR؟",
     hintLink_order: "الإعدادات › الطلب عبر الإنترنت",
@@ -2657,20 +2725,20 @@ visible to a manager even on a package that includes them. If someone asks about
 don't see mentioned anywhere in this list, or one that's missing for them specifically, say plainly
 that you don't see it and it may not be included in their current plan — don't guess.
 - **Order**: build a ticket for a table or Takeaway/Delivery. Tap menu items to add them, adjust quantities, apply a discount (+ Add discount, available to every staff member, not just managers — the discount needs a written reason, which is saved on the receipt and shown in the Receipts tab), split the bill evenly among any number of people (+ Split bill), choose a payment method (Cash, Visa, InstaPay, or Wallet), then Save order. Once there are items in the cart, "+ Add to existing invoice" also appears if this month has any unpaid ("pay later") invoices — pick one (each row shows its ticket number, table or delivery, and the date it was created, since ticket numbers restart every day) to merge these items straight into that invoice (quantities combine for the same dish, everything else appends as a new line, and the total recalculates) instead of saving a separate new ticket. There is deliberately no way to print or download a customer receipt before the order is saved: the receipt is printed only after Save order (automatically if the device's auto-print is on, or later with "Print receipt" from the Receipts tab), so every printed ticket has a saved order behind it. Kitchen tickets (dish names, quantities and notes with NO prices) print only after the order is saved — automatically (see Kitchen printing under Settings) or from the saved receipt in the Receipts tab; there is no kitchen-ticket button on the Order screen before saving. When editing a saved delivery order in the Receipts tab, the "Delivery area" drop-down list lets staff pick another area; the delivery fee and the order total update to that area's fee and the change is recorded in the edit history. On a Windows till PC with a cash drawer plugged into the receipt printer, Settings > Cash drawer (per device) can turn on opening the drawer with F10 or an "Open cash drawer" button on the Order screen, and optionally automatically when an order is paid in cash (a split payment counts only if part of it is cash; card, wallet and delivery-app orders leave the drawer shut); it needs a small free helper program (downloadable from that same card) installed once on that computer, and Chrome may ask once to allow connecting to devices on the computer. A manager chooses which payment methods are offered, and can rename them, in Settings > Payment methods (each has an On/Off switch and a name box; Cash is always on; turning one off only hides it for new orders). The same card has "Add a payment method" for the restaurant's own extra methods (for example Fawry or Bank transfer): give it a name and choose "Paid now" (money received at once, can be part of a split payment) or "Paid later by an app" (tracked as money owed, like Talabat); an added method can be renamed or switched off but not deleted. Besides Cash, Visa, InstaPay and Wallet there are two more payment choices for orders that came through a delivery app — Talabat and Elmenus — which are Off until a manager switches them on there. Choose one when saving the order (they can't be part of a split payment, and the "pay later" choice doesn't apply): the sale counts in revenue and in the Dashboard's payment methods like any other, but no money reaches the drawer because the app pays the restaurant later, usually at the end of the month. Each such order is listed on the Shift tab under "Owed by delivery apps" (every settlement — riders and delivery apps — is done from the Shift tab), by app and month, with the total owed; when the app pays, tap "Mark received" on a month (or on a single order) and it stops counting as owed. Only the last 4 months are checked. In the Receipts tab, tap a receipt's ticket line or its items to open its full details (itemised prices, discount, service, VAT, delivery fee, payment, customer, who served it, whether the delivery or delivery-app money has been settled) with Print receipt and Kitchen ticket buttons. In the Shift tab, each delivery employee's settlement card has a "Print report" button next to "Settle up". Pressing "Settle up" (for a delivery employee) or "Mark received" (for a delivery app) opens a pick-list of that person's or app's unsettled orders — one brief line each with a tick box, the order number, date, items and price, with Select all / Clear and a running total (for a rider: cash collected, their share and what they owe or are owed, worked out for the ticked orders only); only the ticked orders are settled and the others stay unsettled. For a delivery app you then pick how it paid (Cash, Visa...). Everything that prints (receipts, kitchen tickets, reports) uses large, bold black type so it stays readable on basic printers. At the top of the menu a control chooses the kind of order: Dine In, Takeaway or Delivery (Delivery only where the package has delivery); choosing Dine In shows a Table picker listing every table, with a small number for the tables that already have items (a package without individual tables has just a single Dine In choice, no picker). Switching tables preserves each table's in-progress order separately; switching between Takeaway and Delivery before saving carries the items and customer details across to the other one (unless that one already has its own items). Likewise, an order started on Takeaway or Delivery moves to a table when the cashier taps that table, as long as the table has no items of its own yet; on the Delivery slot the customer block is required: a delivery order cannot be saved until the customer name, phone number and address are filled in and a delivery area (zone) is chosen (a message lists what is missing); leaving a table that already has items for an empty Takeaway, Delivery or other table pops up a choice: "Move the items" (they follow the cashier and the table is left empty) or "Keep them on the table" (a separate new order starts there); the choice appears only on the order screen switcher, and never when the destination already has its own items.
-- **Price list tabs** (if this restaurant has created any; every price list stands for a delivery app such as Talabat or Elmenus — a list named after Talabat or Elmenus uses that app, any other list gets a payment type of its own named after the list): an order rung up on a price list tab is automatically recorded as paid through that app, never as drawer cash (and when a manager edits such a receipt, its payment method stays with the app, but they can still correct how the customer paid the app — Cash or Visa — in the same editor, like any other order) — the app owes the restaurant that money (shown under "Owed by delivery apps" on the Shift tab until marked received; "Mark received" — for one order or a whole month — asks how the app paid the restaurant: Cash, Visa or another method. Cash is added to the drawer of the shift that is open when it is marked received (the shift report shows it as "Cash received from delivery apps" and Close the day counts it in cash received); visa or another method never touches the drawer and is checked against the statement in the shift report; the receipt detail shows when and how it was received). One exception, for orders taken from the evening of 28 Nov 2026 on: when the customer paid CASH on a delivery order that is assigned to a delivery agent (the restaurant's own rider or the app's own agent), that cash is held by the agent, so the app does NOT owe it — it is counted as cash in that agent's delivery cash reconciliation and report, and reaches the drawer when the agent is settled on the Shift tab (the sale still counts as an app sale on the Dashboard); nobody has to mark it received. Orders the customer paid the app by card are still owed by the app. On such a tab the payment buttons mean how the customer pays the app (Cash, Visa, ...): the Order screen says so, split payment and the cash-drawer button are hidden, and the chosen method is saved on the order and shown in its receipt detail. The Dashboard "Show" row can then narrow everything to one app. Details: extra pill tabs sitting right next to Order, one per price list (e.g. "Talabat"). Clicking one switches the Order screen into that price list's pricing — same dishes and recipes as the main menu, but with whichever prices were overridden for that list, plus any items added only to that list. Stock still deducts from the one shared ingredient inventory. These price lists are POS-terminal only — they never change what customers see on a table's QR menu or the online-ordering link, which always shows the regular menu at regular prices. Price lists themselves are created and managed from the Menu tab.
+- **Price lists** (no longer extra tabs: if this restaurant has created any, a "Menu" dropdown next to the Dine In / Takeaway / Delivery control on the Order screen switches between the Main menu and each price list; the Order tab stays highlighted;  every price list stands for a delivery app such as Talabat or Elmenus — a list named after Talabat or Elmenus uses that app, any other list gets a payment type of its own named after the list): an order rung up on a price list tab is automatically recorded as paid through that app, never as drawer cash (and when a manager edits such a receipt, its payment method stays with the app, but they can still correct how the customer paid the app — Cash or Visa — in the same editor, like any other order) — the app owes the restaurant that money (shown under "Owed by delivery apps" on the Shift tab until marked received; "Mark received" — for one order or a whole month — asks how the app paid the restaurant: Cash, Visa or another method. Cash is added to the drawer of the shift that is open when it is marked received (the shift report shows it as "Cash received from delivery apps" and Close the day counts it in cash received); visa or another method never touches the drawer and is checked against the statement in the shift report; the receipt detail shows when and how it was received). One exception, for orders taken from the evening of 28 Nov 2026 on: when the customer paid CASH on a delivery order that is assigned to a delivery agent (the restaurant's own rider or the app's own agent), that cash is held by the agent, so the app does NOT owe it — it is counted as cash in that agent's delivery cash reconciliation and report, and reaches the drawer when the agent is settled on the Shift tab (the sale still counts as an app sale on the Dashboard); nobody has to mark it received. Orders the customer paid the app by card are still owed by the app. On such a tab the payment buttons mean how the customer pays the app (Cash, Visa, ...): the Order screen says so, split payment and the cash-drawer button are hidden, and the chosen method is saved on the order and shown in its receipt detail. The Dashboard "Show" row can then narrow everything to one app. Details: extra pill tabs sitting right next to Order, one per price list (e.g. "Talabat"). Clicking one switches the Order screen into that price list's pricing — same dishes and recipes as the main menu, but with whichever prices were overridden for that list, plus any items added only to that list. Stock still deducts from the one shared ingredient inventory. These price lists are POS-terminal only — they never change what customers see on a table's QR menu or the online-ordering link, which always shows the regular menu at regular prices. Price lists themselves are created and managed from the Menu tab.
 - **Menu**: add/edit/delete categories and dishes. Every dish row also has a "Mark out of stock" / "Mark available" button: it switches a dish off by hand (for example when the kitchen runs out of something that isn't tracked in Stock) — the dish shows as out of stock on the Order screen and as not available on the QR menus, the online link and the call center link, until someone marks it available again. When a dish shows as out of stock because of its recipe, the badge on the Order screen names the ingredient that ran out (for example "Out of stock · no honey mustard"), and tapping the dish explains it — restock that ingredient in Stock, or remove it from the dish's recipe, and the dish comes back by itself. This works for any dish, with or without a recipe, and any employee can do it. Each dish can have a "recipe" — which stock ingredients it uses and how much — so orders automatically deduct stock. When adding or editing a dish's recipe, a "Copy the recipe of another item…" dropdown at the top of the recipe section copies all of another dish's ingredients and quantities in one go (for dishes that share a base), after which you can add more ingredients or change a quantity on top — ingredients already in the recipe are kept as typed, only missing ones are added. Every ingredient line in the recipe has an editable quantity box (just type a new number — no need to remove and re-add), and the "Search ingredient…" box under the recipe filters the stock list as you type (tap a result, enter the quantity, then Add or press Enter). A dish with no recipe set is treated as always in stock. Each dish can also have a photo — upload one from the item editor (editable any time; PNG, JPG, WEBP and GIF all work and big pictures are shrunk automatically); until you do, it shows the dish's initials instead. The photo shows everywhere that dish appears (Order screen, Menu tab, customer QR/online menu). There's also a "Scan a menu photo" option (if included in this restaurant's package) that reads a photo of a printed menu and pre-fills items for review before adding them — you check each one, edit anything wrong, then add. The "Price lists" section here is where you create/rename/delete price lists and manage them — see "Price list tabs" above for how they're used while ordering. When creating a price list you choose what it starts from: empty (it follows the main menu's prices), a copy of the main menu (every dish gets its current price written into the list), or a full copy of another price list (its prices, removed dishes, own categories and own dishes with their recipes — the copied dishes are separate dishes from then on). Inside a list ("Manage prices") you can: set a different price for any main-menu dish; add extra dishes (each with its own photo and recipe, so they deduct stock and show availability exactly like main-menu dishes, and an ingredient used by one can't be deleted); add a category that exists only in that list (type the name at the top of the list and tap "Add category" — it appears as a tab when that list is used on the Order screen, and can be deleted with its dishes without touching the main menu); and remove a main-menu dish from that list only ("Remove from this list" — it stays in the main menu, shows as removed, and can be restored with "Restore"). Deleting a category or dish from the main menu also removes it from every price list. Recipe quantities can be fractions of a unit — type 0.5, 1/2, ½ or 1 1/2 (for counted units like pieces, slices or bottles, quick buttons ¼ ⅓ ½ ¾ 1 1½ 2 appear after choosing the ingredient); they are shown as ½, 1¼ and so on, and each order deducts exactly that fraction from stock (the Stock tab can then show 7½ pieces). The category tabs can be rearranged: every category in the Menu tab has small ▲ ▼ arrows that move it earlier or later, and that order is used for the tabs on the Order screen and on the customer menus (a price list's own categories can be reordered the same way inside the list). "Main categories" (a card above the price lists) group the categories into bigger headings — for example Beef holding Cow Burger, Doner Burger and Bomb Burger (the existing categories then act as sub categories): create a main category, then choose which categories it contains, either from its own "Add a category…" list or from the "Add to a main category…" list on each category. Once at least one main category exists, the Order screen shows the main categories as a first row of tabs and the categories inside the chosen one as a second row; categories in no main category appear under "Other"; a category can be in several. Main categories can be renamed, reordered with ▲ ▼ and deleted (their categories and dishes stay). Customer menus list the categories in the same grouped order. With no main category nothing changes.
-- **Stock**: manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
+- **Stock**: each ingredient shows a small bar and, when a "Low below" level was given while adding it, a "Low below X" line and a Low tag once the stock drops under that level (without one, Low means 2 or fewer); manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
 - **Tables**: (the number of tables and the table QR codes now live in **Settings › Restaurant**; there you tick which tables to print and each prints on its own page) set how many tables the restaurant has, rename any of them, see which are occupied, and generate/print a QR code per table that customers can scan to view the live menu and place their own order. The tab shows the tables as small tiles (name, Available/Occupied, and small badges for a new order, a bill requested and each unpaid ticket); tapping a tile opens a panel beside it (below it on a phone) with that table's details: the rename field, any bill-requested or new-order notice, the open ticket's items and subtotal, and the buttons described next. A table shows "Occupied" while it has an open ticket or a saved unpaid (pay-later) invoice; each unpaid invoice is listed in that panel with its ticket number, date, items and total, with its own "Mark as paid" button (confirms, then marks that invoice paid) and an "Add items" button (while a table has an unpaid invoice and nothing else open, the "Open ticket" button is hidden — "Add items" replaces it) (opens the Order screen on that table in an "adding to unpaid invoice" mode: pick the items, then press "Add these items to #N" to merge them into that invoice; in this mode the payment choices and the Save button are hidden so the items can only go to that invoice; Cancel leaves that mode), and shows a "Bill requested" badge with the customer's chosen payment method once they use the QR menu's checkout option — staff confirm payment with a "Mark as paid" button, which clears the table.
 - **Delivery** (no longer a tab; its contents moved: the online-ordering link, the call center link and the website builder are in **Settings › Online ordering**; delivery zones, fees and the agent's share of the fee are in **Settings › Sales & payments**; the "Delivery employee report" is at the bottom of the **Shift** tab): also shows a separate call center ordering link (copy it for the call center team): it opens the same menu and ordering as the online link, but agents first sign in with their staff name and PIN, and a phone/name search finds returning customers from the Customers list and fills in their name and address; the order shows up for review like any other online order, labeled as a call center order with the agent's name. Shows the shareable online-ordering link (for social media — customers browse the live menu and order pickup/delivery without a table's QR code) and lets you set delivery zones with a fee per zone, which customers pick from at checkout. The delivery fee retention setting (Settings tab) controls how much of each delivery fee the restaurant keeps vs. the rider — either a flat percentage or a fixed amount per delivery. At the bottom of the Delivery tab there is also a "Delivery employee report" (shown when staff tracking is included in the package): tap one or more delivery employees (or "Select all") and it lists the orders not yet settled with each of them — client name, phone, address, how it was paid and the order amount, with the delivery fee shown separately. For each employee it also shows the cash they collected, minus their share of the delivery fees, which gives what they owe the restaurant (or what the restaurant owes them) — the same figures as the Delivery cash reconciliation in the Shift tab, and it empties once you settle up there. "Print report" prints one page per selected employee with signature lines. Only orders assigned to that employee on the Order screen appear in it. After an order is saved, anyone signed in (not only managers) can change who it is assigned to with the "Reassign" dropdown on the order in the Receipts tab (when team tracking is included).
 - **Website** (no longer a tab: it is in **Settings › Online ordering**; manager-only; comes with the Online ordering link feature): turns the online-ordering link into a branded website for the restaurant. A manager picks one of five looks (Classic, Modern, Dark, Bold, Minimal — each sets fonts, shapes and layout together), can override the button and highlight colors (otherwise the brand colors from Settings are used), uploads a cover photo and up to 6 gallery photos, writes a tagline and an "About us" text in English and Arabic, adds an announcement banner, address and social links (Instagram, Facebook, TikTok, WhatsApp, website), chooses which sections show (About, Popular items row, Gallery, Opening hours — the hours and the "Open now / Closed" badge come from Settings → Shift hours) and chooses the language the page opens in. A live phone preview sits next to the controls (a "Preview" button on phones). Everything saves automatically, but customers keep seeing the original ordering page until the "Published" switch is turned on, and it can be switched off again at any time. The tab also lets the manager claim a short web address (for example /r/my-restaurant) to share on social media or print on menus; the original long link keeps working. Orders can't be sent from the preview. In the Menu editor, each dish has an "On your website" section: labels (Popular, New, Spicy, Vegetarian, Chef's pick) and a "Show in the Popular row" checkbox. Dish photos and the short description are what the website shows on each menu card. The website look also applies to table QR menus once published.
 - **Receipts**: order history shown as a compact list (ticket number and table, time and payment method, the amount and a status badge: Paid, Unpaid, Cancelled or Refunded); tapping a row opens that receipt in a panel beside the list (below it on a phone) with all of its buttons — Print, Kitchen ticket, Edit, Cancel order, Refund order, Mark order as paid, the edit history — and the "Details" link for the full receipt window. Filterable by Month, by a single Day, or by a custom Range — the same Month/Day/Range toggle and date picker(s) as the Dashboard. Cancel (restores stock, use when an order never went out) and Refund (stock stays deducted, use when it was already served; the time is recorded) both open a window asking HOW the money goes back to the customer (Cancel also requires a written reason, which is saved on the receipt; the Shift report and the Close the day report show how many orders were cancelled and their total value, listing each cancelled order with its reason, and refunded orders separately) — it defaults to the way the order was paid (for a split payment, as paid) and can be changed to cash, Visa, InstaPay or wallet; that choice is saved on the receipt and used in the cash drawer check (an unpaid pay-later order has nothing to return), since neither can be undone — Edit does not, since it can just be edited again. On the Close the day drawer report (screen and print) each shift and the whole day show the cash handed back for cancelled/refunded orders on its own "Returned orders" line, separate from the "Expenses paid out" line. Editing lets you change each item's quantity (stock adjusts to match) only while the order is still unpaid — once an order is paid its quantities are locked and cannot be changed (the payment method, discount and delivery area can still be edited) — and add, change or remove the order's discount (no need to delete the order and make a new one — a discount that is added or changed needs a written reason, the total and the service/VAT recalculate right away, a "Total after this edit" line shows the new bill before you save, and the change is recorded in the edit history and in the cash-drawer explanation on Close the day if the order was already paid), and also change the payment method — useful for fixing a mis-recorded one after the fact; picking a method there replaces a split-payment breakdown with that single method. Every change is logged with who made it, when, and the reason if one was given — viewable via "View edit history" (manager-only). Mark fulfillment status (Preparing/Out for delivery) to trigger a WhatsApp update to the customer if they left a phone number — this opens WhatsApp with the message ready and still needs one tap of Send there, WhatsApp itself never allows sending on someone's behalf automatically.
 - **Expenses** (manager-only): log business expenses with a supplier, category, and paid/unpaid status, see totals, outstanding payables, and a by-category breakdown. Like the Dashboard and Receipts, it can be filtered by Month (a month dropdown), a single Day (a calendar), or a custom Range (any start and end date) using the toggle at the top; the totals, payables and category breakdown follow the chosen period.
 - **Dashboard** (manager-only) has three sections — **Sales** (everything described next), **Employees** (the revenue leaderboard and team performance) and **Shifts** (open shifts right now, day check, shift history). Sales: a "Show" row under the period picker (offered once the restaurant has a price list, has switched a delivery app on in Settings > payment methods, or the period has orders paid through one) narrows every figure on the page to All orders, Restaurant only, or one delivery app; with an app or Restaurant only chosen the Expenses and Net profit tiles are hidden (expenses belong to the whole restaurant), and with an app chosen the payment card adds how the customers paid that app (Cash / Visa / Not specified). On the Order screen, when the payment method is Talabat or Elmenus, an optional "The customer paid {app} by: Cash / Visa" choice appears; it is saved on the order and shown in the receipt detail. An order paid through a delivery app never enters the cash drawer — the app owes the restaurant that money (see "Owed by delivery apps"). Revenue, orders, average order value, an explicit Expenses figure for the period, net profit (revenue minus that expenses figure, with a hint spelling out the subtraction), discounts given, a revenue trend chart, items sold (a category dropdown on that card narrows it to one menu category and lists every dish in it with how many were sold in the period, including dishes that sold none), payment-method mix, and order source — all filterable by Month (a month and a year dropdown), by a single Day (a calendar that opens from the date button), or by a custom Range (any start and end date, e.g. "last 10 days" or a specific week) using the toggle and date picker(s) at the top, so it isn't locked to "this month." Which calendar day an order counts toward follows the Shift hours set in Settings — an order placed after midnight but before the next shift's configured start still counts toward the day that shift began, so a 6pm–2am shift never gets split across two days here. At the bottom of the Dashboard, a "Delivery report — day by day" card lists every delivery order of the chosen period for each delivery agent, one row per day: number of orders, order amount (without the fee), delivery fees, the agent's share of the fees, the restaurant's share, and cash collected. A drop-down picks one agent or all agents, tapping a day opens its individual orders (with the area, payment method and whether each is settled), and "Print report" prints one page per agent. It covers settled and not-yet-settled orders alike; the agent's share of a settled order is the one saved at settlement, and for an unsettled order it follows the current delivery-fee setting. Orders with no agent assigned appear under "No agent assigned".
-- **Customers**: anyone whose phone number was entered at checkout is saved here automatically. A search box at the top finds a customer by name or phone number; tapping a customer (or searching until only one is left) opens their full order history from every saved month — date and time, ticket number, delivery area or table, the items, the total and any Unpaid, Cancelled or Refunded mark — with the number of orders and the total spent (cancelled and refunded orders are listed but not counted). Managers also see "Import from Excel" and "Export to Excel" buttons on this screen: Export downloads every customer (name, phone, address, number of orders, last order date) as an Excel file; Import takes an .xlsx or .csv sheet with a phone column (name and address optional, columns in any order, English or Arabic headings), shows a preview of who will be added or updated, and only saves after you confirm — customers are matched by phone number (+20, 0 and spacing differences don't matter), a blank cell never erases stored details, order counts are kept, nothing is ever deleted, and a template can be downloaded from the import window.
+- **Customers**: anyone whose phone number was entered at checkout is saved here automatically; each row shows the phone, address, number of orders, last order and, once the history has loaded, the total they have spent. An "Add" card at the bottom saves a customer by hand (name, phone, address), and a manager can "Remove" a customer (their past orders stay in Receipts). Opening a customer also shows the dishes they order most and an "Order again" button on each past order, which opens the Order screen with those dishes (the ones still on the menu and in stock) and, for a delivery order, the customer's details and area. A search box at the top finds a customer by name or phone number; tapping a customer (or searching until only one is left) opens their full order history from every saved month — date and time, ticket number, delivery area or table, the items, the total and any Unpaid, Cancelled or Refunded mark — with the number of orders and the total spent (cancelled and refunded orders are listed but not counted). Managers also see "Import from Excel" and "Export to Excel" buttons on this screen: Export downloads every customer (name, phone, address, number of orders, last order date) as an Excel file; Import takes an .xlsx or .csv sheet with a phone column (name and address optional, columns in any order, English or Arabic headings), shows a preview of who will be added or updated, and only saves after you confirm — customers are matched by phone number (+20, 0 and spacing differences don't matter), a blank cell never erases stored details, order counts are kept, nothing is ever deleted, and a template can be downloaded from the import window.
 - **Shift**: shows the currently clocked-in employee's personal stats (hours worked, their orders, their revenue) plus a by-payment-method breakdown of everything sold since clock-in (every employee's orders), including how many orders had a discount and the total discount amount, and — if any expenses were logged since clock-in — how many and their total, subtracted from net sales into a clearly-labeled "Net after expenses" line so it's obvious that figure already accounts for spending, not just sales. Every shift starts and ends with a cash count: signing in (clocking in) first asks you to count the drawer and type the total — you can't start without it — and "Clock out" first checks for delivery orders that are still with the riders and not settled (the same ones the Delivery cash reconciliation lists): if there are any, a reminder pop-up shows how many unsettled orders there are and what they add up to, and offers "Settle now" (goes to the Shift tab to settle with the riders, then clock out again) or "Close the shift anyway" — it is only a reminder, it never blocks closing. Then "Clock out" asks for the closing count the same way (you can't clock out without it), then ends the shift and shows a recap with what was expected, what was counted and the difference. Each shift's opening count, closing count and difference are saved and shown in the Staff tab's shift list, with a warning if a shift opened with a different amount than the previous shift counted at closing. Every employee (not just managers) also sees: a cash reconciliation panel (opening float, cash sales, one line for the cash delivery riders actually handed in after keeping their share, expected vs. counted cash, variance; the expected cash only subtracts cash expenses recorded during this shift — ones a previous shift already took out of the drawer are not subtracted again), a Visa/InstaPay/wallet reconciliation panel (expected vs. confirmed-on-statement per method, with variance), and — if delivery riders are tracked — a per-rider delivery cash reconciliation panel showing each rider's cash collected, delivery fees kept, what's owed, the list of delivery addresses they went to that shift, and a "Settle up" button. "Print shift report" / "Download" produce one combined report covering all of the above sections together, expenses included.
 - **Close the day** (the tab is named Closing; open to every employee, whatever their role; comes with Shift tracking): pick a business day and see, in one place, how it went (revenue, orders, payment methods, discounts, cancellations/refunds, expenses, net), then the cash drawer shift by shift — what each shift opened with (its counted opening), cash received, cash paid out (cash handed back to customers + cash expenses), what the drawer SHOULD hold, what was counted at closing, and the gap — with the whole-day total. Below that, "Why there is a gap" explains each gap in plain words, with who/when/how much: it lists the recorded events that could be behind it (an order whose payment method was changed after it was paid, dishes removed or added after payment, a cancelled order with no recorded return, a cash expense dated that day but outside every shift) and finds the combination that adds up to the gap, saying "together these explain the whole gap" or how much is still unexplained. If the gap only appeared after the shift was closed it says so and what changed. For cash that moved between one shift's closing count and the next shift's opening count it works out what the drawer should have held from the cash received and paid out in between (including orders taken while nobody had a shift). The whole-day row covers every cash movement. At the bottom anyone can press "Close the day" to sign the day off: it saves the figures as the day's record (a note explaining the gap is required when there is a cash gap), and later the screen shows anything that changed since closing; Print and Download give a report. "Also check" lists orders taken outside any shift, unpaid orders, shifts still open, auto-closed shifts and shifts without a cash count. Below the drawer table there is a "Cash collected at the end of the day" box: type the cash taken out of the drawer at the end of that business day (for restaurants that collect the day's cash around the last count). The last shift's drawer is then checked as should be − collected = counted, so a real shortage shows up and a correct collection shows as matching; until an amount is typed, a last-shift difference is shown as an "≈ collection" in blue (not a shortage) and does not need a note to close the day. Each day is checked on its own — the next day's first count is never compared with the previous day's (the one exception: a shift that was left open for more than a day by a missed clock-out and finally closed today is compared with the next opening today). On the drawer report (screen and print) the cash paid out is split into separate lines: "Expenses paid out" (cash expenses only), "Delivery agents' share of fees" (what riders kept from the cash they handed in, or were paid, when delivery was settled) and "Returned orders". Below the gaps there is a "Delivery cash settled during this shift" block for each shift in which delivery orders were settled: how many orders, the cash handed in and the fees the agents kept, with a warning list for settlements that look wrong — an order from an earlier day, an order assigned to a delivery app (Talabat, Elmenus...) as if it were a rider, or an order with no cash collected. The cash of a warned settlement is also offered to "Why there is a gap" as a possible cause ("if that cash was never handed over, this explains a shortage of ...").
 - **Staff** (no longer a tab; the employee roster is managed in **Settings › Team & access**, and the leaderboard, team performance, "Open shifts right now", "Day check" and shift history are in the **Dashboard** under Employees and Shifts): manage the employee roster (name + 4-digit PIN). An employee can only ever edit their OWN PIN, not a colleague's. Also shows a 30-day revenue leaderboard, an "Open shifts right now" list (managers only — everyone currently clocked in on any device, with orders/revenue so far), and shift history. Shift numbers in this list are always worked out from the current orders (so an order edited or a pay-later bill that grew after clock-out is reflected) and show the payment-method split; a shift nobody clocked out of is closed automatically the next time that person signs in, and marked "auto-closed". Managers also get a "Day check" card: pick a business day and see every completed order grouped by the shift it was rung up in — plus a "Not in any logged shift" row for orders taken while the person had no shift in the log — adding up to exactly the Dashboard's revenue for that day. Managers can tap any past shift, or any currently open shift, to see its full detail: orders completed, net sales, payment-method breakdown, and every ticket from that shift — reconstructed live from receipts rather than the few numbers stored in the shift log. For a shift that's still in progress, the detail view is marked "Live now" and keeps refreshing every few seconds so a manager can watch that employee's sales come in in real time.
-- **Settings** is a hub with a search box on top and the groups as a list on the left (above the settings on a phone); each setting inside a group is a row with a short description that opens when tapped, and searching opens every matching row. The seven groups are — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
+- **Settings** is a hub with a search box on top and the groups as a list on the left (above the settings on a phone); each setting inside a group is a row with a short description that opens when tapped, and searching opens every matching row. The seven groups are — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes, and Package and subscription: the package, the date access ends and who to contact to renew; a \"Time to renew\" notice appears as a banner at the top, with \"Got it\", in the last 7, 3 and 1 days); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
 
 ## How the money numbers fit together
 Every money figure — Dashboard, Receipts, Shift, Staff, Close the day, Expenses — is worked out by the same single calculation from the saved orders, expenses and shifts, so tabs only differ when they answer different questions. The rules: an order counts as a sale when it is completed (an unpaid pay-later bill still counts, and is listed separately; cancelled and refunded orders are not sales). A sale belongs to the business day it was created in (the Shift hours in Settings decide where a day starts). Cash enters the drawer when it is paid (delivery cash when the rider settles — only what the rider actually hands over: the cash collected minus the rider's share of the delivery fees, which is saved when you press Settle up; if the restaurant owes the rider instead, that payout leaves the drawer, and Close the day shows the payout as "Rider pay at delivery settlement", while the Shift tab's cash reconciliation shows ONE line, "Cash handed in by delivery riders", with what the riders actually put in the drawer, already net of their share — a minus sign means the restaurant paid them out of the drawer — and "Cash sales" there leaves the riders' cash out so nothing is counted twice) and leaves it when an order is returned or a cash expense is recorded — a cash expense reduces the drawer of the shift it was recorded in. A shift belongs to the business day most of it falls in. Orders created while nobody was clocked in are shown as "not inside any shift". Cash handed from one shift to the next is compared only within the same business day: cash is often collected when a day ends, so the first shift of a day is never compared with the last shift of the day before. Totals saved at clock-out are only a record; screens always recompute from the orders. All screens re-check the server about every 15 seconds, so after a short moment every terminal shows the same figures; if two screens differ for more than a minute, reloading the page forces a fresh read. The Staff tab leaderboard adds up every order each person created in the last 30 days, the same orders the Dashboard counts.
@@ -2680,7 +2748,7 @@ The app requires signing in with a name + 4-digit PIN before anything else is us
 After a manager's PIN is accepted, they're asked "Clock in for a shift" or "Just view — no shift" (regular staff skip this and clock in directly, since orders need someone actually on shift to attribute to). "Just view" signs them in normally — they see everything a manager normally sees — but starts no shift: it never appears in shift stats, the shift log, or cash/electronic reconciliation, and their exit button just says "Exit" instead of "Clock out" (no shift to end, no confirmation). This is for a manager checking the system remotely (e.g., from their phone) without it looking like they worked a shift. Which employee is signed in (and whether that's a real shift or just-viewing) is stored per-device/browser, not shared — logging in as different people on different devices at the same time already works with no need to clock anyone out first. To help exactly this kind of remote check-in, the Staff tab has an "Open shifts right now" section (managers only) listing everyone currently clocked in on any device, with when they started and their orders/revenue so far — a viewing manager doesn't need to be on shift themselves to see it.
 
 ## QR code table ordering and the online-ordering link
-Each table's QR code, and the general online-ordering link, land on the same customer-facing menu with a table ID (or no table ID, for the general link) in the URL, showing customers a live, view-only menu (items, descriptions, prices — no stock/availability details, by design, for customer privacy) where they can add items and send an order. That order does NOT go straight to the kitchen — it shows up as a "pending order" for staff to review in the Tables view (a badge appears, plus a pill in the header) and must be explicitly Confirmed (which merges it into that table's ticket) or Rejected. This is intentional so staff always have final say before anything hits the kitchen. Once staff taps Confirm, the customer's own device — if that page is still open — automatically shows a "Your order was confirmed and is being prepared!" banner within a few seconds, with no action needed from the customer. Rejecting an order does NOT notify the customer automatically — staff need to let them know some other way.
+Each table's QR code, and the general online-ordering link, land on the same customer-facing menu with a table ID (or no table ID, for the general link) in the URL, showing customers a live, view-only menu (items, descriptions, prices — no stock/availability details, by design, for customer privacy) where they can add items and send an order. That order does NOT go straight to the kitchen — it shows up as a "pending order" for staff to review: it shows as a banner at the top of the Order screen (who sent it, how many items, when, and for a call-center order who took it) with \"Confirm & add to ticket\" and \"Reject\" buttons, as a pill in the header, and on that table's side panel in the Tables tab; it must be explicitly Confirmed (which merges it into that table's ticket) or Rejected. This is intentional so staff always have final say before anything hits the kitchen. Once staff taps Confirm, the customer's own device — if that page is still open — automatically shows a "Your order was confirmed and is being prepared!" banner within a few seconds, with no action needed from the customer. Rejecting an order does NOT notify the customer automatically — staff need to let them know some other way.
 
 ## Known limitations — mention these proactively if relevant
 - **Printing and QR codes only fully work once this app is deployed to a real, published URL.** If someone is testing inside Claude's chat preview, printing and the QR code links won't function (the QR flyer has a "Download" button that saves a file to open and print manually), and know that QR codes will start working once the app is actually deployed/published somewhere with a real public URL.
@@ -3358,6 +3426,7 @@ function POSPrototype({ tenantId }) {
   const [newPayLater, setNewPayLater] = useState(false); // ...and whether its money comes later from an app
   const [paymentConfigLoadFailed, setPaymentConfigLoadFailed] = useState(false);
   const [platformOpenKey, setPlatformOpenKey] = useState(null); // Shift tab's "Owed by delivery apps": which app+month row has its orders expanded
+  const [newCust, setNewCust] = useState({ name: "", phone: "", address: "" }); // Customers tab: the "Add" form
   const [receiptSelId, setReceiptSelId] = useState(null); // Receipts tab: the receipt shown in the side panel
   const [receiptDetailId, setReceiptDetailId] = useState(null); // Receipts tab: the receipt whose details window is open
   const [riderReportIds, setRiderReportIds] = useState(null); // Delivery tab's employee report: which delivery employees are selected (null = just the first)
@@ -3445,6 +3514,7 @@ function POSPrototype({ tenantId }) {
   const [currentEmployee, setCurrentEmployee] = useState(null); // {id, name} | null — who's clocked in (or just viewing — see viewingOnly) on this device
   const [currentEmployeeLoaded, setCurrentEmployeeLoaded] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [drawerPill, setDrawerPill] = useState(false); // app bar: "Cash drawer open" for a few seconds after the drawer is opened
   const [supportExpiresAt, setSupportExpiresAt] = useState(null); // ms timestamp while a support session is open on this device
   const supportTapsRef = useRef([]);
   const [viewingOnly, setViewingOnly] = useState(false); // manager checking the system from their phone, e.g. — signed in but not on shift, so it never touches shift stats
@@ -3596,6 +3666,7 @@ function POSPrototype({ tenantId }) {
   const [newIngUnit, setNewIngUnit] = useState("kg");
   const [newIngUnitCustom, setNewIngUnitCustom] = useState("");
   const [newIngStock, setNewIngStock] = useState("");
+  const [newIngLow, setNewIngLow] = useState(""); // optional "Low below" level for the new ingredient
 
   // Menu photo scan — upload a picture of a printed menu, Claude reads it, staff reviews the
   // detected items (pre-checked, editable) before they're actually added to the menu.
@@ -4212,6 +4283,8 @@ function POSPrototype({ tenantId }) {
       flashNotice(t("notice_drawerPrinter", { error: data.error || res.status }), 9000); // the helper answered but the printer would not take it
       return;
     }
+    setDrawerPill(true);
+    setTimeout(() => setDrawerPill(false), 5000);
     if (!quiet) flashNotice(t("notice_drawerOpened"));
   };
   // Only money that goes into the till opens the drawer by itself: a receipt with no cash in it (card, wallet,
@@ -5267,8 +5340,8 @@ function POSPrototype({ tenantId }) {
   }, [selectedExpenseMonth]);
   // Customers tab: a customer's order history can span any saved month, so load them all while the tab is open.
   useEffect(() => {
-    if (view === "customers") monthKeys.forEach((mk) => ensureMonthLoaded(mk));
-  }, [view, monthKeys]);
+    if (view === "customers" || (view === "order" && activeTableId === "delivery" && customers[customerPhone])) monthKeys.forEach((mk) => ensureMonthLoaded(mk));
+  }, [view, monthKeys, activeTableId, customerPhone]);
   useEffect(() => {
     ensureExpenseMonthLoaded(thisMonthKey());
   }, []);
@@ -5765,6 +5838,80 @@ function POSPrototype({ tenantId }) {
     setCustomers(dict);
     return syncSet("customers-directory", JSON.stringify(dict), false, t("syncLabelCustomers"));
   };
+
+  // ---- customers: history, favourites, add, remove, "Order again" (same data as before, no new stored fields) ----
+  const custKey = (p) => String(p || "").replace(/\D/g, "") || String(p || "").trim();
+  const customerHistory = (phone) => {
+    const pd = custKey(phone);
+    if (!pd) return [];
+    return Object.values(receiptsByMonth).flat().filter((r) => r.customer && custKey(r.customer.phone) === pd).sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+  };
+  const customerHistoryReady = () => monthsLoaded && monthKeys.every((mk) => receiptsByMonth[mk] !== undefined);
+  const customerFavourites = (orders) => {
+    const c = {};
+    orders.filter((r) => r.status === "completed").forEach((r) => (r.items || []).forEach((it) => { c[it.name] = (c[it.name] || 0) + it.qty; }));
+    return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3).map((k) => [k, c[k]]);
+  };
+  const addCustomerManually = async () => {
+    const name = newCust.name.trim();
+    if (!name) { flashNotice(t("custTypeName")); return; }
+    const phone = newCust.phone.trim();
+    const key = phone || name;
+    let fresh = customers;
+    try {
+      const result = await storage.get("customers-directory", false);
+      fresh = result?.value ? JSON.parse(result.value) : {};
+    } catch (e) {
+      fresh = customers;
+    }
+    if (fresh[key]) { flashNotice(t("notice_customerExists")); return; }
+    const saved = await persistCustomers({ ...fresh, [key]: { name, phone: key, address: newCust.address.trim(), orderCount: 0, lastOrder: null } });
+    if (saved !== false) {
+      setNewCust({ name: "", phone: "", address: "" });
+      flashNotice(t("notice_customerAdded", { name }));
+    }
+  };
+  const removeCustomer = (c) => {
+    setConfirmDialog({
+      message: t("confirm_removeCustomer", { name: c.name || c.phone }),
+      onConfirm: async () => {
+        let fresh = customers;
+        try {
+          const result = await storage.get("customers-directory", false);
+          fresh = result?.value ? JSON.parse(result.value) : {};
+        } catch (e) {
+          fresh = customers;
+        }
+        const next = { ...fresh };
+        delete next[c.phone];
+        await persistCustomers(next);
+        setOpenCustomerPhone(null);
+        flashNotice(t("notice_customerRemoved", { name: c.name || c.phone }));
+      },
+    });
+  };
+  // "Order again": opens the Order screen on the same kind of order and adds the dishes that are still on the menu
+  const reorderFrom = (r) => {
+    // old receipts keep the dish id from when they were rung up; if the menu was rebuilt since, the dish is found by its name instead
+    const byName = (name) => Object.values(menu).flat().find((m) => String(m.name).trim().toLowerCase() === String(name).trim().toLowerCase()) || null;
+    const live = (r.items || []).map((it) => ({ it, menuItem: findMenuItemAnywhere(it.id) || byName(it.name) })).filter((x) => x.menuItem && canAddOneMore(x.menuItem).ok);
+    if (live.length === 0) { flashNotice(t("custReorderNone")); return; }
+    const lines = live.map(({ it, menuItem }) => ({ id: menuItem.id, name: r.priceList ? it.name : menuItem.name, price: r.priceList ? it.price : menuItem.price, qty: it.qty, note: it.note || "" }));
+    const target = r.tableId === "delivery" ? "delivery" : null;
+    setView("order");
+    setActiveMenuProfile(r.priceList && menuProfiles.some((p) => p.id === r.priceList.id) ? r.priceList.id : null);
+    switchTable(target);
+    setSaved(false);
+    setCart((prev) => mergeItemsIntoCart(prev, lines));
+    if (target === "delivery" && r.customer) {
+      setCustomerName(r.customer.name || "");
+      setCustomerPhone(r.customer.phone || "");
+      setCustomerAddress(r.customer.address || "");
+      setDeliveryZoneLabel(r.deliveryZoneLabel || "");
+      setDeliveryFee(r.deliveryFee || 0);
+    }
+    flashNotice(t(live.length === (r.items || []).length ? "custReorderAll" : "custReorderSome"));
+  };
   // Applies an Excel/CSV customer import against the freshest stored directory (not this device's copy), so customers
   // another terminal saved meanwhile are never overwritten. Nothing is deleted.
   const applyCustomersImport = async (rows, updateExisting) => {
@@ -5912,13 +6059,14 @@ function POSPrototype({ tenantId }) {
       return;
     }
     const id = newId("ing");
-    const entry = { id, name: newIngName.trim(), unit: resolvedUnit, stock: Math.max(0, parseFloat(newIngStock) || 0) };
+    const entry = { id, name: newIngName.trim(), unit: resolvedUnit, stock: Math.max(0, parseFloat(newIngStock) || 0), ...(parseFloat(newIngLow) > 0 ? { lowBelow: parseFloat(newIngLow) } : {}) };
     const fresh = await fetchFreshIngredients();
     const next = { ...fresh, [id]: entry };
     setIngredients(next);
     await syncSet("ingredients-config", JSON.stringify(next), true, t("syncLabelStock"));
     setNewIngName("");
     setNewIngStock("");
+    setNewIngLow("");
     setNewIngUnitCustom("");
     flashNotice(t("notice_ingredientAdded", { name: entry.name, unit: resolvedUnit }));
   };
@@ -10196,6 +10344,13 @@ function POSPrototype({ tenantId }) {
         .set-chev { display: inline-block; flex: none; }
       `}</style>
 
+      {showRenewalNotice && (
+        <div role="status" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px 14px", padding: isMobile ? "10px 14px" : "12px 24px", background: "var(--warn-soft)", borderBottom: "1px solid var(--border)" }}>
+          <span><strong>{t("renewalNoticeTitle")}</strong> {t(`renewalNoticeBody_${tenantStatus.days_remaining}`, { date: tenantStatus.paid_until })}</span>
+          <button onClick={dismissRenewalNotice} style={SK.btnSm}>{t("renewalNoticeDismiss")}</button>
+        </div>
+      )}
+
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: isMobile ? "10px 14px" : "10px 24px", background: "var(--surface)", borderBottom: "1px solid var(--border)", flexWrap: "wrap", gap: "10px 12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -10230,6 +10385,8 @@ function POSPrototype({ tenantId }) {
               {tCount("syncPendingPill", syncQueue.length)} &middot; {t("retrySync")}
             </button>
           )}
+          {supportExpiresAt && <span style={SK.pill("warn")}>{t("supportSessionPill")}</span>}
+          {drawerPill && <span style={{ ...SK.pill("ok"), display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "currentColor", display: "inline-block" }} />{t("drawerOpenPill")}</span>}
           {activePendingOrders.length > 0 && (
             <button
               onClick={() => setReviewTableId(activePendingOrders[0].tableId)}
@@ -10301,7 +10458,7 @@ function POSPrototype({ tenantId }) {
               })
               .map((key) => {
                 const locked = hasFeature("tabAccessControl") && gatedTabsNow.includes(key) && !isManager && !unlockedTabs.has(key);
-                const active = view === key && (key !== "order" || activeMenuProfile === null);
+                const active = view === key;
                 return (
                   <React.Fragment key={key}>
                     <button
@@ -10312,20 +10469,6 @@ function POSPrototype({ tenantId }) {
                     >
                       {locked && "🔒 "}{t(`tab_${key}`)}
                     </button>
-                    {key === "order" &&
-                      menuProfiles.map((p) => {
-                        const profileActive = view === "order" && activeMenuProfile === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            onClick={() => openMenuProfileTab(p.id)}
-                            className="view-pill" role="tab" aria-selected={profileActive}
-                            style={{ padding: isMobile ? "10px 10px" : "10px 14px", border: "none", borderBottom: `3px solid ${profileActive ? theme.primary : "transparent"}`, borderRadius: 0, background: "transparent", color: profileActive ? "var(--text-primary)" : "var(--text-muted)", fontSize: isMobile ? 13 : 14.5, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6 }}
-                          >
-                            {p.name}
-                          </button>
-                        );
-                      })}
                   </React.Fragment>
                 );
               })}
@@ -10350,6 +10493,36 @@ function POSPrototype({ tenantId }) {
       )}
 
       {view === "order" && (
+        <>
+        {viewingOnly && (
+          <div style={{ padding: isMobile ? "14px 14px 0" : isTablet ? "16px 20px 0" : "16px 32px 0" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "space-between", borderRadius: 12, padding: "12px 14px", background: "var(--warn-soft)" }}>
+              <span>{t("notClockedInBanner")}</span>
+              <button onClick={() => handleTabClick("shift")} style={SK.btnSm}>{t("goToShift")}</button>
+            </div>
+          </div>
+        )}
+        {activePendingOrders.length > 0 && (
+          <div style={{ padding: isMobile ? "14px 14px 0" : isTablet ? "16px 20px 0" : "16px 32px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+            {activePendingOrders.map((order) => {
+              const itemsN = order.items.reduce((n, it) => n + it.qty, 0);
+              const who = order.customer?.name || "";
+              return (
+                <div key={order.id} style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "space-between", borderRadius: 12, padding: "12px 14px", background: "var(--warn-soft)" }}>
+                  <span>
+                    <strong>{t("pendingOrderFrom", { table: order.source === "callcenter" ? t("callCenterBannerLabel") : tableLabel(order.tableId) })}</strong>
+                    {who ? ` ${who}` : ""} · {tCount("itemCount", itemsN)} · {t("pendingOrderSubmitted", { time: new Date(order.submittedAt).toLocaleTimeString(isRtl ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" }) })}
+                    {order.source === "callcenter" ? ` · ${t("pendingOrderCallCenter", { agent: order.agent?.name || "" })}` : ""}
+                  </span>
+                  <span style={{ display: "flex", gap: 8 }}>
+                    <button onClick={() => confirmPendingOrder(order)} style={{ ...SK.btnSm, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("confirmOrder")}</button>
+                    <button onClick={() => rejectPendingOrder(order)} style={SK.btnSm}>{t("rejectOrder")}</button>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "flex-start", flexDirection: isCompact ? "column" : "row" }}>
           <div style={{ flex: 1, width: isCompact ? "100%" : undefined, boxSizing: "border-box", padding: isMobile ? "16px 14px" : isTablet ? "20px 20px" : "28px 32px" }}>
             {(() => {
@@ -10372,6 +10545,15 @@ function POSPrototype({ tenantId }) {
                     {seg("take", activeTableId === null, () => switchTable(null, { offerMove: true }), t("takeawayLabel"), tableItemCount(null))}
                     {hasFeature("deliveryZones") && seg("deliv", activeTableId === "delivery", () => switchTable("delivery", { offerMove: true }), t("deliveryLabel"), tableItemCount("delivery"))}
                   </div>
+                  {menuProfiles.length > 0 && (
+                    <label style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      <span style={SK.label}>{t("orderMenuPicker")}</span>
+                      <select className="field" value={activeMenuProfile || ""} onChange={(e) => (e.target.value ? openMenuProfileTab(e.target.value) : setActiveMenuProfile(null))} style={{ minHeight: 40 }}>
+                        <option value="">{t("orderMainMenu")}</option>
+                        {menuProfiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      </select>
+                    </label>
+                  )}
                   {isDine && withTables && (
                     <label style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                       <span style={SK.label}>{t("orderTablePicker")}</span>
@@ -10720,6 +10902,26 @@ function POSPrototype({ tenantId }) {
                   </div>
                   <input type="text" value={customerAddress} onChange={(e) => handleAddressChange(e.target.value)} placeholder={t("addressPlaceholder")} className="field" />
                   <input type="text" value={orderEta} onChange={(e) => setOrderEta(e.target.value)} placeholder={t("etaPlaceholder")} className="field" />
+                  {customers[customerPhone] && (() => {
+                    const hist = customerHistory(customerPhone);
+                    const done = hist.filter((x) => x.status === "completed");
+                    const fav = customerFavourites(hist);
+                    return (
+                      <div style={{ ...SK.card, background: "var(--surface-2)", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>{t("custPrevOrders")}</strong><span style={SK.sub}>{customerHistoryReady() ? t("custHistorySummary", { n: done.length, total: money(done.reduce((sum, x) => sum + x.total, 0)), since: done.length ? new Date(done[done.length - 1].timestamp).toLocaleDateString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", year: "numeric" }) : "—" }) : t("custHistoryLoading")}</span></div>
+                        {fav.length > 0 && <div style={SK.sub}>{t("custMostOrdered")}: {fav.map((f) => `${f[0]} (${f[1]})`).join(", ")}</div>}
+                        {customerHistoryReady() && (hist.length === 0 ? <div style={SK.sub}>{t("custHistoryNone")}</div> : hist.slice(0, 3).map((x) => (
+                          <div key={x.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", flexWrap: "wrap", opacity: x.status === "completed" ? 1 : 0.65 }}>
+                            <span style={{ display: "flex", flexDirection: "column", minWidth: 0, fontSize: 12.5 }}>
+                              <span>{t("ticketHash", { n: x.ticketNo })} · {new Date(x.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
+                              <span style={SK.sub}>{(x.items || []).map((it) => `${it.qty}× ${it.name}`).join(", ")}</span>
+                            </span>
+                            <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5 }}>{money(x.total)}</span>{x.status === "completed" && <button onClick={() => reorderFrom(x)} style={SK.btnSm}>{t("custOrderAgain")}</button>}</span>
+                          </div>
+                        )))}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -10796,6 +10998,7 @@ function POSPrototype({ tenantId }) {
             </>)}
           </div>
         </div>
+        </>
       )}
 
       {addToInvoiceOpen && (
@@ -11318,7 +11521,8 @@ function POSPrototype({ tenantId }) {
           <div style={SK.list}>
             {Object.values(ingredients).sort((a, b) => a.name.localeCompare(b.name)).map((ing, ii) => {
               const out = ing.stock === 0;
-              const low = ing.stock > 0 && ing.stock <= 2;
+              const lowAt = typeof ing.lowBelow === "number" ? ing.lowBelow : null;
+              const low = ing.stock > 0 && (lowAt !== null ? ing.stock < lowAt : ing.stock <= 2);
               const tagColor = out ? { kind: "bad", text: t("outOfStock") } : low ? { kind: "warn", text: t("low") } : { kind: "ok", text: t("inStock") };
               return (
                 <div key={ing.id} style={{ ...SK.row, borderTop: ii ? "1px solid var(--border)" : "none" }}>
@@ -11328,10 +11532,14 @@ function POSPrototype({ tenantId }) {
                     </div>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 500 }}>{ing.name}</div>
+                      {lowAt !== null && <div style={{ ...SK.sub, fontSize: 12 }}>{t("stockLowBelow")} {fmtStock(lowAt, ing.unit)} {ing.unit}</div>}
                       <span style={SK.pill(tagColor.kind)}>{tagColor.text} &middot; {fmtStock(ing.stock, ing.unit)} {ing.unit}</span>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <div title={`${fmtStock(ing.stock, ing.unit)} ${ing.unit}`} style={{ width: 90, height: 8, borderRadius: 999, background: "var(--surface-2)", border: "1px solid var(--border)", overflow: "hidden" }}>
+                      <i style={{ display: "block", height: "100%", width: `${Math.min(100, Math.round((ing.stock / ((lowAt !== null ? lowAt : 2) * 2 || 1)) * 100))}%`, background: out ? "var(--bad)" : low ? "var(--warn)" : theme.primary, borderRadius: 999 }} />
+                    </div>
                     {isManager && (
                       <button onClick={() => updateIngredientStock(ing.id, -1)} title={t("stockDecreaseTooltip")} style={{ ...SK.btnSm, width: 36, padding: 0 }}>&minus;</button>
                     )}
@@ -11375,6 +11583,7 @@ function POSPrototype({ tenantId }) {
               <input type="text" value={newIngUnitCustom} onChange={(e) => setNewIngUnitCustom(e.target.value)} placeholder={t("customUnitPlaceholder")} className="field" style={{ flex: 1, minWidth: 100 }} />
             )}
             <input type="number" step="any" inputMode="decimal" value={newIngStock} onChange={(e) => setNewIngStock(e.target.value)} placeholder={t("startingStockPlaceholder")} className="field" style={{ flex: 1, minWidth: 110 }} />
+            <input type="number" step="any" inputMode="decimal" min="0" value={newIngLow} onChange={(e) => setNewIngLow(e.target.value)} placeholder={t("stockLowBelow")} title={t("stockLowBelow")} className="field" style={{ flex: 1, minWidth: 110 }} />
             <button onClick={addIngredient} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("add")}</button>
           </div>
           <div style={{ ...SK.sub, fontSize: 12.5 }}>
@@ -11795,6 +12004,7 @@ function POSPrototype({ tenantId }) {
                           const cancelled = r.status === "cancelled";
                           const refunded = r.status === "refunded";
                           const unpaid = !cancelled && !refunded && r.paid === false;
+                          const appOf = allMethods.find((m) => m.platform && m.id === receiptMethodOf(r));
                           const when = new Date(r.timestamp).toLocaleString(isRtl ? "ar-EG" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
                           return (
                             <button key={r.id} type="button" onClick={() => setReceiptSelId(r.id)} aria-pressed={receiptSelId === r.id} style={{ ...SK.row, width: "100%", border: 0, borderTop: idx ? "1px solid var(--border)" : "none", background: receiptSelId === r.id ? tintSel : "transparent", color: "inherit", textAlign: isRtl ? "right" : "left", cursor: "pointer", font: "inherit", opacity: cancelled || refunded ? 0.75 : 1 }}>
@@ -11804,7 +12014,7 @@ function POSPrototype({ tenantId }) {
                               </span>
                               <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
                                 <span style={{ fontFamily: "IBM Plex Mono, monospace", textDecoration: cancelled || refunded ? "line-through" : "none" }}>{money(r.total)}</span>
-                                {cancelled ? <span style={SK.pill("mute")}>{t("cancelledBadge")}</span> : refunded ? <span style={SK.pill("mute")}>{t("refundedBadge")}</span> : unpaid ? <span style={SK.pill("warn")} title={t("unpaidOrderTooltip")}>{t("unpaidBadge")}</span> : <span style={SK.pill("ok")}>{t("paidBadge")}</span>}
+                                {cancelled ? <span style={SK.pill("mute")}>{t("cancelledBadge")}</span> : refunded ? <span style={SK.pill("mute")}>{t("refundedBadge")}</span> : unpaid ? <span style={SK.pill("warn")} title={t("unpaidOrderTooltip")}>{t("unpaidBadge")}</span> : (r.tableId === "delivery" && r.assignedTo && !r.deliverySettled) ? <span style={SK.pill("warn")}>{t("receiptDetailDeliveryOpen", { name: r.assignedTo.name })}</span> : (appOf && !agentHoldsCash(r) && !r.platformSettled) ? <span style={SK.pill("warn")}>{t("receiptDetailPlatformOwed", { app: t(`payment_${appOf.id}`) })}</span> : <span style={SK.pill("ok")}>{t("paidBadge")}</span>}
                               </span>
                             </button>
                           );
@@ -12430,6 +12640,8 @@ function POSPrototype({ tenantId }) {
               const pd = keyOf(c.phone);
               return allReceipts.filter((r) => pd && r.customer && keyOf(r.customer.phone) === pd).sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
             };
+            const spentByKey = {};
+            if (historyReady) allReceipts.forEach((x) => { if (x.status === "completed" && x.customer) { const k = keyOf(x.customer.phone); spentByKey[k] = (spentByKey[k] || 0) + x.total; } });
             return (
               <>
                 <input type="text" value={customerSearch} onChange={(e) => setCustomerSearch(e.target.value)} placeholder={t("customersSearchPlaceholder")} className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12, minHeight: 44, borderRadius: 12 }} />
@@ -12444,15 +12656,11 @@ function POSPrototype({ tenantId }) {
                       return (
                         <div key={c.phone} style={{ borderTop: ci ? "1px solid var(--border)" : "none", background: open ? "var(--surface-2)" : "transparent" }}>
                           <div onClick={() => setOpenCustomerPhone(openCustomerPhone === c.phone ? null : c.phone)} style={{ ...SK.row, cursor: "pointer" }}>
-                            <div>
-                              <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 3 }}>{c.name || t("unnamedCustomer")}</div>
-                              <div style={{ fontSize: 12, color: "var(--text-muted)", fontFamily: "IBM Plex Mono, monospace" }}>{c.phone}</div>
-                              {c.address && <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 3 }}>{c.address}</div>}
+                            <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+                              <span style={{ fontWeight: 500 }}>{c.name || t("unnamedCustomer")}</span>
+                              <small style={SK.sub}>{[c.phone, c.address, tCount("orderCount", c.orderCount), c.lastOrder ? t("lastOrderDate", { date: new Date(c.lastOrder).toLocaleDateString(loc, { month: "short", day: "numeric", year: "numeric" }) }) : null].filter(Boolean).join(" · ")}</small>
                             </div>
-                            <div style={{ textAlign: "right" }}>
-                              <div style={{ fontSize: 13, color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace" }}>{tCount("orderCount", c.orderCount)}</div>
-                              <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 3 }}>{t("lastOrderDate", { date: c.lastOrder ? new Date(c.lastOrder).toLocaleDateString(loc, { month: "short", day: "numeric", year: "numeric" }) : "—" })}</div>
-                            </div>
+                            {historyReady && <div style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(spentByKey[keyOf(c.phone)] || 0)}</div>}
                           </div>
                           {open && (
                             <div style={{ borderTop: "1px solid var(--border)", padding: "12px 18px 14px" }}>
@@ -12463,12 +12671,13 @@ function POSPrototype({ tenantId }) {
                               ) : (
                                 <>
                                   <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>{t("custHistorySummary", { n: counted.length, total: money(counted.reduce((s, r) => s + r.total, 0)), since: new Date(orders[orders.length - 1].timestamp).toLocaleDateString(loc, { month: "short", day: "numeric", year: "numeric" }) })}</div>
+                                  {customerFavourites(orders).length > 0 && <div style={{ ...SK.sub, marginBottom: 8 }}>{t("custMostOrdered")}: {customerFavourites(orders).map((f) => `${f[0]} (${f[1]})`).join(", ")}</div>}
                                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                                     {orders.map((r) => (
                                       <div key={r.id} style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 8, padding: "9px 12px", opacity: r.status === "completed" ? 1 : 0.65 }}>
                                         <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5, marginBottom: 3 }}>
                                           <span style={{ fontFamily: "IBM Plex Mono, monospace" }}>{t("ticketHash", { n: r.ticketNo })} · {new Date(r.timestamp).toLocaleString(loc, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
-                                          <span style={{ fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(r.total)}</span>
+                                          <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontFamily: "IBM Plex Mono, monospace", color: theme.secondaryLight }}>{money(r.total)}</span>{r.status === "completed" && <button onClick={() => reorderFrom(r)} style={SK.btnSm}>{t("custOrderAgain")}</button>}</span>
                                         </div>
                                         <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 3 }}>
                                           {r.tableId === "delivery" ? `${t("deliveryLabel")}${r.deliveryZoneLabel ? ` · ${r.deliveryZoneLabel}` : ""}` : r.table || t("takeawayLabel")}
@@ -12483,6 +12692,7 @@ function POSPrototype({ tenantId }) {
                                   {orders.some((r) => r.status !== "completed") && <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 8 }}>{t("custHistoryCountedNote")}</div>}
                                 </>
                               )}
+                              {isManager && <button onClick={() => removeCustomer(c)} style={{ ...SK.btnSm, color: "var(--bad)", width: "100%", marginTop: 10 }}>{t("custRemove")}</button>}
                             </div>
                           )}
                         </div>
@@ -12491,6 +12701,15 @@ function POSPrototype({ tenantId }) {
                     {shown.length > 100 && <div style={{ fontSize: 12, color: "var(--text-faint)", textAlign: "center", padding: 6 }}>{t("customersShowingFirst", { n: 100, total: shown.length })}</div>}
                   </div>
                 )}
+                <div style={{ ...SK.card, marginTop: 16 }}>
+                  <div style={{ fontWeight: 600, marginBottom: 10 }}>{t("custAddTitle")}</div>
+                  <div style={{ display: "grid", gridTemplateColumns: isCompact ? "1fr" : "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, alignItems: "end" }}>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={SK.label}>{t("custAddName")}</span><input className="field" value={newCust.name} onChange={(e) => setNewCust((p) => ({ ...p, name: e.target.value }))} style={{ minHeight: 40, boxSizing: "border-box" }} /></label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={SK.label}>{t("custAddPhone")}</span><input className="field" type="tel" value={newCust.phone} onChange={(e) => setNewCust((p) => ({ ...p, phone: e.target.value }))} style={{ minHeight: 40, boxSizing: "border-box" }} /></label>
+                    <label style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={SK.label}>{t("custAddAddress")}</span><input className="field" value={newCust.address} onChange={(e) => setNewCust((p) => ({ ...p, address: e.target.value }))} style={{ minHeight: 40, boxSizing: "border-box" }} /></label>
+                    <button onClick={addCustomerManually} style={{ ...SK.btn, background: theme.primary, borderColor: theme.primary, color: "#FBF8F2" }}>{t("custAddTitle")}</button>
+                  </div>
+                </div>
               </>
             );
           })()}
@@ -13561,19 +13780,6 @@ function POSPrototype({ tenantId }) {
         </div>
       )}
 
-      {showRenewalNotice && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 95, padding: 20 }} onClick={dismissRenewalNotice}>
-          <div style={{ background: COLORS.paper, color: COLORS.charcoal, borderRadius: 14, padding: 28, width: "100%", maxWidth: 380, textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ width: 44, height: 44, borderRadius: "50%", background: "#F3DAD6", color: COLORS.red, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700, margin: "0 auto 14px" }}>!</div>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 18, fontWeight: 600, marginBottom: 8 }}>{t("renewalNoticeTitle")}</div>
-            <div style={{ fontSize: 13.5, color: COLORS.charcoalSoft, lineHeight: 1.5, marginBottom: 22 }}>
-              {t(`renewalNoticeBody_${tenantStatus.days_remaining}`, { date: tenantStatus.paid_until })}
-            </div>
-            <button onClick={dismissRenewalNotice} style={{ width: "100%", padding: "12px 0", borderRadius: 8, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{t("renewalNoticeDismiss")}</button>
-          </div>
-        </div>
-      )}
-
       {receiptDetail && (() => {
         const r = receiptDetail;
         const cancelled = r.status === "cancelled";
@@ -14180,6 +14386,28 @@ function POSPrototype({ tenantId }) {
               </div>
               )}
 </>
+</div>
+</details>
+              )}
+
+              {showSet("restaurant", "package plan subscription expire renew basic standard premium features " + t("settingsPackageTitle")) && tenantStatus && (
+<details className="set-row" open={settingsQuery.trim() ? true : undefined}>
+<summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
+<span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("settingsPackageTitle")}</span><small style={SK.sub}>{t("setdesc_package")}</small></span>
+<span className="set-chev" style={{ color: "var(--text-muted)" }}>›</span>
+</summary>
+<div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                  <span style={SK.sub}>{t("pkgYourPackage")}</span>
+                  <strong>{tenantStatus.package ? (STRINGS[lang]?.[`pkgName_${tenantStatus.package}`] ? t(`pkgName_${tenantStatus.package}`) : tenantStatus.package) : "—"}</strong>
+                </div>
+                <div style={SK.sub}>{t("pkgSetByProvider")}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                  <span style={SK.sub}>{t("pkgExpiresOn")}</span>
+                  <strong style={{ fontFamily: "IBM Plex Mono, monospace" }}>{tenantStatus.paid_until || "—"}</strong>
+                </div>
+                <div style={SK.sub}>{t("pkgRenewNote")}</div>
+                <div style={SK.sub}>{t("pkgContact")}</div>
 </div>
 </details>
               )}
