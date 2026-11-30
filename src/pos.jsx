@@ -10333,6 +10333,18 @@ function POSPrototype({ tenantId }) {
 
   // ===== Redesign: Settings hub, Dashboard sections =====
   const accentText = uiTheme === "dark" ? theme.secondaryLight : theme.primary; // accent used for text: readable on both light and dark
+  // Side panel for a tapped receipt / table: stays in view beside the list on a wide screen (it follows the scroll), and opens as
+  // a window on top on a phone or narrow tablet, so tapping a row always shows something.
+  const sidePanel = (content, onClose) => isCompact ? (
+    <div style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,0.5)", overflowY: "auto", padding: 12 }} onClick={onClose}>
+      <div style={{ maxWidth: 560, margin: "0 auto" }} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}><button onClick={onClose} style={SK.btn}>{t("close")}</button></div>
+        {content}
+      </div>
+    </div>
+  ) : (
+    <div style={{ position: "sticky", top: 12, alignSelf: "start", maxHeight: "calc(100vh - 24px)", overflowY: "auto" }}>{content}</div>
+  );
   const SETTINGS_GROUPS = ["language", "restaurant", "team", "sales", "cash", "print", "online"].filter((g) => g !== "online" || hasFeature("onlineOrderingLink"));
   const settingsGroupNow = SETTINGS_GROUPS.includes(settingsGroup) ? settingsGroup : "language";
   const showSet = (group, hay) => {
@@ -12059,7 +12071,7 @@ function POSPrototype({ tenantId }) {
                           );
                         })}
                       </div>
-                      {selR ? renderReceiptCard(selR) : <div style={SK.card}><p style={{ ...SK.sub, margin: 0 }}>{t("receiptDetailTapHint")}</p></div>}
+                      {selR ? sidePanel(renderReceiptCard(selR), () => setReceiptSelId(null)) : (!isCompact && <div style={SK.card}><p style={{ ...SK.sub, margin: 0 }}>{t("receiptDetailTapHint")}</p></div>)}
                     </div>
                   );
                 })()
@@ -13549,7 +13561,7 @@ function POSPrototype({ tenantId }) {
                       );
                     })}
                   </div>
-                  {selId ? renderDetail(selId) : <div style={SK.card}><p style={{ ...SK.sub, margin: 0 }}>{t("tablesTapHint")}</p></div>}
+                  {selId ? sidePanel(renderDetail(selId), () => setTableDetailId(null)) : (!isCompact && <div style={SK.card}><p style={{ ...SK.sub, margin: 0 }}>{t("tablesTapHint")}</p></div>)}
                 </div>
               </>
             )}
