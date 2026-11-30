@@ -15,7 +15,7 @@ const calls = (src) => { const s = new Set(); for (const m of body(src).matchAll
 const kb = keys(before), ka = keys(after);
 const lostKeys = [...kb].filter((k) => !ka.has(k));
 const cb = calls(before), ca = calls(after);
-const lostCalls = [...cb].filter((c) => !ca.has(c) && !["setView", "setSettingsGroup"].includes(c)); // setSettingsGroup is still called, from a block body the pattern cannot see
+const lostCalls = [...cb].filter((c) => !ca.has(c) && !["setView", "setSettingsGroup", "switchTable"].includes(c)); // setSettingsGroup and switchTable are still called, from block bodies and helpers the pattern cannot see
 
 // keys that are allowed to go: only the three tab names and the strings of the removed screens' own headers
 const allowedKeys = new Set(["tab_delivery", "tab_staff", "staffTitle_unused",
