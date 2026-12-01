@@ -5374,6 +5374,18 @@ function POSPrototype({ tenantId }) {
   useEffect(() => {
     if (shiftStart) monthKeysInRange(storageMonthOf(shiftStart), thisMonthKey()).forEach((mk) => ensureMonthLoaded(mk));
   }, [shiftStart]);
+  // Settings rows already show their own title above the open body; the older blocks inside repeat it as a big heading.
+  // Hide only a heading that says exactly what the row title says (every other heading inside a row stays).
+  useEffect(() => {
+    if (view !== "settings") return;
+    document.querySelectorAll("details.set-row").forEach((d) => {
+      const title = d.querySelector("summary > span > span")?.textContent?.trim();
+      if (!title) return;
+      d.querySelectorAll('[style*="Fraunces"]').forEach((el) => {
+        if (!el.closest("summary") && el.textContent.trim() === title && el.style.display !== "none") el.style.display = "none";
+      });
+    });
+  });
   useEffect(() => {
     if (selectedExpenseMonth) ensureExpenseMonthLoaded(selectedExpenseMonth);
   }, [selectedExpenseMonth]);
@@ -9778,8 +9790,8 @@ function POSPrototype({ tenantId }) {
                     </>
                   ) : (
                     <>
-                      <div style={{ fontSize: 13.5 }}>
-                        {zone.label} <span style={{ color: theme.secondaryLight, fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5 }}>{money(zone.fee)}</span>
+                      <div style={{ fontSize: 13.5, minWidth: 0, flex: 1 }}>
+                        <bdi>{zone.label}</bdi> <span style={{ color: "var(--text-muted)", fontFamily: "IBM Plex Mono, monospace", fontSize: 12.5, whiteSpace: "nowrap", marginInlineStart: 6 }}>{money(zone.fee)}</span>
                       </div>
                       <div style={{ display: "flex", gap: 8 }}>
                         <button onClick={() => startEditZone(zone)} style={{ fontSize: 11.5, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("editZone")}</button>
@@ -11087,10 +11099,9 @@ function POSPrototype({ tenantId }) {
           {hasFeature("menuScan") && (
             <div style={{ ...SK.card, marginBottom: 16, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 220 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 3 }}>{t("scanMenuButton")}</div>
-                <div style={{ fontSize: 11.5, color: "var(--text-faint)" }}>{t("scanMenuHint")}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-muted)", lineHeight: 1.45 }}>{t("scanMenuHint")}</div>
               </div>
-              <label style={{ ...SK.btn, display: "inline-block", fontWeight: 500, flexShrink: 0 }}>
+              <label style={{ ...SK.btn, display: "inline-flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap", fontWeight: 500, flexShrink: 0, width: isMobile ? "100%" : "auto", boxSizing: "border-box" }}>
                 {t("scanMenuButton")}
                 <input type="file" accept="image/*" onChange={(e) => handleMenuScanFile(e.target.files?.[0])} style={{ display: "none" }} />
               </label>
@@ -11104,8 +11115,8 @@ function POSPrototype({ tenantId }) {
 
           {categories.map((cat) => (
             <div key={cat} style={{ ...SK.card, padding: 14, marginBottom: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "Fraunces, serif" }}>{cat}</div>
                   <div style={{ display: "flex", gap: 4 }}>
                     <button disabled={categories.indexOf(cat) === 0} onClick={() => moveCategory(cat, -1)} title={t("moveCategoryUp")} aria-label={t("moveCategoryUp")} style={{ width: 26, height: 26, borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: categories.indexOf(cat) === 0 ? "default" : "pointer", opacity: categories.indexOf(cat) === 0 ? 0.35 : 1, fontSize: 11, padding: 0 }}>▲</button>
@@ -11588,7 +11599,7 @@ function POSPrototype({ tenantId }) {
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                    <div title={`${fmtStock(ing.stock, ing.unit)} ${ing.unit}`} style={{ width: 90, height: 8, borderRadius: 999, background: "var(--surface-2)", border: "1px solid var(--border)", overflow: "hidden" }}>
+                    <div title={`${fmtStock(ing.stock, ing.unit)} ${ing.unit}`} style={{ width: isMobile ? "100%" : 90, height: 8, borderRadius: 999, background: "var(--surface-2)", border: "1px solid var(--border)", overflow: "hidden" }}>
                       <i style={{ display: "block", height: "100%", width: `${Math.min(100, Math.round((ing.stock / ((lowAt !== null ? lowAt : 2) * 2 || 1)) * 100))}%`, background: out ? "var(--bad)" : low ? "var(--warn)" : theme.primary, borderRadius: 999 }} />
                     </div>
                     {isManager && (
@@ -11607,7 +11618,7 @@ function POSPrototype({ tenantId }) {
                       onKeyDown={(e) => { if (e.key === "Enter") applyBulkRestock(ing.id); }}
                       placeholder={t("restockAmountPlaceholder")}
                       title={t("restockAmountTooltip")}
-                      style={{ width: 64, textAlign: "center", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, minHeight: 32, color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "4px 2px" }}
+                      style={{ width: 64, height: 36, boxSizing: "border-box", textAlign: "center", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, color: "var(--text-primary)", fontFamily: "IBM Plex Mono, monospace", fontSize: 13, padding: "4px 2px" }}
                     />
                     <button onClick={() => applyBulkRestock(ing.id)} style={SK.btnSm}>{t("restockBulk")}</button>
                     {isManager && (
@@ -12708,10 +12719,12 @@ function POSPrototype({ tenantId }) {
                         <div key={c.phone} style={{ borderTop: ci ? "1px solid var(--border)" : "none", background: open ? "var(--surface-2)" : "transparent" }}>
                           <div onClick={() => setOpenCustomerPhone(openCustomerPhone === c.phone ? null : c.phone)} style={{ ...SK.row, cursor: "pointer" }}>
                             <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-                              <span style={{ fontWeight: 500 }}>{c.name || t("unnamedCustomer")}</span>
+                              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                                <span style={{ fontWeight: 500, minWidth: 0 }}>{c.name || t("unnamedCustomer")}</span>
+                                {historyReady && <span style={{ fontFamily: "IBM Plex Mono, monospace", whiteSpace: "nowrap", flexShrink: 0 }}>{money(spentByKey[keyOf(c.phone)] || 0)}</span>}
+                              </div>
                               <small style={SK.sub}>{[c.phone, c.address, tCount("orderCount", c.orderCount), c.lastOrder ? t("lastOrderDate", { date: new Date(c.lastOrder).toLocaleDateString(loc, { month: "short", day: "numeric", year: "numeric" }) }) : null].filter(Boolean).join(" · ")}</small>
                             </div>
-                            {historyReady && <div style={{ fontFamily: "IBM Plex Mono, monospace" }}>{money(spentByKey[keyOf(c.phone)] || 0)}</div>}
                           </div>
                           {open && (
                             <div style={{ borderTop: "1px solid var(--border)", padding: "12px 18px 14px" }}>
@@ -12845,7 +12858,7 @@ function POSPrototype({ tenantId }) {
                     ].map(([k, v]) => (
                       <div key={k} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
                         <div style={SK.sub}>{k}</div>
-                        <div style={{ fontSize: 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2 }}>{v}</div>
+                        <div style={{ fontSize: isMobile ? 17 : 24, fontFamily: "IBM Plex Mono, monospace", marginTop: 2, overflowWrap: "anywhere" }}>{v}</div>
                       </div>
                     ))}
                   </div>
@@ -14775,15 +14788,16 @@ function POSPrototype({ tenantId }) {
 </summary>
 <div style={{ padding: "6px 14px 16px", background: "var(--surface-2)", borderTop: "1px solid var(--border)" }}>
               <div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "none" }}>{t("shiftHoursTitle")}</div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", marginBottom: 10, lineHeight: 1.5 }}>{t("shiftHoursHint")}</div>
+                <div style={{ fontSize: 11, color: "var(--text-faint)", margin: "6px 0 10px", lineHeight: 1.5 }}>{t("shiftHoursHint")}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {WEEKDAY_KEYS.map((wd) => (
-                    <div key={wd} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <div style={{ width: 90, fontSize: 12.5, flexShrink: 0 }}>{t(`weekday_${wd}`)}</div>
-                      <TimeSelects value={shiftHoursConfig[wd]?.start || "00:00"} onCommit={(v) => updateShiftHours(wd, "start", v)} />
-                      <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{t("shiftHoursToLabel")}</span>
-                      <TimeSelects value={shiftHoursConfig[wd]?.end || "23:59"} onCommit={(v) => updateShiftHours(wd, "end", v)} />
+                    <div key={wd} style={{ display: "flex", flexDirection: viewportWidth < 520 ? "column" : "row", alignItems: viewportWidth < 520 ? "stretch" : "center", gap: viewportWidth < 520 ? 4 : 10, padding: viewportWidth < 520 ? "6px 0" : 0, borderTop: viewportWidth < 520 ? "1px solid var(--border)" : "none" }}>
+                      <div style={{ width: viewportWidth < 520 ? "auto" : 90, fontSize: 12.5, fontWeight: viewportWidth < 520 ? 600 : 400, flexShrink: 0 }}>{t(`weekday_${wd}`)}</div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "nowrap" }}>
+                        <TimeSelects value={shiftHoursConfig[wd]?.start || "00:00"} onCommit={(v) => updateShiftHours(wd, "start", v)} />
+                        <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{t("shiftHoursToLabel")}</span>
+                        <TimeSelects value={shiftHoursConfig[wd]?.end || "23:59"} onCommit={(v) => updateShiftHours(wd, "end", v)} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -15008,7 +15022,7 @@ function POSPrototype({ tenantId }) {
         const h = map[view];
         if (!h) return null;
         return (
-          <div style={{ padding: isMobile ? "0 14px 24px" : isTablet ? "0 20px 24px" : "0 32px 28px" }}>
+          <div style={{ padding: isMobile ? "0 14px 88px" : isTablet ? "0 20px 24px" : "0 32px 28px" }}>
             <button type="button" onClick={() => { setSettingsGroup(h[1]); handleTabClick("settings"); }} style={{ display: "block", width: "100%", textAlign: isRtl ? "right" : "left", border: 0, borderTop: "1px solid var(--border)", background: "transparent", padding: "14px 4px 0", color: "var(--text-muted)", cursor: "pointer", font: "inherit", fontSize: 13 }}>
               {t(`hintQ_${h[0]}`)} <strong style={{ color: accentText, fontWeight: 600 }}>{t(`hintLink_${h[0]}`)} ›</strong>
             </button>
