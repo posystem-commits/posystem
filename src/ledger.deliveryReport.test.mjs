@@ -48,6 +48,14 @@ ok("a settled order uses the share saved at settlement; an open one uses the cur
   assert.equal(d.settled, 1);
   assert.equal(rep.agents[0].days[1].riderShare, 7.5);
 });
+ok("owed = cash collected minus the agent's share of the fees; negative when the restaurant owes the agent", () => {
+  const d = rep.agents[0].days[0];
+  assert.equal(d.owed, 200 - 30, "cash 200, agent share 15 + 15");
+  assert.equal(rep.agents[0].days[1].owed, 150 - 7.5);
+  assert.equal(rep.agents[0].owed, 200 - 30 + 150 - 7.5, "the agent total is the sum of the days");
+  const card = L.createLedger({ receiptsByMonth: { "2026-09": [], "2026-11": [], "2026-10": [order("9", "2026-10-20T09:00:00.000Z", ali, "visa", 100, 20)] }, expensesByMonth: {}, shiftLog: [], openShifts: {}, shiftHours, menu: {}, labels: { methodByLabel: {}, isPayLabel: () => false } });
+  assert.equal(card.deliveryReport("2026-10-20", "2026-10-20", share).agents[0].owed, -15, "no cash, a share of 15 is owed to the agent");
+});
 ok("the totals are the sum of the agents", () => {
   assert.equal(rep.totals.fees, 50 + 30 + 0);
   assert.equal(round(rep.agents.reduce((s, a) => s + a.riderShare, 0)), rep.totals.riderShare);

@@ -522,7 +522,9 @@ export function createLedger(data) {
     if (!p) return null;
     const blank = () => ({ orders: 0, orderAmount: 0, fees: 0, riderShare: 0, restaurantShare: 0, cash: 0, settled: 0 });
     const add = (t, o) => { t.orders += 1; t.orderAmount += o.orderAmount; t.fees += o.fee; t.riderShare += o.share; t.restaurantShare += o.fee - o.share; t.cash += o.cash; if (o.settled) t.settled += 1; };
-    const fix = (t) => ({ ...t, orderAmount: round2(t.orderAmount), fees: round2(t.fees), riderShare: round2(t.riderShare), restaurantShare: round2(t.restaurantShare), cash: round2(t.cash) });
+    // owed = what the agent hands to the restaurant: the cash collected minus the agent's own share of the fees
+    // (the same sum as the Shift tab's "Owes restaurant"); negative means the restaurant owes the agent.
+    const fix = (t) => ({ ...t, orderAmount: round2(t.orderAmount), fees: round2(t.fees), riderShare: round2(t.riderShare), restaurantShare: round2(t.restaurantShare), cash: round2(t.cash), owed: round2(round2(t.cash) - round2(t.riderShare)) });
     const agents = new Map();
     p.completed.filter((r) => r.tableId === "delivery").forEach((r) => {
       const fee = Number(r.deliveryFee) || 0;
