@@ -151,6 +151,19 @@ export const summarize = (completed) => {
   };
 };
 
+// How the CUSTOMER paid, for the Dashboard's payment-mix list only. An order paid through a delivery app counts under what the
+// customer paid the app (cash or visa), not under the app itself; one with no cash/visa tick stays under its app. It is a view
+// of the sales, never of where the money is: balances, closings, the agent's cash and what an app owes all use receiptMethodAmounts.
+export const receiptCustomerPaidAmounts = (r) => (r.appPayment ? [{ method: r.appPayment, amount: r.total }] : receiptMethodAmounts(r));
+export const customerPaidMix = (completed) => {
+  const amounts = completed.flatMap(receiptCustomerPaidAmounts);
+  const mix = {};
+  [...PAYMENT_METHODS.map((m) => m.id), ...new Set(amounts.map((a) => a.method).filter((id) => !PAYMENT_METHODS.some((m) => m.id === id)))].forEach((id) => {
+    mix[id] = amounts.filter((a) => a.method === id).reduce((s, a) => s + a.amount, 0);
+  });
+  return mix;
+};
+
 // ---- money owed by delivery apps ----
 // For each delivery app: the paid, completed orders sold through it that it has not yet paid the restaurant for,
 // with the amount each one carries for that app, and the total owed. `orders` is any list of receipts; `apps` is

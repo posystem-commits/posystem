@@ -73,4 +73,21 @@ ok("correcting how the customer paid the app after saving moves the money with i
   const back = { ...switched, appPayment: "cash" };
   assert.equal(cash(back), 200);
 });
+ok("the Dashboard's payment mix shows how the customer paid; every money total is untouched", () => {
+  const done = receipts;
+  const mix = L.customerPaidMix(done);
+  // #1 200 cash, #2 300 cash, #3 400 visa, #4 150 cash, #5 250 cash, #6 120 cash, #7 100 cash
+  assert.equal(mix.cash, 200 + 300 + 150 + 250 + 120 + 100);
+  assert.equal(mix.visa, 400);
+  assert.equal(mix.talabat, 0, "nothing stays under the app when the customer's payment is known");
+  assert.equal(mix.elmenus, 0);
+  assert.equal(Object.values(mix).reduce((s, v) => s + v, 0), done.reduce((s, r) => s + r.total, 0), "it adds up to the sales");
+  const noTick = [order("8", 90, { priceList: talabat, paymentMethod: "talabat", appPayment: undefined })];
+  assert.equal(L.customerPaidMix(noTick).talabat, 90, "an app order with no cash/visa tick stays under its app");
+  // the real money views did not move: the app still owes the visa order, the agents still hold their cash
+  const money = L.summarize(done).byMethod;
+  assert.equal(money.visa, 0);
+  assert.equal(money.talabat, 400 + 150 + 250 + 120, "the app is still the one that owes these");
+  assert.equal(money.cash, 200 + 300 + 100, "only the cash agents hold or the till took");
+});
 console.log(n, "checks passed");
