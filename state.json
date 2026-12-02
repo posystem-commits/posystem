@@ -113,10 +113,10 @@
    "code": "SNAPSHOT_OLD",
    "severity": "info",
    "topic": "backups",
-   "title": "Ember & Vine Restaurant: the latest in-database safety copy is 64 hours old",
+   "title": "Ember & Vine Restaurant: the latest in-database safety copy is 85 hours old",
    "detail": "Normal if nothing changed; otherwise check the nightly snapshot job.",
    "first": "2026-12-01T01:50:05.806Z",
-   "last": "2026-12-01T19:06:09.510Z",
+   "last": "2026-12-02T15:35:57.371Z",
    "notifiedAt": null,
    "resolvedAt": null,
    "notifiedSeverity": null
@@ -146,7 +146,7 @@
    "title": "Mohamed's shift lasted 26 hours (2026-11-26T06:20 → 2026-11-27T08:28)",
    "detail": "It covers more than one day, so the cash of those days is counted together and no single day's drawer can be checked. Clock out at the end of each day.",
    "first": "2026-11-27T13:24:01.748Z",
-   "last": "2026-12-01T19:06:09.510Z",
+   "last": "2026-12-02T15:35:57.371Z",
    "notifiedAt": null,
    "resolvedAt": null,
    "notifiedSeverity": null
@@ -161,7 +161,7 @@
    "title": "Doaa's shift lasted 38 hours (2026-11-25T12:17 → 2026-11-27T02:18)",
    "detail": "It covers more than one day, so the cash of those days is counted together and no single day's drawer can be checked. Clock out at the end of each day.",
    "first": "2026-11-27T13:24:01.748Z",
-   "last": "2026-12-01T19:06:09.510Z",
+   "last": "2026-12-02T15:35:57.371Z",
    "notifiedAt": null,
    "resolvedAt": null,
    "notifiedSeverity": null
@@ -313,7 +313,7 @@
    "first": "2026-11-30T01:54:12.717Z",
    "last": "2026-12-01T19:06:09.510Z",
    "notifiedAt": "2026-12-01T19:06:09.510Z",
-   "resolvedAt": null,
+   "resolvedAt": "2026-12-02T15:35:57.371Z",
    "notifiedSeverity": "red"
   },
   "089591ae-3a36-4432-8b78-cf2f3ad4cb87|CASH_GAP|shift_1796021357524": {
@@ -328,7 +328,7 @@
    "first": "2026-11-30T11:27:46.144Z",
    "last": "2026-12-01T19:06:09.510Z",
    "notifiedAt": "2026-12-01T19:06:09.510Z",
-   "resolvedAt": null,
+   "resolvedAt": "2026-12-02T15:35:57.371Z",
    "notifiedSeverity": "red"
   },
   "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|UNSIGNED_DAY|2026-11-28": {
@@ -356,7 +356,7 @@
    "title": "Mohamed's closing count of 1940.00 EGP looks mistyped (2026-11-30)",
    "detail": "The drawer should have held 2040.00 EGP. Hesham hashem's next shift opened with 2040.00 EGP, which matches that, so the cash was most likely all there. Check the count that was entered.",
    "first": "2026-12-01T01:50:05.806Z",
-   "last": "2026-12-01T19:06:09.510Z",
+   "last": "2026-12-02T15:35:57.371Z",
    "notifiedAt": null,
    "resolvedAt": null,
    "notifiedSeverity": null
@@ -371,8 +371,8 @@
    "title": "Doaa's drawer was over by 10410.00 EGP (2026-11-30)",
    "detail": "Counted 10410.00 EGP, should have been 10410.00 EGP. No recorded cause was found (no edits, cash expenses or returns account for it).",
    "first": "2026-12-01T01:50:05.806Z",
-   "last": "2026-12-01T19:06:09.510Z",
-   "notifiedAt": "2026-12-01T01:50:05.806Z",
+   "last": "2026-12-02T15:35:57.371Z",
+   "notifiedAt": "2026-12-02T15:35:57.371Z",
    "resolvedAt": null,
    "notifiedSeverity": "red"
   },
@@ -388,7 +388,7 @@
    "first": "2026-12-01T19:06:09.510Z",
    "last": "2026-12-01T19:06:09.510Z",
    "notifiedAt": null,
-   "resolvedAt": null,
+   "resolvedAt": "2026-12-02T15:35:57.371Z",
    "notifiedSeverity": null
   },
   "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|SNAPSHOT_OLD|": {
@@ -403,7 +403,7 @@
    "first": "2026-12-01T19:06:09.510Z",
    "last": "2026-12-01T19:06:09.510Z",
    "notifiedAt": null,
-   "resolvedAt": null,
+   "resolvedAt": "2026-12-02T15:35:57.371Z",
    "notifiedSeverity": null
   },
   "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|SUPPORT_SIGNIN|25": {
@@ -419,8 +419,38 @@
    "first": "2026-12-01T19:06:09.510Z",
    "last": "2026-12-01T19:06:09.510Z",
    "notifiedAt": "2026-12-01T19:06:09.510Z",
+   "resolvedAt": "2026-12-02T15:35:57.371Z",
+   "notifiedSeverity": "red"
+  },
+  "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|CASH_GAP|shift_1796157475806": {
+   "fp": "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|CASH_GAP|shift_1796157475806",
+   "tenant": "edd47b48-0a92-4f87-bb77-f2bb0c309ab3",
+   "tenantName": "Food Zone",
+   "code": "CASH_GAP",
+   "severity": "red",
+   "topic": "cash",
+   "title": "Doaa's drawer was short by 1546.00 EGP (2026-12-01)",
+   "detail": "Counted 2310.00 EGP, should have been 3856.00 EGP. No recorded cause was found (no edits, cash expenses or returns account for it).",
+   "first": "2026-12-02T15:35:57.371Z",
+   "last": "2026-12-02T15:35:57.371Z",
+   "notifiedAt": "2026-12-02T15:35:57.371Z",
    "resolvedAt": null,
    "notifiedSeverity": "red"
+  },
+  "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|UNSIGNED_DAY|2026-11-30": {
+   "fp": "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|UNSIGNED_DAY|2026-11-30",
+   "tenant": "edd47b48-0a92-4f87-bb77-f2bb0c309ab3",
+   "tenantName": "Food Zone",
+   "code": "UNSIGNED_DAY",
+   "severity": "info",
+   "topic": "cash",
+   "title": "2026-11-30 was never signed off in Close the day",
+   "detail": "",
+   "first": "2026-12-02T15:35:57.371Z",
+   "last": "2026-12-02T15:35:57.371Z",
+   "notifiedAt": null,
+   "resolvedAt": null,
+   "notifiedSeverity": null
   }
  },
  "recipients": [],
@@ -508,6 +538,12 @@
    "at": "2026-12-01T19:06:09.510Z",
    "dbBytes": 65488183,
    "checks": 733,
+   "failed": 0
+  },
+  {
+   "at": "2026-12-02T15:35:57.371Z",
+   "dbBytes": 66516604,
+   "checks": 756,
    "failed": 0
   }
  ],
@@ -620,9 +656,21 @@
    "tenantName": "Food Zone",
    "title": "Doaa's drawer was over by 10410.00 EGP (2026-11-30)",
    "text": "If you already know about this, I'll stop reminding you about it for 7 days. It stays open and is still in /status and the weekly report.",
-   "status": "proposed",
+   "status": "expired",
    "createdAt": "2026-12-01T01:50:05.806Z",
    "expiresAt": "2026-12-02T01:50:05.806Z"
+  },
+  "8ccad80a": {
+   "id": "8ccad80a",
+   "type": "acknowledge",
+   "fp": "edd47b48-0a92-4f87-bb77-f2bb0c309ab3|CASH_GAP|shift_1796157475806",
+   "tenant": "edd47b48-0a92-4f87-bb77-f2bb0c309ab3",
+   "tenantName": "Food Zone",
+   "title": "Doaa's drawer was short by 1546.00 EGP (2026-12-01)",
+   "text": "If you already know about this, I'll stop reminding you about it for 7 days. It stays open and is still in /status and the weekly report.",
+   "status": "proposed",
+   "createdAt": "2026-12-02T15:35:57.371Z",
+   "expiresAt": "2026-12-03T15:35:57.371Z"
   }
  },
  "fixLog": [
