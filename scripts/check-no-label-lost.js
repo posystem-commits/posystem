@@ -22,7 +22,9 @@ const allowedKeys = new Set(["tab_delivery", "tab_staff", "staffTitle_unused",
   // look rebuild: each screen now shows one shared title (the tab name) and one plain line instead of its own title block
   "menuEditorTitle", "stockTitle", "receiptsTitle", "expensesTitle", "dashboardTitle", "customersTitle", "closeDayTitle", "settleDeliveryCash" /* the rider card's "Settle up" is now "I received/I paid N. Settle" */, "tablesTitle", "tablesSubtitle", "settingsTitle", "settingsSubtitle", "navHintTables",
   // the Dashboard's payment list now shows how the customer paid (Cash / Visa / ...), so the separate "How customers paid {app}" block is gone
-  "dashAppPaidTitle"]);
+  "dashAppPaidTitle",
+  // the opening-count screen no longer tells the person starting a shift what the last shift counted at closing (so they count the drawer themselves)
+  "openingCountPrevious"]);
 const bad = lostKeys.filter((k) => !allowedKeys.has(k) && !k.startsWith("tab_"));
 console.log(`screen texts before: ${kb.size}, after: ${ka.size}; handlers before: ${cb.size}, after: ${ca.size}`);
 if (bad.length) console.log("LOST TEXTS:", bad.join(", "));

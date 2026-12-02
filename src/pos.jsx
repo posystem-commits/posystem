@@ -9594,12 +9594,10 @@ function POSPrototype({ tenantId }) {
           ) : pendingOpeningCount ? (() => {
             const n = parseFloat(openingCountDraft);
             const valid = openingCountDraft.trim() !== "" && Number.isFinite(n) && n >= 0;
-            const last = lastCountedToday();
             return (
               <div style={{ textAlign: "center" }}>
                 <div style={{ fontFamily: "Fraunces, serif", fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{t("openingCountTitle")}</div>
                 <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>{pendingOpeningCount.name} &middot; {t("openingCountSubtitle")}</div>
-                {last && <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginBottom: 12 }}>{t("openingCountPrevious", { name: last.employeeName, amount: money(last.countedCash) })}</div>}
                 <input
                   type="number"
                   inputMode="decimal"
