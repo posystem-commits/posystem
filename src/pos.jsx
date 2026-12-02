@@ -611,6 +611,9 @@ const STRINGS = {
     closingCountTitle: "Count the cash in the drawer",
     closingCountSubtitle: "Before you clock out, count every note and coin in the drawer and type the total. You can't clock out without it.",
     closingCountConfirm: "Confirm count and clock out",
+    closingChecking: "Checking the latest records…",
+    closingFigureUpdated: "The latest records were checked: this tablet was behind, and the expected cash now includes changes it had not received yet (it showed {{old}} before).",
+    closingFigureOffline: "Could not reach the server to check the latest records, so the expected cash may be out of date.",
     recapCashTitle: "Cash drawer",
     handoverMismatch: "Opened with {{opening}}, but the last shift counted {{previous}} at closing",
     shiftCashLine: "Opened {{opening}} · counted {{counted}} · expected {{expected}}",
@@ -1827,6 +1830,9 @@ const STRINGS = {
     closingCountTitle: "عدّ النقدية في الدرج",
     closingCountSubtitle: "قبل تسجيل الانصراف، عدّ كل الأوراق والعملات في الدرج واكتب الإجمالي. لا يمكنك تسجيل الانصراف بدون ذلك.",
     closingCountConfirm: "تأكيد العد وتسجيل الانصراف",
+    closingChecking: "جارٍ التحقق من أحدث السجلات…",
+    closingFigureUpdated: "تم التحقق من أحدث السجلات: كان هذا الجهاز متأخرًا، والنقدية المتوقعة الآن تشمل تغييرات لم تصله بعد (كانت {{old}} من قبل).",
+    closingFigureOffline: "تعذّر الاتصال بالخادم للتحقق من أحدث السجلات، لذلك قد تكون النقدية المتوقعة غير محدّثة.",
     recapCashTitle: "درج النقدية",
     handoverMismatch: "بدأت بـ {{opening}} لكن آخر وردية عدّت {{previous}} عند الإغلاق",
     shiftCashLine: "بدأت بـ {{opening}} · العد {{counted}} · المتوقع {{expected}}",
@@ -2772,7 +2778,7 @@ that you don't see it and it may not be included in their current plan — don't
 - **Expenses** (manager-only): log business expenses with a supplier, category, and paid/unpaid status, see totals, outstanding payables, and a by-category breakdown. Like the Dashboard and Receipts, it can be filtered by Month (a month dropdown), a single Day (a calendar), or a custom Range (any start and end date) using the toggle at the top; the totals, payables and category breakdown follow the chosen period.
 - **Dashboard** (manager-only) has three sections — **Sales** (everything described next), **Employees** (the revenue leaderboard and team performance) and **Shifts** (open shifts right now, day check, shift history). Sales: a "Show" row under the period picker (offered once the restaurant has a price list, has switched a delivery app on in Settings > payment methods, or the period has orders paid through one) narrows every figure on the page to All orders, Restaurant only, or one delivery app; with an app or Restaurant only chosen the Expenses and Net profit tiles are hidden (expenses belong to the whole restaurant), and the Payment methods card shows how the CUSTOMERS paid, so an app order the customer paid in cash or by card counts as Cash or Visa there (an app order with no Cash / Visa choice stays on its app line, marked Not specified) — this changes only how that list is shown: the Shift tab, the closing and what an app still owes are not affected. On the Order screen, when the payment method is Talabat or Elmenus, an optional "The customer paid {app} by: Cash / Visa" choice appears; it is saved on the order and shown in the receipt detail. An order paid through a delivery app never enters the cash drawer — the app owes the restaurant that money (see "Owed by delivery apps"). Revenue, orders, average order value, an explicit Expenses figure for the period, net profit (revenue minus that expenses figure, with a hint spelling out the subtraction), discounts given, a revenue trend chart, items sold (a category dropdown on that card narrows it to one menu category and lists every dish in it with how many were sold in the period, including dishes that sold none), payment-method mix, and order source — all filterable by Month (a month and a year dropdown), by a single Day (a calendar that opens from the date button), or by a custom Range (any start and end date, e.g. "last 10 days" or a specific week) using the toggle and date picker(s) at the top, so it isn't locked to "this month." Which calendar day an order counts toward follows the Shift hours set in Settings — an order placed after midnight but before the next shift's configured start still counts toward the day that shift began, so a 6pm–2am shift never gets split across two days here. At the bottom of the Dashboard, a "Delivery report — day by day" card lists every delivery order of the chosen period for each delivery agent, one row per day: number of orders, order amount (without the fee), delivery fees, the agent's share of the fees, what the restaurant keeps from the fees (not a share of the day's sales), and cash collected. The printed report ends each day and the total with "Owes restaurant": the cash collected minus the agent's share of the fees (it says "Restaurant owes rider" instead when the fees are bigger than the cash), the same sum as the Shift tab. A drop-down picks one agent or all agents, tapping a day opens its individual orders (with the area, payment method and whether each is settled), and "Print report" prints one page per agent. It covers settled and not-yet-settled orders alike; the agent's share of a settled order is the one saved at settlement, and for an unsettled order it follows the current delivery-fee setting. Orders with no agent assigned appear under "No agent assigned".
 - **Customers**: anyone whose phone number was entered at checkout is saved here automatically; each row shows the phone, address, number of orders, last order and, once the history has loaded, the total they have spent. An "Add" card at the bottom saves a customer by hand (name, phone, address), and a manager can "Remove" a customer (their past orders stay in Receipts). Opening a customer also shows the dishes they order most and an "Order again" button on each past order, which opens the Order screen with those dishes (the ones still on the menu and in stock) and, for a delivery order, the customer's details and area. A search box at the top finds a customer by name or phone number; tapping a customer (or searching until only one is left) opens their full order history from every saved month — date and time, ticket number, delivery area or table, the items, the total and any Unpaid, Cancelled or Refunded mark — with the number of orders and the total spent (cancelled and refunded orders are listed but not counted). Managers also see "Import from Excel" and "Export to Excel" buttons on this screen: Export downloads every customer (name, phone, address, number of orders, last order date) as an Excel file; Import takes an .xlsx or .csv sheet with a phone column (name and address optional, columns in any order, English or Arabic headings), shows a preview of who will be added or updated, and only saves after you confirm — customers are matched by phone number (+20, 0 and spacing differences don't matter), a blank cell never erases stored details, order counts are kept, nothing is ever deleted, and a template can be downloaded from the import window.
-- **Shift**: shows the currently clocked-in employee's personal stats (hours worked, their orders, their revenue) plus a by-payment-method breakdown of everything sold since clock-in (every employee's orders), including how many orders had a discount and the total discount amount, and — if any expenses were logged since clock-in — how many and their total, subtracted from net sales into a clearly-labeled "Net after expenses" line so it's obvious that figure already accounts for spending, not just sales. Every shift starts and ends with a cash count: signing in (clocking in) first asks you to count the drawer and type the total — you can't start without it — and "Clock out" first checks for delivery orders that are still with the riders and not settled (the same ones the Delivery cash reconciliation lists): if there are any, a reminder pop-up shows how many unsettled orders there are and what they add up to, and offers "Settle now" (goes to the Shift tab to settle with the riders, then clock out again) or "Close the shift anyway" — it is only a reminder, it never blocks closing. Then "Clock out" asks for the closing count the same way (you can't clock out without it), then ends the shift and shows a recap with what was expected, what was counted and the difference. Each shift's opening count, closing count and difference are saved and shown in the Staff tab's shift list, with a warning if a shift opened with a different amount than the previous shift counted at closing. Every employee (not just managers) also sees: a cash reconciliation panel (opening float, cash sales, one line for the cash delivery riders actually handed in after keeping their share, expected vs. counted cash, variance; the expected cash only subtracts cash expenses recorded during this shift — ones a previous shift already took out of the drawer are not subtracted again), a Visa/InstaPay/wallet reconciliation panel (expected vs. confirmed-on-statement per method, with variance), and — if delivery riders are tracked — a per-rider delivery cash reconciliation panel showing each rider's cash collected, delivery fees kept, what's owed, the list of delivery addresses they went to that shift, and a "Settle up" button. "Print shift report" / "Download" produce one combined report covering all of the above sections together, expenses included. Each cash expense on the shift screen and the printed report is named by what was written when it was logged (the supplier and/or the note) and only by its category when nothing was written.
+- **Shift**: shows the currently clocked-in employee's personal stats (hours worked, their orders, their revenue) plus a by-payment-method breakdown of everything sold since clock-in (every employee's orders), including how many orders had a discount and the total discount amount, and — if any expenses were logged since clock-in — how many and their total, subtracted from net sales into a clearly-labeled "Net after expenses" line so it's obvious that figure already accounts for spending, not just sales. Every shift starts and ends with a cash count: signing in (clocking in) first asks you to count the drawer and type the total — you can't start without it — and "Clock out" first checks for delivery orders that are still with the riders and not settled (the same ones the Delivery cash reconciliation lists): if there are any, a reminder pop-up shows how many unsettled orders there are and what they add up to, and offers "Settle now" (goes to the Shift tab to settle with the riders, then clock out again) or "Close the shift anyway" — it is only a reminder, it never blocks closing. Then "Clock out" asks for the closing count the same way (you can't clock out without it), then ends the shift and shows a recap with what was expected, what was counted and the difference. When the closing count is confirmed the app first re-reads the latest receipts and expenses from the server, so the expected cash is not based on a tablet that is behind; the recap says when the figure was updated by that, or that the server could not be reached to check it. Close the day always recomputes from the saved orders, so editing an old order later still changes that closed shift's recalculated figure. Each shift's opening count, closing count and difference are saved and shown in the Staff tab's shift list, with a warning if a shift opened with a different amount than the previous shift counted at closing. Every employee (not just managers) also sees: a cash reconciliation panel (opening float, cash sales, one line for the cash delivery riders actually handed in after keeping their share, expected vs. counted cash, variance; the expected cash only subtracts cash expenses recorded during this shift — ones a previous shift already took out of the drawer are not subtracted again), a Visa/InstaPay/wallet reconciliation panel (expected vs. confirmed-on-statement per method, with variance), and — if delivery riders are tracked — a per-rider delivery cash reconciliation panel showing each rider's cash collected, delivery fees kept, what's owed, the list of delivery addresses they went to that shift, and a "Settle up" button. "Print shift report" / "Download" produce one combined report covering all of the above sections together, expenses included. Each cash expense on the shift screen and the printed report is named by what was written when it was logged (the supplier and/or the note) and only by its category when nothing was written.
 - **Close the day** (the tab is named Closing; open to every employee, whatever their role; comes with Shift tracking): pick a business day and see, in one place, how it went (revenue, orders, payment methods, discounts, cancellations/refunds, expenses, net), then the cash drawer shift by shift — what each shift opened with (its counted opening), cash received, cash paid out (cash handed back to customers + cash expenses), what the drawer SHOULD hold, what was counted at closing, and the gap — with the whole-day total. Below that, "Why there is a gap" explains each gap in plain words, with who/when/how much: it lists the recorded events that could be behind it (an order whose payment method was changed after it was paid, dishes removed or added after payment, a cancelled order with no recorded return, a cash expense dated that day but outside every shift) and finds the combination that adds up to the gap, saying "together these explain the whole gap" or how much is still unexplained. If the gap only appeared after the shift was closed it says so and what changed. For cash that moved between one shift's closing count and the next shift's opening count it works out what the drawer should have held from the cash received and paid out in between (including orders taken while nobody had a shift). The whole-day row covers every cash movement. At the bottom anyone can press "Close the day" to sign the day off: it saves the figures as the day's record (a note explaining the gap is required when there is a cash gap), and later the screen shows anything that changed since closing; Print and Download give a report. "Also check" lists orders taken outside any shift, unpaid orders, shifts still open, auto-closed shifts and shifts without a cash count. Below the drawer table there is a "Cash collected at the end of the day" box: type the cash taken out of the drawer at the end of that business day (for restaurants that collect the day's cash around the last count). The last shift's drawer is then checked as should be − collected = counted, so a real shortage shows up and a correct collection shows as matching; until an amount is typed, a last-shift difference is shown as an "≈ collection" in blue (not a shortage) and does not need a note to close the day. Each day is checked on its own — the next day's first count is never compared with the previous day's (the one exception: a shift that was left open for more than a day by a missed clock-out and finally closed today is compared with the next opening today). On the drawer report (screen and print) the cash paid out is split into separate lines: "Expenses paid out" (cash expenses only), "Delivery agents' share of fees" (what riders kept from the cash they handed in, or were paid, when delivery was settled) and "Returned orders". Below the gaps there is a "Delivery cash settled during this shift" block for each shift in which delivery orders were settled: how many orders, the cash handed in and the fees the agents kept, with a warning list for settlements that look wrong — an order from an earlier day, an order assigned to a delivery app (Talabat, Elmenus...) as if it were a rider, or an order with no cash collected. The cash of a warned settlement is also offered to "Why there is a gap" as a possible cause ("if that cash was never handed over, this explains a shortage of ...").
 - **Staff** (no longer a tab; the employee roster is managed in **Settings › Team & access**, and the leaderboard, team performance, "Open shifts right now", "Day check" and shift history are in the **Dashboard** under Employees and Shifts): manage the employee roster (name + 4-digit PIN). An employee can only ever edit their OWN PIN, not a colleague's. Also shows a 30-day revenue leaderboard, an "Open shifts right now" list (managers only — everyone currently clocked in on any device, with orders/revenue so far), and shift history. Shift numbers in this list are always worked out from the current orders (so an order edited or a pay-later bill that grew after clock-out is reflected) and show the payment-method split; a shift nobody clocked out of is closed automatically the next time that person signs in, and marked "auto-closed". Managers also get a "Day check" card: pick a business day and see every completed order grouped by the shift it was rung up in — plus a "Not in any logged shift" row for orders taken while the person had no shift in the log — adding up to exactly the Dashboard's revenue for that day. Managers can tap any past shift, or any currently open shift, to see its full detail: orders completed, net sales, payment-method breakdown, and every ticket from that shift — reconstructed live from receipts rather than the few numbers stored in the shift log. For a shift that's still in progress, the detail view is marked "Live now" and keeps refreshing every few seconds so a manager can watch that employee's sales come in in real time.
 - **Settings** is a hub with a search box on top and the groups as a list on the left (above the settings on a phone); each setting inside a group is a row with a short description that opens when tapped, and searching opens every matching row. The seven groups are — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes, and Package and subscription: the package, the date access ends and who to contact to renew; a \"Time to renew\" notice appears as a banner at the top, with \"Got it\", in the last 7, 3 and 1 days); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
@@ -3591,6 +3597,8 @@ function POSPrototype({ tenantId }) {
   const [closingCountOpen, setClosingCountOpen] = useState(false);
   const [settleReminderOpen, setSettleReminderOpen] = useState(false); // shown before the closing count when riders still hold unsettled delivery orders
   const [closingCountDraft, setClosingCountDraft] = useState("");
+  const [closingChecking, setClosingChecking] = useState(false); // closing: re-reading the latest records from the server
+  const closingCheckRef = useRef(false);
   const [returnDialog, setReturnDialog] = useState(null); // { receipt, action: "cancel" | "refund", method } — which way the money goes back to the customer
   const [moveOrderPrompt, setMoveOrderPrompt] = useState(null); // { from, to, count } — leaving a table that has items: move them or keep them there?
   const [confirmDialog, setConfirmDialog] = useState(null); // { message, onConfirm } | null — replaces window.confirm, which this preview's sandbox silently blocks
@@ -8468,20 +8476,69 @@ function POSPrototype({ tenantId }) {
     }
     startClosingCount();
   };
+  // Re-reads this shift's receipts and expenses straight from the server (this tablet's copy can be behind: asleep, offline,
+  // or another device did the settling) and puts them on screen. Never throws: `ok` is false when the server could not
+  // be reached, so the caller can say so instead of trusting an old copy.
+  const refreshShiftRecords = async () => {
+    if (!shiftStart) return { ok: false };
+    try {
+      const rec = {};
+      const exp = {};
+      for (const mk of monthKeysInRange(storageMonthOf(shiftStart), thisMonthKey())) {
+        const r = await storage.get(`receipts:${mk}`, false);
+        rec[mk] = r?.value ? JSON.parse(r.value) : [];
+        if (r?.updated_at) dataVersionsRef.current[`receipts:${mk}`] = r.updated_at;
+        const e = await getSharedWithRetry(storage, `expenses:${mk}`);
+        exp[mk] = e?.value ? JSON.parse(e.value) : [];
+        if (e?.updated_at) dataVersionsRef.current[`expenses:${mk}`] = e.updated_at;
+      }
+      setReceiptsByMonth((prev) => ({ ...prev, ...rec }));
+      setExpensesByMonth((prev) => ({ ...prev, ...exp }));
+      return { ok: true, receipts: { ...receiptsByMonth, ...rec }, expenses: { ...expensesByMonth, ...exp } };
+    } catch (e) {
+      return { ok: false };
+    }
+  };
+  // The same expected-cash sum as the Shift screen (opening + cash in - cash handed back - cash expenses - riders' share),
+  // worked out from whatever receipts and expenses it is given.
+  const expectedCashFrom = (receiptsMap, expensesMap) => {
+    const pool = monthKeysInRange(storageMonthOf(shiftStart), thisMonthKey()).flatMap((mk) => receiptsMap[mk] || []);
+    const f = cashFlows(pool, Object.values(expensesMap).flat(), (iso) => iso >= shiftStart);
+    return round2(openingFloatNum + f.cashIn - f.cashReturned - f.cashExpenses - (f.riderPay || 0));
+  };
   const startClosingCount = () => {
     setSettleReminderOpen(false);
     setClosingCountDraft("");
     setClosingCountOpen(true);
+    refreshShiftRecords(); // warm up: by the time the count is typed this tablet already has the latest records
   };
   // Runs once the closing count has been typed in — the only way a shift gets closed. Saves the
   // opening cash, what the app expected, what was counted and the difference with the shift.
-  const performClockOut = (counted) => {
-    if (!currentEmployee || shiftRecap) return;
+  const performClockOut = async (counted) => {
+    if (!currentEmployee || shiftRecap || closingCheckRef.current) return;
+    // The expected cash is worked out from the latest records on the server, not from this tablet's copy.
+    closingCheckRef.current = true;
+    setClosingChecking(true);
+    const fresh = await refreshShiftRecords();
+    closingCheckRef.current = false;
+    setClosingChecking(false);
     setClosingCountOpen(false);
     const clockOutTime = new Date().toISOString();
     const hoursMs = shiftStart ? new Date(clockOutTime) - new Date(shiftStart) : 0;
-    const top = myTopSeller();
-    const expected = Math.round(expectedCash * 100) / 100;
+    const tabletExpected = Math.round(expectedCash * 100) / 100; // what this tablet believed before re-reading
+    const expected = fresh.ok ? expectedCashFrom(fresh.receipts, fresh.expenses) : tabletExpected;
+    const figureNote = !fresh.ok ? "offline" : Math.abs(expected - tabletExpected) > 0.004 ? "updated" : null;
+    const myDone = fresh.ok
+      ? monthKeysInRange(storageMonthOf(shiftStart), thisMonthKey()).flatMap((mk) => fresh.receipts[mk] || []).filter((r) => r.status === "completed" && r.timestamp >= shiftStart && r.servedBy?.id === currentEmployee.id)
+      : myShiftCompleted;
+    const myRevenue = myDone.reduce((sum, r) => sum + r.total, 0);
+    const myAvg = myDone.length > 0 ? myRevenue / myDone.length : 0;
+    const top = (() => {
+      const counts = {};
+      myDone.forEach((r) => (r.items || []).forEach((it) => { counts[it.name] = (counts[it.name] || 0) + it.qty; }));
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      return entries.length === 0 ? null : { name: entries[0][0], qty: entries[0][1] };
+    })();
     const variance = Math.round((counted - expected) * 100) / 100;
     const openEntry = openShifts[currentEmployee.id];
     const openingCounted = !!(openEntry && openEntry.clockIn === shiftStart && openEntry.openingCash !== undefined);
@@ -8489,12 +8546,12 @@ function POSPrototype({ tenantId }) {
     setCountedCash(String(counted));
     setShiftRecap({
       name: currentEmployee.name,
-      orders: myShiftCompleted.length,
-      revenue: myShiftRevenue,
-      avg: myShiftAvgOrder,
+      orders: myDone.length,
+      revenue: myRevenue,
+      avg: myAvg,
       hoursMs,
       topSeller: top,
-      cash: { opening: openingFloatNum, counted, expected, variance, previousCount },
+      cash: { opening: openingFloatNum, counted, expected, variance, previousCount, figureNote, tabletExpected },
     });
     Promise.resolve(
       appendShiftLogEntry({
@@ -8503,14 +8560,15 @@ function POSPrototype({ tenantId }) {
         employeeName: currentEmployee.name,
         clockIn: shiftStart,
         clockOut: clockOutTime,
-        orders: myShiftCompleted.length,
-        revenue: myShiftRevenue,
+        orders: myDone.length,
+        revenue: myRevenue,
         openingCash: openingFloatNum,
         openingCounted,
         previousCount,
         countedCash: counted,
         expectedCash: expected,
         cashVariance: variance,
+        ...(figureNote === "offline" ? { expectedUnverified: true } : {}), // the server could not be reached to re-check
       })
     ).then((res) => {
       // The same shift was already closed on another screen: the first count is the one on record, so
@@ -13851,6 +13909,12 @@ function POSPrototype({ tenantId }) {
                 {shiftRecap.cash.previousCount !== null && shiftRecap.cash.previousCount !== shiftRecap.cash.opening && (
                   <div style={{ marginTop: 6, fontSize: 11.5, color: "#A6534A" }}>{t("handoverMismatch", { opening: money(shiftRecap.cash.opening), previous: money(shiftRecap.cash.previousCount) })}</div>
                 )}
+                {shiftRecap.cash.figureNote === "updated" && (
+                  <div style={{ marginTop: 6, fontSize: 11.5, color: COLORS.charcoalSoft, lineHeight: 1.45 }}>{t("closingFigureUpdated", { old: money(shiftRecap.cash.tabletExpected) })}</div>
+                )}
+                {shiftRecap.cash.figureNote === "offline" && (
+                  <div style={{ marginTop: 6, fontSize: 11.5, color: "#A6534A", lineHeight: 1.45 }}>{t("closingFigureOffline")}</div>
+                )}
               </div>
             )}
             {shiftRecap.orders > 0 ? (
@@ -14072,8 +14136,8 @@ function POSPrototype({ tenantId }) {
                 style={{ width: "100%", boxSizing: "border-box", textAlign: "center", fontSize: 20, fontFamily: "IBM Plex Mono, monospace", padding: "12px 10px", borderRadius: 8, border: "1px solid #C9C2B2", background: "#FFFFFF", color: "#111111", marginBottom: 16 }}
               />
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => setClosingCountOpen(false)} style={{ flex: 1, padding: "11px 0", borderRadius: 8, border: "1px solid #C9C2B2", background: "transparent", color: COLORS.charcoal, fontSize: 13, cursor: "pointer" }}>{t("cancel")}</button>
-                <button disabled={!valid} onClick={() => performClockOut(Math.round(n * 100) / 100)} style={{ flex: 2, padding: "11px 0", borderRadius: 8, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600, cursor: valid ? "pointer" : "not-allowed", opacity: valid ? 1 : 0.5 }}>{t("closingCountConfirm")}</button>
+                <button disabled={closingChecking} onClick={() => setClosingCountOpen(false)} style={{ flex: 1, padding: "11px 0", borderRadius: 8, border: "1px solid #C9C2B2", background: "transparent", color: COLORS.charcoal, fontSize: 13, cursor: closingChecking ? "not-allowed" : "pointer", opacity: closingChecking ? 0.5 : 1 }}>{t("cancel")}</button>
+                <button disabled={!valid || closingChecking} onClick={() => performClockOut(Math.round(n * 100) / 100)} style={{ flex: 2, padding: "11px 0", borderRadius: 8, border: "none", background: theme.primary, color: "#FBF8F2", fontSize: 13, fontWeight: 600, cursor: valid && !closingChecking ? "pointer" : "not-allowed", opacity: valid && !closingChecking ? 1 : 0.5 }}>{closingChecking ? t("closingChecking") : t("closingCountConfirm")}</button>
               </div>
             </div>
           </div>
