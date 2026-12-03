@@ -15,7 +15,27 @@ export async function GET(req, { params }) {
   const gate = await requireActiveTenant(params.tenantId);
   if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: 403 });
 
-  const { data, error } = await supabaseAdmin()
+  const db = supabaseAdmin();
+  // A client that already holds this version (it passes the updated_at it has as ?since=) is told so
+  // instead of being sent the whole value again — how screens stay fresh without re-downloading months
+  // of receipts every few seconds. The version stamp is read FIRST, on its own: the value (months of receipts can be
+  // megabytes) is only read from the database when the stamp shows it moved, so an "unchanged" answer costs the
+  // database almost nothing, not just the browser.
+  const since = new URL(req.url).searchParams.get("since");
+  if (since) {
+    const { data: meta, error: metaError } = await db
+      .from("tenant_pos_kv")
+      .select("updated_at")
+      .eq("tenant_id", params.tenantId)
+      .eq("key", params.key)
+      .maybeSingle();
+    if (metaError) return NextResponse.json({ error: metaError.message }, { status: 500 });
+    if (meta?.updated_at && since === meta.updated_at) return NextResponse.json({ unchanged: true, updated_at: meta.updated_at });
+  }
+
+  // The value comes back with its own version stamp, so if the record moved between the two reads the caller
+  // still gets a matching pair.
+  const { data, error } = await db
     .from("tenant_pos_kv")
     .select("value, updated_at")
     .eq("tenant_id", params.tenantId)
@@ -23,11 +43,6 @@ export async function GET(req, { params }) {
     .maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  // A client that already holds this version (it passes the updated_at it has as ?since=) is told so
-  // instead of being sent the whole value again — how screens stay fresh without re-downloading months
-  // of receipts every few seconds.
-  const since = new URL(req.url).searchParams.get("since");
-  if (since && data?.updated_at && since === data.updated_at) return NextResponse.json({ unchanged: true, updated_at: data.updated_at });
   return NextResponse.json({ value: data?.value ?? null, updated_at: data?.updated_at ?? null });
 }
 
