@@ -15325,10 +15325,16 @@ function CustomerMenuView({ tableId, tenantId, callCenter = false, preview = fal
   useEffect(() => {
     if (!callCenter || !agent) return;
     let cancelled = false;
+    // The customer list is big (Food Zone's is about 1.9 MB), so every minute only ask whether it changed — the server answers
+    // "unchanged" from the record's version stamp alone — and download the list only when it did.
+    let version = null;
     const loadCustomers = async () => {
       try {
-        const r = await storage.get("customers-directory", false);
-        if (!cancelled) setCcCustomers(r?.value ? JSON.parse(r.value) : {});
+        const res = await storage.getMany(["customers-directory"], version ? { "customers-directory": version } : {});
+        const r = res["customers-directory"];
+        if (!r || r.unchanged || cancelled) return;
+        setCcCustomers(r.value ? JSON.parse(r.value) : {});
+        version = r.updated_at || "none"; // remembered only once the list was applied, so a failed read is simply asked again
       } catch (e) {
         // keep the last list we had
       }
@@ -15735,6 +15741,14 @@ function CustomerMenuView({ tableId, tenantId, callCenter = false, preview = fal
     }
   };
 
+  // (This effect sits ABOVE the sign-in return below on purpose: a hook placed after an early return makes React crash the
+  // page with "Rendered more hooks" the moment the agent finishes signing in.)
+  // A device that has never seen this restaurant waits for its real details instead of showing stock ones.
+  // A restaurant that never set its own name shows the one it was registered under.
+  useEffect(() => {
+    if (!loaded || restaurantName) return;
+    fetch(`/api/pos/${encodeURIComponent(tenantId)}/status`).then((r) => r.json()).then((st) => { if (st?.restaurant_name) setRestaurantName((cur) => cur || st.restaurant_name); }).catch(() => {});
+  }, [loaded]);
   if (callCenter && !agent) {
     const picked = ccRoster.find((e) => e.id === ccPickedId) || null;
     const pressDigit = ccPressDigit;
@@ -15875,12 +15889,6 @@ function CustomerMenuView({ tableId, tenantId, callCenter = false, preview = fal
     </>
   );
 
-  // A device that has never seen this restaurant waits for its real details instead of showing stock ones.
-  // A restaurant that never set its own name shows the one it was registered under.
-  useEffect(() => {
-    if (!loaded || restaurantName) return;
-    fetch(`/api/pos/${encodeURIComponent(tenantId)}/status`).then((r) => r.json()).then((st) => { if (st?.restaurant_name) setRestaurantName((cur) => cur || st.restaurant_name); }).catch(() => {});
-  }, [loaded]);
   if (!loaded && !siteBoot && !bootCache) return <BootLoader />;
 
   // The published website look. Everything it shows and does comes from the state above, so ordering
