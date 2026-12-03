@@ -3,8 +3,10 @@
 name: Monitor
 
 on:
-  schedule:
-    - cron: "7 * * * *"   # every hour, 7 minutes past
+  # PAUSED 2026-12-03 at the owner's request: the hourly run is switched off (it read about 3.8 MB of restaurant data every hour).
+  # To switch it back on, remove the "#" in front of the next two lines and push. It can still be started by hand (Actions > Monitor > Run workflow).
+  # schedule:
+  #   - cron: "7 * * * *"   # every hour, 7 minutes past
   workflow_dispatch: {}
 
 concurrency:
