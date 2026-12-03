@@ -9,6 +9,7 @@ import CustomersImportModal, { exportCustomersFile } from "@/src/customers/Custo
 import { buildPlan as buildCustomersPlan, applyPlan as applyCustomersPlan } from "@/src/customers/importLogic";
 import { buildTicket as buildKitchenTicket, ticketBodyHtml as kitchenTicketBodyHtml, addToQueue as addToKitchenQueue, parseQueue as parseKitchenQueue, ticketsToPrint as kitchenTicketsToPrint, KITCHEN_MODES } from "@/src/kitchen/kitchenTicket";
 import { buildPlan as buildStockImportPlan } from "@/src/stock/importLogic";
+import { bookKey as recipeBookKey, recipeFieldsFor, withoutRecipe, refsOf as recipeRefsOf, mergeIntoBook as mergeRecipeBook, sameRecipe, recipeOfItem, cleanRecipe } from "@/src/recipeBook";
 import { orderCategoriesByMain, mainTabsFor, addSubToMain, removeSubFromMain, removeSubEverywhere, moveMain, cleanMains } from "@/src/menu/mainCategories";
 import { parseQty as parseRecipeQty, fmtRecipeQty, isCountUnit, QUICK_FRACTIONS } from "@/src/recipe/qty";
 // Opened only by the secret gesture on the login screen, so it is fetched only then.
@@ -1320,6 +1321,7 @@ const STRINGS = {
     notice_orderSavedNoCustomer: "Order saved — customer details couldn't be saved this time",
     notice_orderSavedOk: "Order saved and stock updated",
     notice_orderCancelled: "Order #{{n}} cancelled, stock restored",
+    notice_orderCancelledFallback: "Order #{{n}} cancelled. Its saved recipe could not be found, so stock was restored using each dish's current recipe.",
     notice_orderRefunded: "Order #{{n}} refunded — stock not restored",
     notice_noPhoneOnFile: "Order #{{n}} has no phone number on file — couldn't send WhatsApp update",
     notice_whatsappSentTo: "WhatsApp update sent to {{name}}",
@@ -1333,6 +1335,7 @@ const STRINGS = {
     openWhatsApp: "Open WhatsApp",
     notice_orderMarked: "Order #{{n}} marked \"{{status}}\"",
     notice_orderUpdated: "Order #{{n}} updated",
+    notice_orderUpdatedFallback: "Order #{{n}} updated. Its saved recipe could not be found, so stock was adjusted using each dish's current recipe.",
     notice_shiftStartSaveFailed: "Couldn't save new shift start",
     notice_newShiftStarted: "New shift started",
     notice_recognizedCustomer: "Recognized returning customer: {{name}}",
@@ -2539,6 +2542,7 @@ const STRINGS = {
     notice_orderSavedNoCustomer: "تم حفظ الطلب — تعذّر حفظ بيانات العميل هذه المرة",
     notice_orderSavedOk: "تم حفظ الطلب وتحديث المخزون",
     notice_orderCancelled: "تم إلغاء الطلب رقم {{n}}، وتمت استعادة المخزون",
+    notice_orderCancelledFallback: "تم إلغاء الطلب رقم {{n}}. تعذّر العثور على الوصفة المحفوظة له، لذلك تمت استعادة المخزون بحسب الوصفة الحالية لكل صنف.",
     notice_orderRefunded: "تم استرجاع الطلب رقم {{n}} — لم تتم استعادة المخزون",
     notice_noPhoneOnFile: "الطلب رقم {{n}} لا يحتوي على رقم هاتف مسجل — تعذّر إرسال رسالة نصية",
     notice_whatsappSentTo: "تم إرسال تحديث واتساب إلى {{name}}",
@@ -2552,6 +2556,7 @@ const STRINGS = {
     openWhatsApp: "فتح واتساب",
     notice_orderMarked: "تم وضع الطلب رقم {{n}} كـ \"{{status}}\"",
     notice_orderUpdated: "تم تحديث الطلب رقم {{n}}",
+    notice_orderUpdatedFallback: "تم تحديث الطلب رقم {{n}}. تعذّر العثور على الوصفة المحفوظة له، لذلك تم تعديل المخزون بحسب الوصفة الحالية لكل صنف.",
     notice_shiftStartSaveFailed: "تعذّر حفظ بداية الوردية الجديدة",
     notice_newShiftStarted: "تم بدء وردية جديدة",
     notice_recognizedCustomer: "تم التعرف على عميل سابق: {{name}}",
@@ -2774,7 +2779,7 @@ that you don't see it and it may not be included in their current plan — don't
 - **Tables**: (the number of tables and the table QR codes now live in **Settings › Restaurant**; there you tick which tables to print and each prints on its own page) set how many tables the restaurant has, rename any of them, see which are occupied, and generate/print a QR code per table that customers can scan to view the live menu and place their own order. The tab shows the tables as small tiles (name, Available/Occupied, and small badges for a new order, a bill requested and each unpaid ticket); tapping a tile opens a panel beside it (below it on a phone) with that table's details: the rename field, any bill-requested or new-order notice, the open ticket's items and subtotal, and the buttons described next. A table shows "Occupied" while it has an open ticket or a saved unpaid (pay-later) invoice; each unpaid invoice is listed in that panel with its ticket number, date, items and total, with its own "Mark as paid" button (confirms, then marks that invoice paid) and an "Add items" button (while a table has an unpaid invoice and nothing else open, the "Open ticket" button is hidden — "Add items" replaces it) (opens the Order screen on that table in an "adding to unpaid invoice" mode: pick the items, then press "Add these items to #N" to merge them into that invoice; in this mode the payment choices and the Save button are hidden so the items can only go to that invoice; Cancel leaves that mode), and shows a "Bill requested" badge with the customer's chosen payment method once they use the QR menu's checkout option — staff confirm payment with a "Mark as paid" button, which clears the table.
 - **Delivery** (no longer a tab; its contents moved: the online-ordering link, the call center link and the website builder are in **Settings › Online ordering**; delivery zones, fees and the agent's share of the fee are in **Settings › Sales & payments**; the "Delivery employee report" is at the bottom of the **Shift** tab): also shows a separate call center ordering link (copy it for the call center team): it opens the same menu and ordering as the online link, but agents first sign in with their staff name and PIN, and a phone/name search finds returning customers from the Customers list and fills in their name and address; the order shows up for review like any other online order, labeled as a call center order with the agent's name. Shows the shareable online-ordering link (for social media — customers browse the live menu and order pickup/delivery without a table's QR code) and lets you set delivery zones with a fee per zone, which customers pick from at checkout. The delivery fee retention setting (Settings tab) controls how much of each delivery fee the restaurant keeps vs. the rider — either a flat percentage or a fixed amount per delivery. At the bottom of the Delivery tab there is also a "Delivery employee report" (shown when staff tracking is included in the package): tap one or more delivery employees (or "Select all") and it lists the orders not yet settled with each of them — client name, phone, address, how it was paid and the order amount, with the delivery fee shown separately. For each employee it also shows the cash they collected, minus their share of the delivery fees, which gives what they owe the restaurant (or what the restaurant owes them) — the same figures as the Delivery cash reconciliation in the Shift tab, and it empties once you settle up there. "Print report" prints one page per selected employee with signature lines. Only orders assigned to that employee on the Order screen appear in it. After an order is saved, anyone signed in (not only managers) can change who it is assigned to with the "Reassign" dropdown on the order in the Receipts tab (when team tracking is included).
 - **Website** (no longer a tab: it is in **Settings › Online ordering**; manager-only; comes with the Online ordering link feature): turns the online-ordering link into a branded website for the restaurant. A manager picks one of five looks (Classic, Modern, Dark, Bold, Minimal — each sets fonts, shapes and layout together), can override the button and highlight colors (otherwise the brand colors from Settings are used), uploads a cover photo and up to 6 gallery photos, writes a tagline and an "About us" text in English and Arabic, adds an announcement banner, address and social links (Instagram, Facebook, TikTok, WhatsApp, website), chooses which sections show (About, Popular items row, Gallery, Opening hours — the hours and the "Open now / Closed" badge come from Settings → Shift hours) and chooses the language the page opens in. A live phone preview sits next to the controls (a "Preview" button on phones). Everything saves automatically, but customers keep seeing the original ordering page until the "Published" switch is turned on, and it can be switched off again at any time. The tab also lets the manager claim a short web address (for example /r/my-restaurant) to share on social media or print on menus; the original long link keeps working. Orders can't be sent from the preview. In the Menu editor, each dish has an "On your website" section: labels (Popular, New, Spicy, Vegetarian, Chef's pick) and a "Show in the Popular row" checkbox. Dish photos and the short description are what the website shows on each menu card. The website look also applies to table QR menus once published.
-- **Receipts**: order history shown as a compact list (ticket number and table, time and payment method, the amount and a status badge: Paid, Unpaid, Cancelled or Refunded); tapping a row opens that receipt in a panel beside the list (below it on a phone) with all of its buttons — Print, Kitchen ticket, Edit, Cancel order, Refund order, Mark order as paid, the edit history — and the "Details" link for the full receipt window. Filterable by Month, by a single Day, or by a custom Range — the same Month/Day/Range toggle and date picker(s) as the Dashboard. Cancel (restores stock, use when an order never went out) and Refund (stock stays deducted, use when it was already served; the time is recorded) both open a window asking HOW the money goes back to the customer (Cancel also requires a written reason, which is saved on the receipt; the Shift report and the Close the day report show how many orders were cancelled and their total value, listing each cancelled order with its reason, and refunded orders separately) — it defaults to the way the order was paid (for a split payment, as paid) and can be changed to cash, Visa, InstaPay or wallet; that choice is saved on the receipt and used in the cash drawer check (an unpaid pay-later order has nothing to return), since neither can be undone — Edit does not, since it can just be edited again. On the Close the day drawer report (screen and print) each shift and the whole day show the cash handed back for cancelled/refunded orders on its own "Returned orders" line, separate from the "Expenses paid out" line. Editing lets you change each item's quantity (stock adjusts to match) only while the order is still unpaid — once an order is paid its quantities are locked and cannot be changed (the payment method, discount and delivery area can still be edited) — and add, change or remove the order's discount (no need to delete the order and make a new one — a discount that is added or changed needs a written reason, the total and the service/VAT recalculate right away, a "Total after this edit" line shows the new bill before you save, and the change is recorded in the edit history and in the cash-drawer explanation on Close the day if the order was already paid), and also change the payment method — useful for fixing a mis-recorded one after the fact; picking a method there replaces a split-payment breakdown with that single method. Every change is logged with who made it, when, and the reason if one was given — viewable via "View edit history" (manager-only). Mark fulfillment status (Preparing/Out for delivery) to trigger a WhatsApp update to the customer if they left a phone number — this opens WhatsApp with the message ready and still needs one tap of Send there, WhatsApp itself never allows sending on someone's behalf automatically.
+- **Receipts**: order history shown as a compact list (ticket number and table, time and payment method, the amount and a status badge: Paid, Unpaid, Cancelled or Refunded); tapping a row opens that receipt in a panel beside the list (below it on a phone) with all of its buttons — Print, Kitchen ticket, Edit, Cancel order, Refund order, Mark order as paid, the edit history — and the "Details" link for the full receipt window. Filterable by Month, by a single Day, or by a custom Range — the same Month/Day/Range toggle and date picker(s) as the Dashboard. Cancel (restores stock using the recipe each item was sold with — each sold item remembers its recipe; if that saved recipe cannot be found the app uses the dish's current recipe and says so; use when an order never went out) and Refund (stock stays deducted, use when it was already served; the time is recorded) both open a window asking HOW the money goes back to the customer (Cancel also requires a written reason, which is saved on the receipt; the Shift report and the Close the day report show how many orders were cancelled and their total value, listing each cancelled order with its reason, and refunded orders separately) — it defaults to the way the order was paid (for a split payment, as paid) and can be changed to cash, Visa, InstaPay or wallet; that choice is saved on the receipt and used in the cash drawer check (an unpaid pay-later order has nothing to return), since neither can be undone — Edit does not, since it can just be edited again. On the Close the day drawer report (screen and print) each shift and the whole day show the cash handed back for cancelled/refunded orders on its own "Returned orders" line, separate from the "Expenses paid out" line. Editing lets you change each item's quantity (stock adjusts to match) only while the order is still unpaid — once an order is paid its quantities are locked and cannot be changed (the payment method, discount and delivery area can still be edited) — and add, change or remove the order's discount (no need to delete the order and make a new one — a discount that is added or changed needs a written reason, the total and the service/VAT recalculate right away, a "Total after this edit" line shows the new bill before you save, and the change is recorded in the edit history and in the cash-drawer explanation on Close the day if the order was already paid), and also change the payment method — useful for fixing a mis-recorded one after the fact; picking a method there replaces a split-payment breakdown with that single method. Every change is logged with who made it, when, and the reason if one was given — viewable via "View edit history" (manager-only). Mark fulfillment status (Preparing/Out for delivery) to trigger a WhatsApp update to the customer if they left a phone number — this opens WhatsApp with the message ready and still needs one tap of Send there, WhatsApp itself never allows sending on someone's behalf automatically.
 - **Expenses** (manager-only): log business expenses with a supplier, category, and paid/unpaid status, see totals, outstanding payables, and a by-category breakdown. Like the Dashboard and Receipts, it can be filtered by Month (a month dropdown), a single Day (a calendar), or a custom Range (any start and end date) using the toggle at the top; the totals, payables and category breakdown follow the chosen period.
 - **Dashboard** (manager-only) has three sections — **Sales** (everything described next), **Employees** (the revenue leaderboard and team performance) and **Shifts** (open shifts right now, day check, shift history). Sales: a "Show" row under the period picker (offered once the restaurant has a price list, has switched a delivery app on in Settings > payment methods, or the period has orders paid through one) narrows every figure on the page to All orders, Restaurant only, or one delivery app; with an app or Restaurant only chosen the Expenses and Net profit tiles are hidden (expenses belong to the whole restaurant), and the Payment methods card shows how the CUSTOMERS paid, so an app order the customer paid in cash or by card counts as Cash or Visa there (an app order with no Cash / Visa choice stays on its app line, marked Not specified) — this changes only how that list is shown: the Shift tab, the closing and what an app still owes are not affected. On the Order screen, when the payment method is Talabat or Elmenus, an optional "The customer paid {app} by: Cash / Visa" choice appears; it is saved on the order and shown in the receipt detail. An order paid through a delivery app never enters the cash drawer — the app owes the restaurant that money (see "Owed by delivery apps"). Revenue, orders, average order value, an explicit Expenses figure for the period, net profit (revenue minus that expenses figure, with a hint spelling out the subtraction), discounts given, a revenue trend chart, items sold (a category dropdown on that card narrows it to one menu category and lists every dish in it with how many were sold in the period, including dishes that sold none), payment-method mix, and order source — all filterable by Month (a month and a year dropdown), by a single Day (a calendar that opens from the date button), or by a custom Range (any start and end date, e.g. "last 10 days" or a specific week) using the toggle and date picker(s) at the top, so it isn't locked to "this month." Which calendar day an order counts toward follows the Shift hours set in Settings — an order placed after midnight but before the next shift's configured start still counts toward the day that shift began, so a 6pm–2am shift never gets split across two days here. At the bottom of the Dashboard, a "Delivery report — day by day" card lists every delivery order of the chosen period for each delivery agent, one row per day: number of orders, order amount (without the fee), delivery fees, the agent's share of the fees, what the restaurant keeps from the fees (not a share of the day's sales), and cash collected. The printed report ends each day and the total with "Owes restaurant": the cash collected minus the agent's share of the fees (it says "Restaurant owes rider" instead when the fees are bigger than the cash), the same sum as the Shift tab. A drop-down picks one agent or all agents, tapping a day opens its individual orders (with the area, payment method and whether each is settled), and "Print report" prints one page per agent. It covers settled and not-yet-settled orders alike; the agent's share of a settled order is the one saved at settlement, and for an unsettled order it follows the current delivery-fee setting. Orders with no agent assigned appear under "No agent assigned".
 - **Customers**: anyone whose phone number was entered at checkout is saved here automatically; each row shows the phone, address, number of orders, last order and, once the history has loaded, the total they have spent. An "Add" card at the bottom saves a customer by hand (name, phone, address), and a manager can "Remove" a customer (their past orders stay in Receipts). Opening a customer also shows the dishes they order most and an "Order again" button on each past order, which opens the Order screen with those dishes (the ones still on the menu and in stock) and, for a delivery order, the customer's details and area. A search box at the top finds a customer by name or phone number; tapping a customer (or searching until only one is left) opens their full order history from every saved month — date and time, ticket number, delivery area or table, the items, the total and any Unpaid, Cancelled or Refunded mark — with the number of orders and the total spent (cancelled and refunded orders are listed but not counted). Managers also see "Import from Excel" and "Export to Excel" buttons on this screen: Export downloads every customer (name, phone, address, number of orders, last order date) as an Excel file; Import takes an .xlsx or .csv sheet with a phone column (name and address optional, columns in any order, English or Arabic headings), shows a preview of who will be added or updated, and only saves after you confirm — customers are matched by phone number (+20, 0 and spacing differences don't matter), a blank cell never erases stored details, order counts are kept, nothing is ever deleted, and a template can be downloaded from the import window.
@@ -5041,7 +5046,7 @@ function POSPrototype({ tenantId }) {
       assignedTo: (tableId === activeTableId ? assignedTo : tableDrafts[tableId]?.assignedTo) || null,
       items: items.map((c) => {
         const menuItem = findMenuItemAnywhere(c.id);
-        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", recipeSnapshot: menuItem?.recipe || [] };
+        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", ...recipeFieldsForDish(menuItem?.recipe) };
       }),
       subtotal: itemsSubtotal,
       discount: null,
@@ -5238,6 +5243,8 @@ function POSPrototype({ tenantId }) {
     }
     setReceiptsByMonth((prev) => ({ ...prev, [monthKey]: list }));
     setLoadingMonth(false);
+    // Fetch this month's shared recipes in the background so most orders need no extra request when they are saved.
+    if (!recipeBookCacheRef.current[monthKey]) readRecipeBook(monthKey).then((b) => { if (!recipeBookCacheRef.current[monthKey]) recipeBookCacheRef.current[monthKey] = b; }).catch(() => {});
     return list;
   };
 
@@ -5708,9 +5715,96 @@ function POSPrototype({ tenantId }) {
       return receiptsByMonth[monthKey] || [];
     }
   };
+  // --- Shared recipes (src/recipeBook.js) ---
+  // An order line no longer carries its own copy of the dish's ingredient list: it carries a short reference, and each
+  // distinct recipe is stored ONCE per month in "recipe-book:YYYY-MM". The recipe is needed only to put the right stock
+  // back when an order is cancelled or edited.
+  const pendingRecipesRef = useRef({}); // ref -> recipe, for lines made on this device
+  const recipeBookCacheRef = useRef({}); // monthKey -> { ref: recipe }, what this device has seen stored
+  const recipeFieldsForDish = (recipe) => {
+    const fields = recipeFieldsFor(recipe);
+    if (fields.recipeRef) pendingRecipesRef.current[fields.recipeRef] = cleanRecipe(recipe);
+    return fields;
+  };
+  const readRecipeBook = async (monthKey) => {
+    const res = await storage.get(recipeBookKey(monthKey), false);
+    const parsed = res?.value ? JSON.parse(res.value) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  };
+  // Makes sure every shared recipe this receipt points to is stored (and read back) BEFORE the receipt is saved.
+  // Returns the recipes that could not be confirmed (offline, a clash, a lost race): those lines keep their own full
+  // copy instead, so a saved order never points at a recipe that might not exist.
+  const confirmRecipes = async (monthKey, receipt) => {
+    const wanted = {};
+    recipeRefsOf(receipt).forEach((ref) => {
+      const recipe = pendingRecipesRef.current[ref];
+      if (recipe && !sameRecipe(recipeBookCacheRef.current[monthKey]?.[ref], recipe)) wanted[ref] = recipe;
+    });
+    const refs = Object.keys(wanted);
+    if (refs.length === 0) return {};
+    const inline = { ...wanted };
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const stored = await readRecipeBook(monthKey);
+        const { merged, changed, conflicts } = mergeRecipeBook(stored, wanted);
+        const toConfirm = refs.filter((r) => !conflicts.includes(r));
+        if (toConfirm.length === 0) break;
+        let check = stored;
+        if (changed) {
+          const ok = await storage.set(recipeBookKey(monthKey), JSON.stringify(merged), false);
+          if (!ok) throw new Error("recipe book not saved");
+          check = await readRecipeBook(monthKey); // read back: another device may have saved at the same moment
+        }
+        if (toConfirm.every((r) => sameRecipe(check[r], wanted[r]))) {
+          toConfirm.forEach((r) => delete inline[r]);
+          recipeBookCacheRef.current[monthKey] = check;
+          break;
+        }
+      }
+    } catch (e) {
+      // keep the full copies
+    }
+    return inline;
+  };
+  const embedInlineRecipes = (receipt, inline) =>
+    !inline || Object.keys(inline).length === 0
+      ? receipt
+      : { ...receipt, items: (receipt.items || []).map((it) => (it.recipeRef && inline[it.recipeRef] ? { ...withoutRecipe(it), recipeSnapshot: inline[it.recipeRef] } : it)) };
+  // The recipe each line of an order was sold with, for putting stock back. A line whose shared recipe cannot be
+  // found anywhere falls back to the dish's CURRENT recipe, and `usedFallback` says so, so the screen can tell the person.
+  const resolveRecipesFor = async (receipt) => {
+    const monthKey = new Date(receipt.timestamp).toISOString().slice(0, 7);
+    let book = recipeBookCacheRef.current[monthKey] || {};
+    if ((receipt.items || []).some((it) => recipeOfItem(it, book).kind === "missing")) {
+      try {
+        book = await readRecipeBook(monthKey);
+        recipeBookCacheRef.current[monthKey] = book;
+      } catch (e) {
+        // offline: the fallback below applies
+      }
+    }
+    let usedFallback = false;
+    const recipes = (receipt.items || []).map((it) => {
+      const found = recipeOfItem(it, book);
+      if (found.kind !== "missing") return found.recipe;
+      usedFallback = true;
+      return findMenuItemAnywhere(it.id)?.recipe || [];
+    });
+    return { recipes, usedFallback };
+  };
+  // Any recipe already stored for a reference, from whichever month this device has read (used only to check stock
+  // when quantities are raised on screen).
+  const knownRecipeForRef = (ref) => {
+    if (!ref) return null;
+    for (const book of Object.values(recipeBookCacheRef.current)) if (Array.isArray(book?.[ref])) return book[ref];
+    return pendingRecipesRef.current[ref] || null;
+  };
   const appendReceipt = async (monthKey, receipt) => {
+    // The shared recipes are stored first, BEFORE the records are re-read, so the gap between re-reading the month and
+    // saving it stays as short as it always was.
+    const inline = await confirmRecipes(monthKey, receipt);
     const existing = await fetchFreshMonth(monthKey);
-    return persistMonth(monthKey, [receipt, ...existing]);
+    return persistMonth(monthKey, [embedInlineRecipes(receipt, inline), ...existing]);
   };
   // Resolves and updates a receipt directly in its own real storage month, rather than assuming
   // it's whichever month happens to be currently selected in the Receipts tab — needed now that
@@ -5718,8 +5812,9 @@ function POSPrototype({ tenantId }) {
   // businessDateForTimestamp) spill into a neighboring month's storage bucket.
   const updateReceiptInStorage = async (r, updater) => {
     const monthKey = new Date(r.timestamp).toISOString().slice(0, 7);
+    const inline = await confirmRecipes(monthKey, updater(r)); // before re-reading the month (see appendReceipt)
     const list = await fetchFreshMonth(monthKey);
-    return persistMonth(monthKey, list.map((x) => (x.id === r.id ? updater(x) : x)));
+    return persistMonth(monthKey, list.map((x) => (x.id === r.id ? embedInlineRecipes(updater(x), inline) : x)));
   };
   // Shared by Dashboard and Receipts: widens a set of "reporting" months by one month either side,
   // then filters receipts from that wider pool back down to exactly the reporting months by their
@@ -6434,7 +6529,7 @@ function POSPrototype({ tenantId }) {
       assignedTo: assignedTo ? { ...assignedTo } : null,
       items: cart.map((c) => {
         const menuItem = findMenuItemAnywhere(c.id);
-        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", recipeSnapshot: menuItem?.recipe || [] };
+        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", ...recipeFieldsForDish(menuItem?.recipe) };
       }),
       subtotal,
       discount: discount ? { ...discount } : null,
@@ -6563,7 +6658,7 @@ function POSPrototype({ tenantId }) {
 
     const newItems = cart.map((c) => {
       const menuItem = findMenuItemAnywhere(c.id);
-      return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", recipeSnapshot: menuItem?.recipe || [] };
+      return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", ...recipeFieldsForDish(menuItem?.recipe) };
     });
     const mergedItems = [...target.items];
     newItems.forEach((it) => {
@@ -7289,7 +7384,8 @@ function POSPrototype({ tenantId }) {
   };
   const cancelReceipt = (r) => openReturnDialog(r, "cancel");
   const refundReceipt = (r) => openReturnDialog(r, "refund");
-  const confirmReturnDialog = () => {
+  const returningRef = useRef(new Set()); // orders being cancelled right now, so a second tap cannot put the stock back twice
+  const confirmReturnDialog = async () => {
     if (!returnDialog) return;
     const { receipt: r, action, method } = returnDialog;
     // A cancelled order always needs a written reason, so the closing reports can say why it was cancelled.
@@ -7308,9 +7404,16 @@ function POSPrototype({ tenantId }) {
     const by = currentEmployee ? { id: currentEmployee.id, name: currentEmployee.name } : null;
     setReturnDialog(null);
     if (action === "cancel") {
-      r.items.forEach((it) => (it.recipeSnapshot || []).forEach((rec) => updateIngredientStock(rec.ingredientId, rec.qty * it.qty)));
-      updateReceiptInStorage(r, (x) => ({ ...x, status: "cancelled", cancelledAt: at, cancelledBy: by, cancelReason: reason, returnedAmounts }));
-      flashNotice(t("notice_orderCancelled", { n: r.ticketNo }));
+      if (returningRef.current.has(r.id)) return;
+      returningRef.current.add(r.id);
+      try {
+        const { recipes, usedFallback } = await resolveRecipesFor(r);
+        r.items.forEach((it, i) => (recipes[i] || []).forEach((rec) => updateIngredientStock(rec.ingredientId, rec.qty * it.qty)));
+        flashNotice(usedFallback ? t("notice_orderCancelledFallback", { n: r.ticketNo }) : t("notice_orderCancelled", { n: r.ticketNo }));
+        await updateReceiptInStorage(r, (x) => ({ ...x, status: "cancelled", cancelledAt: at, cancelledBy: by, cancelReason: reason, returnedAmounts }));
+      } finally {
+        returningRef.current.delete(r.id);
+      }
     } else {
       updateReceiptInStorage(r, (x) => ({ ...x, status: "refunded", refundedAt: at, refundedBy: by, returnedAmounts }));
       flashNotice(t("notice_orderRefunded", { n: r.ticketNo }));
@@ -7504,7 +7607,7 @@ function POSPrototype({ tenantId }) {
           // removed, say), checking against the old snapshot could block on stock for an ingredient
           // the dish doesn't even use anymore.
           const menuItem = findMenuItemAnywhere(it.id);
-          const currentRecipe = menuItem?.recipe || it.recipeSnapshot || [];
+          const currentRecipe = menuItem?.recipe || it.recipeSnapshot || knownRecipeForRef(it.recipeRef) || [];
           const shortage = currentRecipe.find((rec) => (ingredients[rec.ingredientId]?.stock ?? 0) < rec.qty * increaseBy);
           if (increaseBy > 0 && shortage) {
             flashNotice(t("notEnoughToIncrease", { ingredient: ingredients[shortage.ingredientId]?.name || t("genericStock") }));
@@ -7515,13 +7618,24 @@ function POSPrototype({ tenantId }) {
       })
     );
   };
-  const saveEditReceipt = (r) => {
+  const editSavingRef = useRef(false); // an edit is being saved, so a second tap cannot adjust the stock twice
+  const saveEditReceipt = async (r) => {
+    if (editSavingRef.current) return;
     // Checked before anything is touched, so a missing reason never leaves stock half-adjusted.
     const discountEdit = hasFeature("discounts") ? resolveEditDiscount(r) : { discount: r.discount || null, changed: false };
     if (discountEdit.error) {
       flashNotice(t(discountEdit.error));
       return;
     }
+    editSavingRef.current = true;
+    try {
+      await saveEditReceiptNow(r, discountEdit);
+    } finally {
+      editSavingRef.current = false;
+    }
+  };
+  const saveEditReceiptNow = async (r, discountEdit) => {
+    const { recipes: origRecipes, usedFallback: recipeFallback } = await resolveRecipesFor(r);
     // Paired by position, not by menu item id — a receipt can have two lines for the same dish
     // with different notes (e.g. one plain, one "no onions"), and matching by id alone would
     // conflate them.
@@ -7531,23 +7645,23 @@ function POSPrototype({ tenantId }) {
       const edited = editDraftItems[i];
       const newQty = edited ? edited.qty : 0;
       const delta = orig.qty - newQty; // positive = fewer than before, negative = more than before
-      let recipeForItem = orig.recipeSnapshot;
+      let recipeFields = orig.recipeRef ? { recipeRef: orig.recipeRef } : orig.recipeSnapshot !== undefined ? { recipeSnapshot: orig.recipeSnapshot } : {};
       if (delta > 0) {
         // Fewer units than before — restore stock using the recipe those units were actually
         // bought under, i.e. what was actually deducted at the time.
-        (orig.recipeSnapshot || []).forEach((rec) => updateIngredientStock(rec.ingredientId, rec.qty * delta));
+        (origRecipes[i] || []).forEach((rec) => updateIngredientStock(rec.ingredientId, rec.qty * delta));
       } else if (delta < 0) {
         // More units than before — the extra units consume the dish's CURRENT recipe (it may have
         // changed since this order was placed), same as if they were being ordered fresh. The
         // line's stored recipeSnapshot is updated to match, so a later decrease restores correctly.
         const menuItem = findMenuItemAnywhere(orig.id);
-        const currentRecipe = menuItem?.recipe || orig.recipeSnapshot || [];
+        const currentRecipe = menuItem?.recipe || origRecipes[i] || [];
         const increaseBy = -delta;
         currentRecipe.forEach((rec) => updateIngredientStock(rec.ingredientId, -rec.qty * increaseBy));
-        recipeForItem = currentRecipe;
+        recipeFields = recipeFieldsForDish(currentRecipe);
       }
       if (delta !== 0) changes.push({ name: orig.name, from: orig.qty, to: newQty });
-      if (newQty > 0) finalItems.push({ ...(edited || orig), qty: newQty, recipeSnapshot: recipeForItem });
+      if (newQty > 0) finalItems.push({ ...withoutRecipe(edited || orig), qty: newQty, ...recipeFields });
     });
     const paymentMethodChanged = editPaymentMethod && editPaymentMethod !== r.paymentMethod;
     if (paymentMethodChanged) {
@@ -7627,7 +7741,7 @@ function POSPrototype({ tenantId }) {
       editHistory: historyEntry ? [historyEntry, ...(r.editHistory || [])] : r.editHistory,
     };
     updateReceiptInStorage(r, () => updatedReceipt);
-    flashNotice(t("notice_orderUpdated", { n: r.ticketNo }));
+    flashNotice(recipeFallback ? t("notice_orderUpdatedFallback", { n: r.ticketNo }) : t("notice_orderUpdated", { n: r.ticketNo }));
     cancelEditReceipt();
   };
 
