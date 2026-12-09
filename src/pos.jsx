@@ -219,6 +219,8 @@ const STRINGS = {
     appPaidByVisa: "Visa",
     customersSearchPlaceholder: "Search by name or phone number",
     customersNoMatch: "No customer matches that search.",
+    stockSearchPlaceholder: "Search ingredients",
+    stockNoMatch: "No ingredient matches that search.",
     customersShowingFirst: "Showing the first {{n}} of {{total}} — search to narrow it down.",
     custHistorySummary: "{{n}} orders · {{total}} spent · first order {{since}}",
     custHistoryLoading: "Loading order history…",
@@ -441,7 +443,7 @@ const STRINGS = {
     setdesc_drawer: "Open the drawer when a cash sale is saved.",
     setdesc_autoprint: "Print as soon as an order is saved.",
     setdesc_kitchen: "Where kitchen tickets print.",
-    setdesc_sound: "Play a sound when an order arrives.",
+    setdesc_sound: "Play a sound when an order arrives. While it is on, this device keeps its screen awake, because a sleeping page cannot ring.",
     setdesc_store: "Share it or print it.",
     setdesc_cclink: "The page your call centre uses.",
     setdesc_website: "Turn your online ordering link into a branded website. Pick a look, add your photos and details, and publish when it's ready.",
@@ -702,6 +704,7 @@ const STRINGS = {
     soundOn: "Sound on",
     soundOff: "Sound off",
     soundTest: "Play test sound",
+    soundBlockedBadge: "Sound is blocked — tap here",
     pendingOrderCallCenter: "Call center order — taken by {{agent}}",
     callCenterHeading: "Call center",
     callCenterSignInTitle: "Call center sign-in",
@@ -1440,6 +1443,8 @@ const STRINGS = {
     appPaidByVisa: "فيزا",
     customersSearchPlaceholder: "ابحث بالاسم أو رقم الهاتف",
     customersNoMatch: "لا يوجد عميل مطابق للبحث.",
+    stockSearchPlaceholder: "ابحث في المواد الخام",
+    stockNoMatch: "لا توجد مادة مطابقة للبحث.",
     customersShowingFirst: "يُعرض أول {{n}} من {{total}} — استخدم البحث للتضييق.",
     custHistorySummary: "{{n}} طلب · أُنفق {{total}} · أول طلب {{since}}",
     custHistoryLoading: "جارٍ تحميل سجل الطلبات…",
@@ -1662,7 +1667,7 @@ const STRINGS = {
     setdesc_drawer: "افتح الدرج عند حفظ عملية بيع نقدية.",
     setdesc_autoprint: "اطبع فور حفظ الطلب.",
     setdesc_kitchen: "أين تُطبع تذاكر المطبخ.",
-    setdesc_sound: "شغّل صوتًا عند وصول طلب جديد.",
+    setdesc_sound: "شغّل صوتًا عند وصول طلب جديد. أثناء تشغيله تبقى شاشة هذا الجهاز مضاءة، لأن الصفحة النائمة لا يمكنها إصدار صوت.",
     setdesc_store: "شاركه أو اطبعه.",
     setdesc_cclink: "الصفحة التي يستخدمها الكول سنتر.",
     setdesc_website: "حوّل رابط الطلب أونلاين إلى موقع بهوية مطعمك. اختر الشكل، أضف صورك وبياناتك، وانشره عندما يكون جاهزًا.",
@@ -1923,6 +1928,7 @@ const STRINGS = {
     soundOn: "الصوت يعمل",
     soundOff: "الصوت متوقف",
     soundTest: "تشغيل صوت تجريبي",
+    soundBlockedBadge: "الصوت محجوب — اضغط هنا",
     pendingOrderCallCenter: "طلب كول سنتر — بواسطة {{agent}}",
     callCenterHeading: "الكول سنتر",
     callCenterSignInTitle: "تسجيل دخول الكول سنتر",
@@ -2676,34 +2682,136 @@ function BootLoader() {
 
 const newId = (prefix) => `${prefix}_${Date.now()}_${(idCounter++).toString(36)}_${Math.floor(Math.random() * 1e6)}`;
 
-// A short two-tone chime for "a customer just requested the bill" — synthesized rather than an
-// audio file so there's nothing extra to host or load. Fails silently if the browser blocks audio
-// (e.g. no user interaction yet on this page load) since the on-screen pill is the notification
-// of record; sound is just an extra nudge.
-const playNotificationChime = () => {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    [880, 1320].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      const start = ctx.currentTime + i * 0.14;
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.25, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.25);
-    });
-    setTimeout(() => ctx.close(), 800);
-  } catch (e) {
-    // no-op — audio is a nice-to-have, never worth surfacing an error for
-  }
+// ---- Chimes that work on any phone ----
+// Phones are strict about sound: iPhones mute the browser's "synthesizer" (Web Audio) when the silent switch is on and only play
+// real audio files; every phone refuses to play anything until the person has tapped the page once, and both can switch the
+// sound off again when the screen locks or the app goes to the background. So: the chimes are generated once as small WAV
+// files and played through one real <audio> element (works with the silent switch on), any tap quietly "unlocks" it, and if a
+// play is refused we remember that so the screen can show a "tap here" badge. Web Audio stays as a last-resort fallback.
+const CHIME_SPECS = {
+  order: { freqs: [880, 1174.66, 1567.98], step: 0.2, len: 0.45, vol: 0.45 },
+  bill: { freqs: [880, 1320], step: 0.14, len: 0.25, vol: 0.4 },
+  silent: { freqs: [], step: 0, len: 0.05, vol: 0 },
 };
+const makeWavUrl = ({ freqs, step, len, vol }) => {
+  const rate = 22050;
+  const total = Math.max(0.05, Math.max(freqs.length - 1, 0) * step + len + 0.05);
+  const n = Math.floor(total * rate);
+  const mix = new Float32Array(n);
+  freqs.forEach((f, i) => {
+    const start = Math.floor(i * step * rate);
+    const count = Math.floor(len * rate);
+    for (let k = 0; k < count && start + k < n; k++) {
+      const tt = k / rate;
+      const env = tt < 0.02 ? tt / 0.02 : Math.exp((-6 * (tt - 0.02)) / (len - 0.02));
+      mix[start + k] += Math.sin(2 * Math.PI * f * tt) * env * vol;
+    }
+  });
+  const buf = new ArrayBuffer(44 + n * 2);
+  const dv = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  w(36, "data"); dv.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, mix[i])) * 32767), true);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+};
+const chimePlayer = (() => {
+  let el = null;
+  let ctx = null;
+  let unlocked = false;
+  let blocked = false;
+  const urls = {};
+  const subs = new Set();
+  const setBlocked = (v) => {
+    if (blocked === v) return;
+    blocked = v;
+    subs.forEach((f) => { try { f(v); } catch (e) { /* a screen that went away */ } });
+  };
+  const urlFor = (kind) => urls[kind] || (urls[kind] = makeWavUrl(CHIME_SPECS[kind]));
+  const element = () => {
+    if (!el && typeof Audio !== "undefined") {
+      el = new Audio();
+      el.preload = "auto";
+      el.setAttribute("playsinline", "");
+    }
+    return el;
+  };
+  const audioContext = () => {
+    try {
+      const AC = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state !== "running" && ctx.resume) ctx.resume().catch(() => {});
+      return ctx;
+    } catch (e) {
+      return null;
+    }
+  };
+  // Last resort when the audio element refuses: the original synthesized chime.
+  const fallback = (kind) => {
+    const c = audioContext();
+    if (!c) return;
+    const spec = CHIME_SPECS[kind];
+    spec.freqs.forEach((f, i) => {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      const start = c.currentTime + i * spec.step;
+      osc.type = "sine";
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(spec.vol, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + spec.len);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(start);
+      osc.stop(start + spec.len + 0.05);
+    });
+  };
+  return {
+    // Call from any tap/click/key: plays a silent clip so later chimes are allowed, and wakes Web Audio.
+    unlock() {
+      try {
+        if (unlocked && !blocked) return;
+        audioContext();
+        const a = element();
+        if (!a) return;
+        a.src = urlFor("silent");
+        const p = a.play();
+        if (p && p.then) p.then(() => { unlocked = true; setBlocked(false); }).catch(() => {});
+        else { unlocked = true; setBlocked(false); }
+      } catch (e) {
+        // audio is a nice-to-have, never worth surfacing an error for
+      }
+    },
+    play(kind) {
+      let started = false;
+      try {
+        const a = element();
+        if (a) {
+          a.src = urlFor(kind);
+          a.currentTime = 0;
+          const p = a.play();
+          started = true;
+          if (p && p.then) {
+            p.then(() => { unlocked = true; setBlocked(false); }).catch((e) => {
+              if (e && e.name === "AbortError") return; // a newer chime replaced this one
+              fallback(kind);
+              setBlocked(true);
+            });
+          } else { unlocked = true; setBlocked(false); }
+        }
+      } catch (e) {
+        started = false;
+      }
+      if (!started) fallback(kind);
+    },
+    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
+  };
+})();
+// "A customer just requested the bill": a short two-tone chime. The on-screen pill is the notification of record; sound is an extra nudge.
+const playNotificationChime = () => chimePlayer.play("bill");
 
 // Retries a shared-storage read a few times with increasing delay before giving up. Startup loads
 // are the very first thing this app does, and on some platforms (embedded mobile WebViews in
@@ -2775,7 +2883,7 @@ that you don't see it and it may not be included in their current plan — don't
 - **Order**: build a ticket for a table or Takeaway/Delivery. Tap menu items to add them, adjust quantities, apply a discount (+ Add discount, available to every staff member, not just managers — the discount needs a written reason, which is saved on the receipt and shown in the Receipts tab), split the bill evenly among any number of people (+ Split bill), choose a payment method (Cash, Visa, InstaPay, or Wallet), then Save order. Once there are items in the cart, "+ Add to existing invoice" also appears if this month has any unpaid ("pay later") invoices — pick one (each row shows its ticket number, table or delivery, and the date it was created, since ticket numbers restart every day) to merge these items straight into that invoice (quantities combine for the same dish, everything else appends as a new line, and the total recalculates) instead of saving a separate new ticket. There is deliberately no way to print or download a customer receipt before the order is saved: the receipt is printed only after Save order (automatically if the device's auto-print is on, or later with "Print receipt" from the Receipts tab), so every printed ticket has a saved order behind it. Kitchen tickets (dish names, quantities and notes with NO prices) print only after the order is saved — automatically (see Kitchen printing under Settings) or from the saved receipt in the Receipts tab; there is no kitchen-ticket button on the Order screen before saving. When editing a saved delivery order in the Receipts tab, the "Delivery area" drop-down list lets staff pick another area; the delivery fee and the order total update to that area's fee and the change is recorded in the edit history. On a Windows till PC with a cash drawer plugged into the receipt printer, Settings > Cash drawer (per device) can turn on opening the drawer with F10 or an "Open cash drawer" button on the Order screen, and optionally automatically when an order is paid in cash (a split payment counts only if part of it is cash; card, wallet and delivery-app orders leave the drawer shut); it needs a small free helper program (downloadable from that same card) installed once on that computer, and Chrome may ask once to allow connecting to devices on the computer. A manager chooses which payment methods are offered, and can rename them, in Settings > Payment methods (each has an On/Off switch and a name box; Cash is always on; turning one off only hides it for new orders). The same card has "Add a payment method" for the restaurant's own extra methods (for example Fawry or Bank transfer): give it a name and choose "Paid now" (money received at once, can be part of a split payment) or "Paid later by an app" (tracked as money owed, like Talabat); an added method can be renamed or switched off but not deleted. Besides Cash, Visa, InstaPay and Wallet there are two more payment choices for orders that came through a delivery app — Talabat and Elmenus — which are Off until a manager switches them on there. Choose one when saving the order (they can't be part of a split payment, and the "pay later" choice doesn't apply): the sale counts in revenue and in the Dashboard's payment methods like any other, but no money reaches the drawer because the app pays the restaurant later, usually at the end of the month. Each such order is listed on the Shift tab under "Owed by delivery apps" (every settlement — riders and delivery apps — is done from the Shift tab), by app and month, with the total owed; when the app pays, tap "Mark received" on a month (or on a single order) and it stops counting as owed. Only the last 4 months are checked. In the Receipts tab, tap a receipt's ticket line or its items to open its full details (itemised prices, discount, service, VAT, delivery fee, payment, customer, who served it, whether the delivery or delivery-app money has been settled) with Print receipt and Kitchen ticket buttons. In the Shift tab, each delivery employee gets one card that says in plain words who gives whom: "Take from [name]" (the rider owes the restaurant) or "Give [name]" (the restaurant owes the rider), with the amount in large type and a line like "3 orders · 2 paid in cash · 1 paid by card or an app". The main button reads "I received [amount]. Settle" or "I paid [amount]. Settle" and asks for a confirmation before it settles; "How is this worked out?" shows the sums (cash collected, the delivery fees the rider keeps, and what is owed); "Show the N orders" lists the orders with a tick box each (all ticked to start — the amount and the settle button follow the ticked orders only; each line says "Cash to collect" or "Paid by Visa. Nothing to collect."); "Print report" prints the employee's report; the card also lists the delivery addresses. For a delivery app, "Mark received" opens a pick-list of that app's unsettled orders — one brief line each with a tick box, the order number, date, items and price, with Select all / Clear and a running total; only the ticked orders are settled and the others stay unsettled. For a delivery app you then pick how it paid (Cash, Visa...). Everything that prints (receipts, kitchen tickets, reports) uses large, bold black type so it stays readable on basic printers. At the top of the menu a control chooses the kind of order: Dine In, Takeaway or Delivery (Delivery only where the package has delivery); choosing Dine In shows a Table picker listing every table, with a small number for the tables that already have items (a package without individual tables has just a single Dine In choice, no picker). Switching tables preserves each table's in-progress order separately; switching between Takeaway and Delivery before saving carries the items and customer details across to the other one (unless that one already has its own items). Likewise, an order started on Takeaway or Delivery moves to a table when the cashier taps that table, as long as the table has no items of its own yet; on the Delivery slot the customer block is required: a delivery order cannot be saved until the customer name, phone number and address are filled in and a delivery area (zone) is chosen (a message lists what is missing); leaving a table that already has items for an empty Takeaway, Delivery or other table pops up a choice: "Move the items" (they follow the cashier and the table is left empty) or "Keep them on the table" (a separate new order starts there); the choice appears only on the order screen switcher, and never when the destination already has its own items.
 - **Price lists** (no longer extra tabs: if this restaurant has created any, a "Menu" dropdown next to the Dine In / Takeaway / Delivery control on the Order screen switches between the Main menu and each price list; the Order tab stays highlighted;  every price list stands for a delivery app such as Talabat or Elmenus — a list named after Talabat or Elmenus uses that app, any other list gets a payment type of its own named after the list): an order rung up on a price list tab is automatically recorded as paid through that app, never as drawer cash (and when a manager edits such a receipt, its payment method stays with the app, but they can still correct how the customer paid the app — Cash or Visa — in the same editor, like any other order) — the app owes the restaurant that money (shown under "Owed by delivery apps" on the Shift tab until marked received; "Mark received" — for one order or a whole month — asks how the app paid the restaurant: Cash, Visa or another method. Cash is added to the drawer of the shift that is open when it is marked received (the shift report shows it as "Cash received from delivery apps" and Close the day counts it in cash received); visa or another method never touches the drawer and is checked against the statement in the shift report; the receipt detail shows when and how it was received). One exception, for orders taken from the evening of 28 Nov 2026 on: when the customer paid CASH on a delivery order that is assigned to a delivery agent (the restaurant's own rider or the app's own agent), that cash is held by the agent, so the app does NOT owe it — it is counted as cash in that agent's delivery cash reconciliation and report, and reaches the drawer when the agent is settled on the Shift tab (the sale still counts as an app sale on the Dashboard); nobody has to mark it received. Orders the customer paid the app by card are still owed by the app. On such a tab the payment buttons mean how the customer pays the app (Cash, Visa, ...): the Order screen says so, split payment and the cash-drawer button are hidden, and the chosen method is saved on the order and shown in its receipt detail. The Dashboard "Show" row can then narrow everything to one app. Details: extra pill tabs sitting right next to Order, one per price list (e.g. "Talabat"). Clicking one switches the Order screen into that price list's pricing — same dishes and recipes as the main menu, but with whichever prices were overridden for that list, plus any items added only to that list. Stock still deducts from the one shared ingredient inventory. These price lists are POS-terminal only — they never change what customers see on a table's QR menu or the online-ordering link, which always shows the regular menu at regular prices. Price lists themselves are created and managed from the Menu tab.
 - **Menu**: add/edit/delete categories and dishes. Every dish row also has a "Mark out of stock" / "Mark available" button: it switches a dish off by hand (for example when the kitchen runs out of something that isn't tracked in Stock) — the dish shows as out of stock on the Order screen and as not available on the QR menus, the online link and the call center link, until someone marks it available again. When a dish shows as out of stock because of its recipe, the badge on the Order screen names the ingredient that ran out (for example "Out of stock · no honey mustard"), and tapping the dish explains it — restock that ingredient in Stock, or remove it from the dish's recipe, and the dish comes back by itself. This works for any dish, with or without a recipe, and any employee can do it. Each dish can have a "recipe" — which stock ingredients it uses and how much — so orders automatically deduct stock. When adding or editing a dish's recipe, a "Copy the recipe of another item…" dropdown at the top of the recipe section copies all of another dish's ingredients and quantities in one go (for dishes that share a base), after which you can add more ingredients or change a quantity on top — ingredients already in the recipe are kept as typed, only missing ones are added. Every ingredient line in the recipe has an editable quantity box (just type a new number — no need to remove and re-add), and the "Search ingredient…" box under the recipe filters the stock list as you type (tap a result, enter the quantity, then Add or press Enter). A dish with no recipe set is treated as always in stock. Each dish can also have a photo — upload one from the item editor (editable any time; PNG, JPG, WEBP and GIF all work and big pictures are shrunk automatically); until you do, it shows the dish's initials instead. The photo shows everywhere that dish appears (Order screen, Menu tab, customer QR/online menu). There's also a "Scan a menu photo" option (if included in this restaurant's package) that reads a photo of a printed menu and pre-fills items for review before adding them — you check each one, edit anything wrong, then add. The "Price lists" section here is where you create/rename/delete price lists and manage them — see "Price list tabs" above for how they're used while ordering. When creating a price list you choose what it starts from: empty (it follows the main menu's prices), a copy of the main menu (every dish gets its current price written into the list), or a full copy of another price list (its prices, removed dishes, own categories and own dishes with their recipes — the copied dishes are separate dishes from then on). Inside a list ("Manage prices") you can: set a different price for any main-menu dish; add extra dishes (each with its own photo and recipe, so they deduct stock and show availability exactly like main-menu dishes, and an ingredient used by one can't be deleted); add a category that exists only in that list (type the name at the top of the list and tap "Add category" — it appears as a tab when that list is used on the Order screen, and can be deleted with its dishes without touching the main menu); and remove a main-menu dish from that list only ("Remove from this list" — it stays in the main menu, shows as removed, and can be restored with "Restore"). Deleting a category or dish from the main menu also removes it from every price list. Recipe quantities can be fractions of a unit — type 0.5, 1/2, ½ or 1 1/2 (for counted units like pieces, slices or bottles, quick buttons ¼ ⅓ ½ ¾ 1 1½ 2 appear after choosing the ingredient); they are shown as ½, 1¼ and so on, and each order deducts exactly that fraction from stock (the Stock tab can then show 7½ pieces). The category tabs can be rearranged: every category in the Menu tab has small ▲ ▼ arrows that move it earlier or later, and that order is used for the tabs on the Order screen and on the customer menus (a price list's own categories can be reordered the same way inside the list). "Main categories" (a card above the price lists) group the categories into bigger headings — for example Beef holding Cow Burger, Doner Burger and Bomb Burger (the existing categories then act as sub categories): create a main category, then choose which categories it contains, either from its own "Add a category…" list or from the "Add to a main category…" list on each category. Once at least one main category exists, the Order screen shows the main categories as a first row of tabs and the categories inside the chosen one as a second row; categories in no main category appear under "Other"; a category can be in several. Main categories can be renamed, reordered with ▲ ▼ and deleted (their categories and dishes stay). Customer menus list the categories in the same grouped order. With no main category nothing changes.
-- **Stock**: each ingredient shows a small bar and, when a "Low below" level was given while adding it, a "Low below X" line and a Low tag once the stock drops under that level (without one, Low means 2 or fewer); manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
+- **Stock**: a search box at the top filters the ingredient list as you type (it matches any part of the name, and in Arabic ignores accents and spelling variants such as أ/ا and ة/ه); each ingredient shows a small bar and, when a "Low below" level was given while adding it, a "Low below X" line and a Low tag once the stock drops under that level (without one, Low means 2 or fewer); manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
 - **Tables**: (the number of tables and the table QR codes now live in **Settings › Restaurant**; there you tick which tables to print and each prints on its own page) set how many tables the restaurant has, rename any of them, see which are occupied, and generate/print a QR code per table that customers can scan to view the live menu and place their own order. The tab shows the tables as small tiles (name, Available/Occupied, and small badges for a new order, a bill requested and each unpaid ticket); tapping a tile opens a panel beside it (below it on a phone) with that table's details: the rename field, any bill-requested or new-order notice, the open ticket's items and subtotal, and the buttons described next. A table shows "Occupied" while it has an open ticket or a saved unpaid (pay-later) invoice; each unpaid invoice is listed in that panel with its ticket number, date, items and total, with its own "Mark as paid" button (confirms, then marks that invoice paid) and an "Add items" button (while a table has an unpaid invoice and nothing else open, the "Open ticket" button is hidden — "Add items" replaces it) (opens the Order screen on that table in an "adding to unpaid invoice" mode: pick the items, then press "Add these items to #N" to merge them into that invoice; in this mode the payment choices and the Save button are hidden so the items can only go to that invoice; Cancel leaves that mode), and shows a "Bill requested" badge with the customer's chosen payment method once they use the QR menu's checkout option — staff confirm payment with a "Mark as paid" button, which clears the table.
 - **Delivery** (no longer a tab; its contents moved: the online-ordering link, the call center link and the website builder are in **Settings › Online ordering**; delivery zones, fees and the agent's share of the fee are in **Settings › Sales & payments**; the "Delivery employee report" is at the bottom of the **Shift** tab): also shows a separate call center ordering link (copy it for the call center team): it opens the same menu and ordering as the online link, but agents first sign in with their staff name and PIN, and a phone/name search finds returning customers from the Customers list and fills in their name and address; the order shows up for review like any other online order, labeled as a call center order with the agent's name. Shows the shareable online-ordering link (for social media — customers browse the live menu and order pickup/delivery without a table's QR code) and lets you set delivery zones with a fee per zone, which customers pick from at checkout. The delivery fee retention setting (Settings tab) controls how much of each delivery fee the restaurant keeps vs. the rider — either a flat percentage or a fixed amount per delivery. At the bottom of the Delivery tab there is also a "Delivery employee report" (shown when staff tracking is included in the package): tap one or more delivery employees (or "Select all") and it lists the orders not yet settled with each of them — client name, phone, address, how it was paid and the order amount, with the delivery fee shown separately. For each employee it also shows the cash they collected, minus their share of the delivery fees, which gives what they owe the restaurant (or what the restaurant owes them) — the same figures as the Delivery cash reconciliation in the Shift tab, and it empties once you settle up there. "Print report" prints one page per selected employee with signature lines. Only orders assigned to that employee on the Order screen appear in it. After an order is saved, anyone signed in (not only managers) can change who it is assigned to with the "Reassign" dropdown on the order in the Receipts tab (when team tracking is included).
 - **Website** (no longer a tab: it is in **Settings › Online ordering**; manager-only; comes with the Online ordering link feature): turns the online-ordering link into a branded website for the restaurant. A manager picks one of five looks (Classic, Modern, Dark, Bold, Minimal — each sets fonts, shapes and layout together), can override the button and highlight colors (otherwise the brand colors from Settings are used), uploads a cover photo and up to 6 gallery photos, writes a tagline and an "About us" text in English and Arabic, adds an announcement banner, address and social links (Instagram, Facebook, TikTok, WhatsApp, website), chooses which sections show (About, Popular items row, Gallery, Opening hours — the hours and the "Open now / Closed" badge come from Settings → Shift hours) and chooses the language the page opens in. A live phone preview sits next to the controls (a "Preview" button on phones). Everything saves automatically, but customers keep seeing the original ordering page until the "Published" switch is turned on, and it can be switched off again at any time. The tab also lets the manager claim a short web address (for example /r/my-restaurant) to share on social media or print on menus; the original long link keeps working. Orders can't be sent from the preview. In the Menu editor, each dish has an "On your website" section: labels (Popular, New, Spicy, Vegetarian, Chef's pick) and a "Show in the Popular row" checkbox. Dish photos and the short description are what the website shows on each menu card. The website look also applies to table QR menus once published.
@@ -2786,7 +2894,7 @@ that you don't see it and it may not be included in their current plan — don't
 - **Shift**: shows the currently clocked-in employee's personal stats (hours worked, their orders, their revenue) plus a by-payment-method breakdown of everything sold since clock-in (every employee's orders), including how many orders had a discount and the total discount amount, and — if any expenses were logged since clock-in — how many and their total, subtracted from net sales into a clearly-labeled "Net after expenses" line so it's obvious that figure already accounts for spending, not just sales. Every shift starts and ends with a cash count: signing in (clocking in) first asks you to count the drawer and type the total — you can't start without it — and "Clock out" first checks for delivery orders that are still with the riders and not settled (the same ones the Delivery cash reconciliation lists): if there are any, a reminder pop-up shows how many unsettled orders there are and what they add up to, and offers "Settle now" (goes to the Shift tab to settle with the riders, then clock out again) or "Close the shift anyway" — it is only a reminder, it never blocks closing. Then "Clock out" asks for the closing count the same way (you can't clock out without it), then ends the shift and shows a recap with what was expected, what was counted and the difference. When the closing count is confirmed the app first re-reads the latest receipts and expenses from the server, so the expected cash is not based on a tablet that is behind; the recap says when the figure was updated by that, or that the server could not be reached to check it. Close the day always recomputes from the saved orders, so editing an old order later still changes that closed shift's recalculated figure. Each shift's opening count, closing count and difference are saved and shown in the Staff tab's shift list, with a warning if a shift opened with a different amount than the previous shift counted at closing. Every employee (not just managers) also sees: a cash reconciliation panel (opening float, cash sales, one line for the cash delivery riders actually handed in after keeping their share, expected vs. counted cash, variance; the expected cash only subtracts cash expenses recorded during this shift — ones a previous shift already took out of the drawer are not subtracted again), a Visa/InstaPay/wallet reconciliation panel (expected vs. confirmed-on-statement per method, with variance), and — if delivery riders are tracked — a per-rider delivery cash reconciliation panel showing each rider's cash collected, delivery fees kept, what's owed, the list of delivery addresses they went to that shift, and a "Settle up" button. "Print shift report" / "Download" produce one combined report covering all of the above sections together, expenses included. Each cash expense on the shift screen and the printed report is named by what was written when it was logged (the supplier and/or the note) and only by its category when nothing was written.
 - **Close the day** (the tab is named Closing; open to every employee, whatever their role; comes with Shift tracking): pick a business day and see, in one place, how it went (revenue, orders, payment methods, discounts, cancellations/refunds, expenses, net), then the cash drawer shift by shift — what each shift opened with (its counted opening), cash received, cash paid out (cash handed back to customers + cash expenses), what the drawer SHOULD hold, what was counted at closing, and the gap — with the whole-day total. Below that, "Why there is a gap" explains each gap in plain words, with who/when/how much: it lists the recorded events that could be behind it (an order whose payment method was changed after it was paid, dishes removed or added after payment, a cancelled order with no recorded return, a cash expense dated that day but outside every shift) and finds the combination that adds up to the gap, saying "together these explain the whole gap" or how much is still unexplained. If the gap only appeared after the shift was closed it says so and what changed. For cash that moved between one shift's closing count and the next shift's opening count it works out what the drawer should have held from the cash received and paid out in between (including orders taken while nobody had a shift). The whole-day row covers every cash movement. At the bottom anyone can press "Close the day" to sign the day off: it saves the figures as the day's record (a note explaining the gap is required when there is a cash gap), and later the screen shows anything that changed since closing; Print and Download give a report. "Also check" lists orders taken outside any shift, unpaid orders, shifts still open, auto-closed shifts and shifts without a cash count. Below the drawer table there is a "Cash collected at the end of the day" box: type the cash taken out of the drawer at the end of that business day (for restaurants that collect the day's cash around the last count). The last shift's drawer is then checked as should be − collected = counted, so a real shortage shows up and a correct collection shows as matching; until an amount is typed, a last-shift difference is shown as an "≈ collection" in blue (not a shortage) and does not need a note to close the day. Each day is checked on its own — the next day's first count is never compared with the previous day's (the one exception: a shift that was left open for more than a day by a missed clock-out and finally closed today is compared with the next opening today). On the drawer report (screen and print) the cash paid out is split into separate lines: "Expenses paid out" (cash expenses only), "Delivery agents' share of fees" (what riders kept from the cash they handed in, or were paid, when delivery was settled) and "Returned orders". Below the gaps there is a "Delivery cash settled during this shift" block for each shift in which delivery orders were settled: how many orders, the cash handed in and the fees the agents kept, with a warning list for settlements that look wrong — an order from an earlier day, an order assigned to a delivery app (Talabat, Elmenus...) as if it were a rider, or an order with no cash collected. The cash of a warned settlement is also offered to "Why there is a gap" as a possible cause ("if that cash was never handed over, this explains a shortage of ...").
 - **Staff** (no longer a tab; the employee roster is managed in **Settings › Team & access**, and the leaderboard, team performance, "Open shifts right now", "Day check" and shift history are in the **Dashboard** under Employees and Shifts): manage the employee roster (name + 4-digit PIN). An employee can only ever edit their OWN PIN, not a colleague's. Also shows a 30-day revenue leaderboard, an "Open shifts right now" list (managers only — everyone currently clocked in on any device, with orders/revenue so far), and shift history. Shift numbers in this list are always worked out from the current orders (so an order edited or a pay-later bill that grew after clock-out is reflected) and show the payment-method split; a shift nobody clocked out of is closed automatically the next time that person signs in, and marked "auto-closed". Managers also get a "Day check" card: pick a business day and see every completed order grouped by the shift it was rung up in — plus a "Not in any logged shift" row for orders taken while the person had no shift in the log — adding up to exactly the Dashboard's revenue for that day. Managers can tap any past shift, or any currently open shift, to see its full detail: orders completed, net sales, payment-method breakdown, and every ticket from that shift — reconstructed live from receipts rather than the few numbers stored in the shift log. For a shift that's still in progress, the detail view is marked "Live now" and keeps refreshing every few seconds so a manager can watch that employee's sales come in in real time.
-- **Settings** is a hub with a search box on top and the groups as a list on the left (above the settings on a phone); each setting inside a group is a row with a short description that opens when tapped, and searching opens every matching row. The seven groups are — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes, and Package and subscription: the package, the date access ends and who to contact to renew; a \"Time to renew\" notice appears as a banner at the top, with \"Got it\", in the last 7, 3 and 1 days); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
+- **Settings** is a hub with a search box on top and the groups as a list on the left (above the settings on a phone); each setting inside a group is a row with a short description that opens when tapped, and searching opens every matching row. The seven groups are — Language; Restaurant (name, logo, location, phone, colours, theme, number of tables, table QR codes, and Package and subscription: the package, the date access ends and who to contact to renew; a \"Time to renew\" notice appears as a banner at the top, with \"Got it\", in the last 7, 3 and 1 days); Team & access (employees, waiters and delivery staff, tab locks); Sales & payments (taxes and service charge, payment methods, delivery zones and fees, the agent's share); Shift & cash (shift hours, cash drawer); Printing & kitchen (automatic printing, kitchen printing, new-order sound — a per-device choice; while it is on, that device keeps its screen awake and, on Android, vibrates; if the phone blocks the sound a "Sound is blocked — tap here" badge appears at the top and one tap brings it back. A phone cannot ring while its screen is locked or the app is closed); Online ordering (online link, call center link, website). Inside it: a "Print automatically after saving an order" choice (per device): Nothing (default), Customer receipt (with prices), Kitchen ticket (dishes, quantities and notes — no prices) or Both; it prints the moment an order is saved on that device. Right below it, "Where the kitchen ticket prints" has three options: "Print on this device" (the kitchen ticket prints here); "Send to the kitchen printer" (the ticket is sent to the device set as the kitchen printer — for phones, tablets and tills that have no printer); and "This device is the kitchen printer" (connect the kitchen printer to this device and keep the app open and awake — it prints every ticket saved on any device within about 10 seconds, shows the recent tickets with a "Print again" button, and has a test-ticket button). A kitchen ticket shows the table or takeaway, ticket number, time, each dish with its quantity and notes, delivery/pickup, and no prices; adding items to an existing unpaid invoice prints a ticket with only the added items, marked as an addition. Settings > Print automatically has a "Download the silent-printing setup (Windows)" button: run the file once on the till computer, it makes the receipt printer the default and creates a desktop shortcut that opens the POS in Chrome with no print window; Chrome must be fully closed first and the POS then opened from that shortcut. Browsers always show a print window unless the computer's Chrome/Edge is started with the --kiosk-printing option and the kitchen printer is the default printer; phones and tablets always show their own print window. Also: a "New order sound" switch (per device) that plays a chime whenever a new customer or call center order arrives for review, with a "Play test sound" button — the browser only allows sound after someone has tapped or clicked on the page once. Also: restaurant name, logo, primary/secondary brand colors, a phone number, and a light/dark theme toggle for the staff app's own display (the customer-facing menu is unaffected) — these apply across the whole app and printed receipts. The phone number adds a "Call us" button to the online-ordering page (next to "Get directions", if a location is also set) so customers can call directly. Shift hours lets you set each weekday's shift start and end time (choose the hour and the minute from the two dropdowns next to each day) — this only affects which calendar day the Dashboard reports an order under (see Dashboard above); it doesn't restrict when staff can actually take orders. If VAT/service charge is included in this restaurant's package, it's also set here (a percentage each, applied automatically to every order — set either to 0 to turn it off). The delivery fee retention mode (percentage vs. fixed amount kept by the restaurant) is also set here. Also the EN/AR language toggle in the header.
 
 ## How the money numbers fit together
 Every money figure — Dashboard, Receipts, Shift, Staff, Close the day, Expenses — is worked out by the same single calculation from the saved orders, expenses and shifts, so tabs only differ when they answer different questions. The rules: an order counts as a sale when it is completed (an unpaid pay-later bill still counts, and is listed separately; cancelled and refunded orders are not sales). A sale belongs to the business day it was created in (the Shift hours in Settings decide where a day starts). Cash enters the drawer when it is paid (delivery cash when the rider settles — only what the rider actually hands over: the cash collected minus the rider's share of the delivery fees, which is saved when you press Settle up; if the restaurant owes the rider instead, that payout leaves the drawer, and Close the day shows the payout as "Rider pay at delivery settlement", while the Shift tab's cash reconciliation shows ONE line, "Cash handed in by delivery riders", with what the riders actually put in the drawer, already net of their share — a minus sign means the restaurant paid them out of the drawer — and "Cash sales" there leaves the riders' cash out so nothing is counted twice) and leaves it when an order is returned or a cash expense is recorded — a cash expense reduces the drawer of the shift it was recorded in. A shift belongs to the business day most of it falls in. Orders created while nobody was clocked in are shown as "not inside any shift". Cash handed from one shift to the next is compared only within the same business day: cash is often collected when a day ends, so the first shift of a day is never compared with the last shift of the day before. Totals saved at clock-out are only a record; screens always recompute from the orders. All screens re-check the server about every 15 seconds, so after a short moment every terminal shows the same figures; if two screens differ for more than a minute, reloading the page forces a fresh read. The Staff tab leaderboard adds up every order each person created in the last 30 days, the same orders the Dashboard counts.
@@ -2856,6 +2964,23 @@ const INITIAL_MENU = {
     { id: "p2", name: "Dark Chocolate Tart", tag: "sea salt, hazelnut", price: 12, recipe: [{ ingredientId: "ing_choc", qty: 0.15 }] },
     { id: "p3", name: "Affogato", tag: "vanilla, espresso", price: 8, recipe: [{ ingredientId: "ing_icecream", qty: 0.1 }, { ingredientId: "ing_espresso", qty: 0.02 }] },
   ],
+};
+
+// Stock search: case-insensitive, ignores Arabic diacritics and the common spelling variants (أ إ آ / ى ي / ة ه), and every typed
+// word has to appear somewhere in the name, so "chicken breast" also finds "Breast of chicken".
+const foldForSearch = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim();
+const matchesStockSearch = (name, query) => {
+  const words = foldForSearch(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const hay = foldForSearch(name);
+  return words.every((w) => hay.includes(w));
 };
 
 function initials(name) {
@@ -3707,13 +3832,14 @@ function POSPrototype({ tenantId }) {
   const kitchenSinceRef = useRef(0); // only tickets created after the station was switched on are printed
   const kitchenHandlerRef = useRef(() => {}); // always the newest handler, so the poll never uses a stale language/closure
   const [orderSoundOn, setOrderSoundOn] = useState(false); // device-local — see the "order-sound" key in lib/tenantStorage.js
-  const audioCtxRef = useRef(null);
+  const [soundBlocked, setSoundBlocked] = useState(false); // a chime was refused by the phone — show a "tap here" badge
   const seenPendingIdsRef = useRef(null);
   const pendingFetchedOkRef = useRef(false);
   const [callCenterLinkCopied, setCallCenterLinkCopied] = useState(false);
   const [stockImportOpen, setStockImportOpen] = useState(false);
   const [customersImportOpen, setCustomersImportOpen] = useState(false);
   const [customerSearch, setCustomerSearch] = useState("");
+  const [stockSearch, setStockSearch] = useState(""); // Stock tab: live filter on ingredient names
   const [openCustomerPhone, setOpenCustomerPhone] = useState(null); // customer whose order history is expanded on the Customers tab
   const [newIngName, setNewIngName] = useState("");
   const [newIngUnit, setNewIngUnit] = useState("kg");
@@ -4197,43 +4323,20 @@ function POSPrototype({ tenantId }) {
   useEffect(() => {
     storage.get("order-sound").then((r) => setOrderSoundOn(r?.value === "1")).catch(() => {});
   }, []);
-  const ensureAudioContext = () => {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtxRef.current) audioCtxRef.current = new AC();
-      if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
-      return audioCtxRef.current;
-    } catch (e) {
-      return null;
-    }
-  };
+  useEffect(() => chimePlayer.subscribe(setSoundBlocked), []);
   useEffect(() => {
-    const unlock = () => ensureAudioContext();
-    window.addEventListener("pointerdown", unlock);
-    window.addEventListener("keydown", unlock);
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-    };
+    const unlock = () => chimePlayer.unlock();
+    const events = ["touchend", "pointerup", "click", "keydown"]; // iPhones only count touchend/click, not pointerdown
+    events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+    return () => events.forEach((ev) => window.removeEventListener(ev, unlock));
   }, []);
   const playOrderChime = () => {
-    const ctx = ensureAudioContext();
-    if (!ctx) return;
-    [880, 1174.66, 1567.98].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const start = ctx.currentTime + i * 0.2;
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.35, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.5);
-    });
+    chimePlayer.play("order");
+    try {
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([200, 100, 200]); // Android; iPhones ignore it
+    } catch (e) {
+      // not allowed right now
+    }
   };
   // ---- Kitchen printing (per device) ----
   useEffect(() => {
@@ -4259,9 +4362,9 @@ function POSPrototype({ tenantId }) {
       })
       .catch(() => {});
   }, []);
-  // The printer device must not fall asleep, or it would stop checking for new tickets.
+  // The printer device must not fall asleep, or it would stop checking for new tickets — and the same goes for any device with the order sound on, since a sleeping page cannot ring.
   useEffect(() => {
-    if (kitchenMode !== "station" || typeof navigator === "undefined" || !navigator.wakeLock) return undefined;
+    if ((kitchenMode !== "station" && !orderSoundOn) || typeof navigator === "undefined" || !navigator.wakeLock) return undefined;
     let lock = null;
     let stopped = false;
     const grab = async () => {
@@ -4285,7 +4388,7 @@ function POSPrototype({ tenantId }) {
         // already released
       }
     };
-  }, [kitchenMode]);
+  }, [kitchenMode, orderSoundOn]);
   const changeAutoPrint = (mode) => {
     setAutoPrint(mode);
     autoPrintRef.current = mode;
@@ -10593,6 +10696,11 @@ function POSPrototype({ tenantId }) {
           <span title={t("appSubtitle")} style={{ fontFamily: "Fraunces, serif", fontSize: isMobile ? 17 : 18, fontWeight: 600, whiteSpace: "nowrap" }}>{restaurantName}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 12, flexWrap: "wrap", width: isCompact ? "100%" : undefined, justifyContent: isCompact ? "flex-start" : "flex-end", flex: isCompact ? undefined : 1 }}>
+          {orderSoundOn && soundBlocked && (
+            <button onClick={() => chimePlayer.play("order")} style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", minHeight: 28, borderRadius: 999, border: "none", background: "rgba(201,162,74,0.18)", color: "#B8892F", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+              {t("soundBlockedBadge")}
+            </button>
+          )}
           {!isOnline && (
             <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, border: "none", background: "rgba(166,83,74,0.16)", color: "#E3A79C", fontSize: 12, fontWeight: 600 }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#E3A79C", display: "inline-block" }} />
@@ -11752,8 +11860,12 @@ function POSPrototype({ tenantId }) {
           </div>
           {stockImportOpen && isManager && <StockImportModal isRtl={isRtl} theme={theme} ingredients={ingredients} onApply={applyStockImport} onClose={() => setStockImportOpen(false)} />}
 
+          <input type="text" value={stockSearch} onChange={(e) => setStockSearch(e.target.value)} placeholder={t("stockSearchPlaceholder")} aria-label={t("stockSearchPlaceholder")} inputMode="search" enterKeyHint="search" autoComplete="off" className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12, minHeight: 44, borderRadius: 12 }} />
+          {stockSearch.trim() && !Object.values(ingredients).some((ing) => matchesStockSearch(ing.name, stockSearch)) && (
+            <div style={{ fontSize: 13, color: "var(--text-faint)", marginBottom: 12 }}>{t("stockNoMatch")}</div>
+          )}
           <div style={SK.list}>
-            {Object.values(ingredients).sort((a, b) => a.name.localeCompare(b.name)).map((ing, ii) => {
+            {Object.values(ingredients).filter((ing) => matchesStockSearch(ing.name, stockSearch)).sort((a, b) => a.name.localeCompare(b.name)).map((ing, ii) => {
               const out = ing.stock === 0;
               const lowAt = typeof ing.lowBelow === "number" ? ing.lowBelow : null;
               const low = ing.stock > 0 && (lowAt !== null ? ing.stock < lowAt : ing.stock <= 2);
