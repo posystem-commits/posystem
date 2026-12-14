@@ -4877,6 +4877,13 @@ function POSPrototype({ tenantId }) {
   // other tab needs an explicit true here. Fails closed (nothing gated shows) until the status
   // fetch resolves, rather than flashing tabs a Basic tenant shouldn't see and then hiding them.
   const hasFeature = (key) => !!tenantStatus?.features?.[key];
+  // Who an order can be assigned to: waiters come with Dine-in tables, delivery agents with the Delivery agents module.
+  const canAssignTo = (m) => (m.role === "waiter" && hasFeature("tables")) || (m.role === "delivery" && hasFeature("deliveryAgents"));
+  // The roles a manager can add to the team list follow the same modules (call center agents come with the Call center).
+  const dutyRoleChoices = [hasFeature("tables") && "waiter", hasFeature("deliveryAgents") && "delivery", hasFeature("callCenter") && "callcenter"].filter(Boolean);
+  useEffect(() => {
+    if (dutyRoleChoices.length > 0 && !dutyRoleChoices.includes(newDutyRole)) setNewDutyRole(dutyRoleChoices[0]);
+  }, [dutyRoleChoices.join(","), newDutyRole]);
 
   // Defense in depth: if package-gated tabs are open when the admin downgrades this restaurant's
   // package mid-session, don't leave a now-disallowed screen up — bounce back to Order.
@@ -9159,7 +9166,7 @@ function POSPrototype({ tenantId }) {
   }, [dutyRoster, receiptsByMonth, deliveryFeeRetentionMode, deliveryFeeRetentionPercent, deliveryFeeRetentionFixed]);
   // What the closing-shift reminder lists: the same unsettled orders the Settle button below would settle, per rider,
   // with how many there are and what they add up to (the full order totals, delivery fee included).
-  const settleReminderGroups = hasFeature("teamTracking")
+  const settleReminderGroups = hasFeature("deliveryAgents")
     ? deliveryReconciliation.filter((p) => p.orders > 0).map((p) => ({ id: p.id, name: p.name, orders: p.orders, total: round2(p.orderList.reduce((s, r) => s + r.total, 0)), cash: round2(p.cashTotal) }))
     : [];
   const settleReminderOrders = settleReminderGroups.reduce((s, g) => s + g.orders, 0);
@@ -10271,7 +10278,7 @@ function POSPrototype({ tenantId }) {
 
   const slotRiderReport = (
 <>
-          {hasFeature("teamTracking") && (
+          {hasFeature("deliveryAgents") && (
           <div style={{ marginTop: 32 }}>
             <div style={{ fontFamily: "Fraunces, serif", fontSize: 20, fontWeight: 600, marginBottom: 4 }}>{t("riderReportTitle")}</div>
             <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>{t("riderReportSubtitle")}</div>
@@ -10453,7 +10460,7 @@ function POSPrototype({ tenantId }) {
 </>
   );
 
-  const slotRoster = hasFeature("teamTracking") && isManager ? (
+  const slotRoster = dutyRoleChoices.length > 0 && isManager ? (
 <>
               <div style={{ marginBottom: 20 }}>
                 <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("teamRosterTitle")}</div>
@@ -10461,8 +10468,8 @@ function POSPrototype({ tenantId }) {
                 <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                   <input type="text" value={newDutyName} onChange={(e) => setNewDutyName(e.target.value)} placeholder={t("newTeamMemberPlaceholder")} className="field" style={{ flex: 1, minWidth: 140 }} />
                   <select value={newDutyRole} onChange={(e) => setNewDutyRole(e.target.value)} className="field" style={{ width: 140 }}>
-                    <option value="waiter">{t("roleWaiter")}</option>
-                    <option value="delivery">{t("roleDelivery")}</option>
+                    {hasFeature("tables") && <option value="waiter">{t("roleWaiter")}</option>}
+                    {hasFeature("deliveryAgents") && <option value="delivery">{t("roleDelivery")}</option>}
                     {hasFeature("callCenter") && <option value="callcenter">{t("roleCallCenter")}</option>}
                   </select>
                   {newDutyRole === "callcenter" && (
@@ -11340,7 +11347,7 @@ function POSPrototype({ tenantId }) {
             </div>
 
             {!addTarget && (<>
-            {hasFeature("teamTracking") && dutyRoster.some((m) => m.role !== "callcenter") && (
+            {dutyRoster.some(canAssignTo) && (
               <div style={{ marginTop: 14 }}>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("assignedToLabel")}</div>
                 <select
@@ -11355,13 +11362,13 @@ function POSPrototype({ tenantId }) {
                   <option value="">{t("assignedToNone")}</option>
                   {/* Waiters are only relevant to a table/takeaway ticket — a Delivery ticket is
                       run entirely by delivery staff, so don't offer waiters there either. */}
-                  {activeTableId !== "delivery" && dutyRoster.filter((m) => m.role === "waiter").length > 0 && (
+                  {hasFeature("tables") && activeTableId !== "delivery" && dutyRoster.filter((m) => m.role === "waiter").length > 0 && (
                     <optgroup label={t("roleWaiter")}>
                       {dutyRoster.filter((m) => m.role === "waiter").map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                     </optgroup>
                   )}
                   {/* Delivery staff are only relevant to an actual Delivery ticket — not Takeaway, not a table. */}
-                  {activeTableId === "delivery" && dutyRoster.filter((m) => m.role === "delivery").length > 0 && (
+                  {hasFeature("deliveryAgents") && activeTableId === "delivery" && dutyRoster.filter((m) => m.role === "delivery").length > 0 && (
                     <optgroup label={t("roleDelivery")}>
                       {dutyRoster.filter((m) => m.role === "delivery").map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                     </optgroup>
@@ -12489,7 +12496,7 @@ function POSPrototype({ tenantId }) {
                           </div>
                         )}
 
-                        {!voided && !viewingOnly && hasFeature("teamTracking") && dutyRoster.some((m) => m.role !== "callcenter") && (
+                        {!voided && !viewingOnly && dutyRoster.some(canAssignTo) && (
                           <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
                             <span style={{ fontSize: 10.5, color: "var(--text-faint)" }}>{t("reassignLabel")}</span>
                             <select
@@ -12499,12 +12506,12 @@ function POSPrototype({ tenantId }) {
                               style={{ fontSize: 11.5, padding: "4px 6px" }}
                             >
                               <option value="">{t("assignedToNone")}</option>
-                              {r.tableId !== "delivery" && dutyRoster.filter((m) => m.role === "waiter").length > 0 && (
+                              {hasFeature("tables") && r.tableId !== "delivery" && dutyRoster.filter((m) => m.role === "waiter").length > 0 && (
                                 <optgroup label={t("roleWaiter")}>
                                   {dutyRoster.filter((m) => m.role === "waiter").map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                                 </optgroup>
                               )}
-                              {dutyRoster.filter((m) => m.role === "delivery").length > 0 && (
+                              {hasFeature("deliveryAgents") && dutyRoster.filter((m) => m.role === "delivery").length > 0 && (
                                 <optgroup label={t("roleDelivery")}>
                                   {dutyRoster.filter((m) => m.role === "delivery").map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                                 </optgroup>
@@ -13769,7 +13776,7 @@ function POSPrototype({ tenantId }) {
                 )}
               </div>
 
-              {hasFeature("teamTracking") && deliveryReconciliation.length > 0 && (
+              {hasFeature("deliveryAgents") && deliveryReconciliation.length > 0 && (
                 <div style={{ ...SK.card, marginBottom: 16 }}>
                   <div style={{ fontFamily: "Fraunces, serif", fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{t("deliveryReconciliationTitle")}</div>
                   <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 14 }}>
