@@ -3514,6 +3514,10 @@ function POSPrototype({ tenantId }) {
   const storage = useMemo(() => createTenantStorage(tenantId), [tenantId]);
   const [bootCache] = useState(() => readBoot(tenantId));
   const [tenantStatus, setTenantStatus] = useState(null); // { status, paid_until, days_remaining, restaurant_name } | null while loading
+  // The Stock & recipes module. Until the package is known it counts as ON, so a slow or failed status read can never make
+  // an order skip taking its stock. With it OFF, recipes are ignored everywhere (no stock taken, no "available" counts).
+  const stockOn = !tenantStatus?.features || !!tenantStatus.features.stock;
+  const rcp = (item) => (stockOn ? item?.recipe || [] : []);
   const [renewalNoticeDismissed, setRenewalNoticeDismissed] = useState(false);
   const [tableDetailId, setTableDetailId] = useState(null); // Tables tab: which table the side panel shows
   const [settingsGroup, setSettingsGroup] = useState("language"); // Settings hub: which group is open
@@ -4630,9 +4634,9 @@ function POSPrototype({ tenantId }) {
       const available =
         manualOutOfStock[item.id]
           ? false
-          : !item.recipe || item.recipe.length === 0
+          : rcp(item).length === 0
           ? true
-          : item.recipe.every((r) => {
+          : rcp(item).every((r) => {
               const ing = ingredients[r.ingredientId];
               return ing && r.qty > 0 && ing.stock >= r.qty;
             });
@@ -4643,7 +4647,7 @@ function POSPrototype({ tenantId }) {
     if (serialized === lastPublishedAvailabilityRef.current) return;
     lastPublishedAvailabilityRef.current = serialized;
     syncSet("menu-availability", serialized, true, t("syncLabelStock"));
-  }, [menu, ingredients, menuLoaded, menuLoadFailed, manualOutOfStock, manualOutLoaded]);
+  }, [menu, ingredients, menuLoaded, menuLoadFailed, manualOutOfStock, manualOutLoaded, stockOn]);
 
   useEffect(() => {
     if (!brandingLoaded || !restaurantName) return;
@@ -6505,17 +6509,17 @@ function POSPrototype({ tenantId }) {
     cart.forEach((cartItem) => {
       const menuItem = findMenuItemAnywhere(cartItem.id);
       if (!menuItem) return;
-      menuItem.recipe.forEach((r) => {
+      rcp(menuItem).forEach((r) => {
         if (remaining[r.ingredientId] !== undefined) remaining[r.ingredientId] -= r.qty * cartItem.qty;
       });
     });
     return remaining;
-  }, [ingredients, cart, menu, menuProfiles]);
+  }, [ingredients, cart, menu, menuProfiles, stockOn]);
 
   const rawMaxServings = (item) => {
     if (manualOutOfStock[item.id]) return 0; // switched off by hand, regardless of ingredient stock
-    if (!item.recipe || item.recipe.length === 0) return null; // not tracked
-    return Math.min(...item.recipe.map((r) => {
+    if (rcp(item).length === 0) return null; // not tracked
+    return Math.min(...rcp(item).map((r) => {
       const ing = ingredients[r.ingredientId];
       if (!ing || r.qty <= 0) return 0;
       return Math.floor(ing.stock / r.qty);
@@ -6523,8 +6527,8 @@ function POSPrototype({ tenantId }) {
   };
   const canAddOneMore = (item) => {
     if (manualOutOfStock[item.id]) return { ok: false, reason: t("reasonMarkedOut", { item: item.name }) };
-    if (!item.recipe || item.recipe.length === 0) return { ok: true };
-    for (const r of item.recipe) {
+    if (rcp(item).length === 0) return { ok: true };
+    for (const r of rcp(item)) {
       const rem = remainingIngredientStock[r.ingredientId] ?? 0;
       if (rem < r.qty) {
         const ing = ingredients[r.ingredientId];
@@ -6537,7 +6541,7 @@ function POSPrototype({ tenantId }) {
   // The recipe ingredients that are what keeps an item out of stock (none left for even one serving, or
   // deleted from Stock), by name — so staff see what to restock instead of guessing.
   const missingIngredientNames = (item) =>
-    (item.recipe || [])
+    rcp(item)
       .filter((r) => {
         const ing = ingredients[r.ingredientId];
         return !ing || r.qty <= 0 || ing.stock < r.qty;
@@ -6563,7 +6567,7 @@ function POSPrototype({ tenantId }) {
   const removedOf = (c) => (Array.isArray(c?.removed) ? c.removed : []);
   const lineRecipe = (menuItem, c) => {
     const gone = removedOf(c);
-    return (menuItem?.recipe || []).filter((r) => !gone.includes(r.ingredientId));
+    return rcp(menuItem).filter((r) => !gone.includes(r.ingredientId));
   };
   const lineNote = (c) => {
     const names = removedOf(c).map((id) => ingredients[id]?.name).filter(Boolean);
@@ -7826,7 +7830,7 @@ function POSPrototype({ tenantId }) {
           // removed, say), checking against the old snapshot could block on stock for an ingredient
           // the dish doesn't even use anymore.
           const menuItem = findMenuItemAnywhere(it.id);
-          const currentRecipe = (menuItem?.recipe || it.recipeSnapshot || knownRecipeForRef(it.recipeRef) || []).filter((rec) => !(it.without || []).includes(rec.ingredientId));
+          const currentRecipe = (!stockOn ? [] : menuItem?.recipe || it.recipeSnapshot || knownRecipeForRef(it.recipeRef) || []).filter((rec) => !(it.without || []).includes(rec.ingredientId));
           const shortage = currentRecipe.find((rec) => (ingredients[rec.ingredientId]?.stock ?? 0) < rec.qty * increaseBy);
           if (increaseBy > 0 && shortage) {
             flashNotice(t("notEnoughToIncrease", { ingredient: ingredients[shortage.ingredientId]?.name || t("genericStock") }));
@@ -7874,7 +7878,7 @@ function POSPrototype({ tenantId }) {
         // changed since this order was placed), same as if they were being ordered fresh. The
         // line's stored recipeSnapshot is updated to match, so a later decrease restores correctly.
         const menuItem = findMenuItemAnywhere(orig.id);
-        const currentRecipe = (menuItem?.recipe || origRecipes[i] || []).filter((rec) => !(orig.without || []).includes(rec.ingredientId));
+        const currentRecipe = (!stockOn ? [] : menuItem?.recipe || origRecipes[i] || []).filter((rec) => !(orig.without || []).includes(rec.ingredientId));
         const increaseBy = -delta;
         currentRecipe.forEach((rec) => updateIngredientStock(rec.ingredientId, -rec.qty * increaseBy));
         recipeFields = recipeFieldsForDish(currentRecipe);
@@ -10496,7 +10500,7 @@ function POSPrototype({ tenantId }) {
 </>
   ) : null;
 
-  const slotPerformance = hasFeature("teamTracking") && isManager ? (
+  const slotPerformance = hasFeature("teamPerformance") && isManager ? (
 <>
               <div style={{ marginBottom: 20 }}>
                 <div style={{ fontFamily: "Fraunces, serif", fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{t("teamPerformanceTitle")}</div>
@@ -11166,7 +11170,7 @@ function POSPrototype({ tenantId }) {
                     </div>
                     {(() => {
                       const dish = findMenuItemAnywhere(item.id);
-                      const parts = (dish?.recipe || []).filter((r) => ingredients[r.ingredientId]);
+                      const parts = rcp(dish).filter((r) => ingredients[r.ingredientId]);
                       if (parts.length === 0) return null;
                       const gone = removedOf(item);
                       const open = removeOpenLineId === item.lineId;
@@ -11633,9 +11637,9 @@ function POSPrototype({ tenantId }) {
                           {manualOutOfStock[item.id] && (
                             <span style={{ display: "inline-block", marginTop: 6, fontSize: 10.5, padding: "2px 8px", borderRadius: 999, background: "#3A2A28", color: "#E3A79C", fontWeight: 500 }}>{t("manuallyOutBadge")}</span>
                           )}
-                          <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
+                          {stockOn && <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
                             {item.recipe.length === 0 ? t("noRecipeSet") : item.recipe.map((r) => `${fmtRecipeQty(r.qty, ingredients[r.ingredientId]?.unit)}${ingredients[r.ingredientId]?.unit || ""} ${ingredients[r.ingredientId]?.name || "?"}`).join(", ")}
-                          </div>
+                          </div>}
                         </div>
                       </div>
                       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
@@ -11806,9 +11810,9 @@ function POSPrototype({ tenantId }) {
                                   <button onClick={() => openEditItem(cat, item, p.id)} style={{ fontSize: 11, padding: "4px 9px", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>{t("edit")}</button>
                                   <button onClick={() => deleteMenuItem(cat, item, p.id)} style={{ fontSize: 11, padding: "4px 9px", borderRadius: 6, border: `1px solid ${COLORS.red}`, background: "transparent", color: "#E3A79C", cursor: "pointer" }}>{t("delete")}</button>
                                 </div>
-                                <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 5, paddingInlineStart: 38 }}>
+                                {stockOn && <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 5, paddingInlineStart: 38 }}>
                                   {(item.recipe || []).length === 0 ? t("noRecipeSet") : item.recipe.map((r) => `${fmtRecipeQty(r.qty, ingredients[r.ingredientId]?.unit)}${ingredients[r.ingredientId]?.unit || ""} ${ingredients[r.ingredientId]?.name || "?"}`).join(", ")}
-                                </div>
+                                </div>}
                               </div>
                             ))}
                           </div>
@@ -11880,6 +11884,8 @@ function POSPrototype({ tenantId }) {
                   </label>
                 </div>
 
+                {stockOn && (
+                <>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 }}>{t("recipeLabel")}</div>
                 {recipeCopySources().length > 0 && (
                   <select value="" onChange={(e) => copyRecipeFromItem(e.target.value)} className="field" style={{ width: "100%", marginBottom: 10 }}>
@@ -11962,6 +11968,8 @@ function POSPrototype({ tenantId }) {
                       ))
                     )}
                   </div>
+                )}
+                </>
                 )}
 
                 <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
@@ -13907,7 +13915,7 @@ function POSPrototype({ tenantId }) {
                 </div>
               )}
 
-              {hasFeature("teamTracking") && isManager && teamPerformance.some((p) => p.orders > 0) && (
+              {hasFeature("teamPerformance") && isManager && teamPerformance.some((p) => p.orders > 0) && (
                 <div style={{ ...SK.card, marginBottom: 16 }}>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>{t("teamPerformanceTitle")}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

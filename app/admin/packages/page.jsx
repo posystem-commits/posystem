@@ -28,8 +28,35 @@ export default function PackagesPage() {
     })();
   }, []);
 
+  // Turning a module on also turns on what it needs; turning one off also turns off whatever needs it.
   const toggle = (pkg, key) => {
-    setMatrix((prev) => ({ ...prev, [pkg]: { ...prev[pkg], [key]: !prev[pkg][key] } }));
+    setMatrix((prev) => {
+      const next = { ...prev[pkg], [key]: !prev[pkg][key] };
+      const f = features.find((x) => x.key === key);
+      if (next[key]) {
+        (f.requires || []).forEach((k) => { next[k] = true; });
+        if (f.requiresAny && !f.requiresAny.some((k) => next[k])) next[f.requiresAny[0]] = true;
+      } else {
+        let changed = true;
+        while (changed) {
+          changed = false;
+          features.forEach((g) => {
+            if (next[g.key] && ((g.requires || []).some((k) => !next[k]) || (g.requiresAny && !g.requiresAny.some((k) => next[k])))) {
+              next[g.key] = false;
+              changed = true;
+            }
+          });
+        }
+      }
+      return { ...prev, [pkg]: next };
+    });
+  };
+  const nameOf = (k) => features.find((x) => x.key === k)?.label || k;
+  const needsText = (f) => {
+    const parts = [];
+    if (f.requires?.length) parts.push(f.requires.map(nameOf).join(" + "));
+    if (f.requiresAny?.length) parts.push(f.requiresAny.map(nameOf).join(" or "));
+    return parts.length ? "Needs: " + parts.join(", ") : "";
   };
 
   const save = async () => {
@@ -56,7 +83,7 @@ export default function PackagesPage() {
     <AdminShell
       eyebrow="Plans"
       title="Packages"
-      subtitle="Choose which features each package includes. Order-taking and basic settings are always available on every package — everything below is optional. Assign a restaurant to a package from its customer page."
+      subtitle="Choose which modules each package includes. Order taking, the menu editor, receipts, staff sign-in, shifts, discounts, VAT & service charge, settings and the setup aids (AI menu scan, Excel import, help assistant) are always on for every package. A module that needs another one switches it on too. Assign a restaurant to a package from its customer page."
       narrow
       actions={<Button onClick={save} disabled={saving || !matrix}>{saving ? "Saving…" : savedFlash ? "Saved ✓" : "Save changes"}</Button>}
     >
@@ -75,7 +102,11 @@ export default function PackagesPage() {
               const last = i === features.length - 1 ? " last" : "";
               return (
                 <React.Fragment key={f.key}>
-                  <div className={last.trim()} style={{ fontSize: 14, fontWeight: 500 }}>{f.label}</div>
+                  <div className={last.trim()}>
+                    <div style={{ fontSize: 14, fontWeight: 500 }}>{f.label}</div>
+                    {f.detail && <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>{f.detail}</div>}
+                    {needsText(f) && <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 2 }}>{needsText(f)}</div>}
+                  </div>
                   {PACKAGES.map((pkg) => (
                     <div key={pkg} className={`cell${last}`}>
                       <Toggle on={matrix[pkg][f.key]} onClick={() => toggle(pkg, f.key)} label={`${f.label} — ${PACKAGE_LABELS[pkg]}`} />
