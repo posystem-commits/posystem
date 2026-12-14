@@ -974,6 +974,13 @@ const STRINGS = {
     noPendingOrders: "No pending customer orders.",
 
     addNote: "+ Add a note",
+    removeIngBtn: "− Remove an ingredient",
+    removeIngHint: "Tap an ingredient to leave it out of this dish. It will not be taken from stock.",
+    removeIngClose: "Done",
+    withoutNote: "No {{list}}",
+    printStockBtn: "Print stock list",
+    stockPrintTitle: "Stock list",
+    stockPrintEmpty: "There are no ingredients to print.",
     notePlaceholder: "e.g. no onions, extra spicy, allergy...",
     editNoteTitle: "Edit note",
 
@@ -2206,6 +2213,13 @@ const STRINGS = {
     noPendingOrders: "لا توجد طلبات عملاء قيد الانتظار.",
 
     addNote: "+ إضافة ملاحظة",
+    removeIngBtn: "− إزالة مكوّن",
+    removeIngHint: "اضغط على مكوّن لاستبعاده من هذا الطبق. لن يُخصم من المخزون.",
+    removeIngClose: "تم",
+    withoutNote: "بدون {{list}}",
+    printStockBtn: "طباعة قائمة المخزون",
+    stockPrintTitle: "قائمة المخزون",
+    stockPrintEmpty: "لا توجد مكوّنات للطباعة.",
     notePlaceholder: "مثال: بدون بصل، حار إضافي، حساسية...",
     editNoteTitle: "تعديل الملاحظة",
 
@@ -2896,10 +2910,10 @@ restaurant's subscription package (Basic/Standard/Premium), and Expenses/Dashboa
 visible to a manager even on a package that includes them. If someone asks about a tab/feature you
 don't see mentioned anywhere in this list, or one that's missing for them specifically, say plainly
 that you don't see it and it may not be included in their current plan — don't guess.
-- **Order**: build a ticket for a table or Takeaway/Delivery. Tap menu items to add them, adjust quantities, apply a discount (+ Add discount, available to every staff member, not just managers — the discount needs a written reason, which is saved on the receipt and shown in the Receipts tab), split the bill evenly among any number of people (+ Split bill), choose a payment method (Cash, Visa, InstaPay, or Wallet), then Save order. Once there are items in the cart, "+ Add to existing invoice" also appears if this month has any unpaid ("pay later") invoices — pick one (each row shows its ticket number, table or delivery, and the date it was created, since ticket numbers restart every day) to merge these items straight into that invoice (quantities combine for the same dish, everything else appends as a new line, and the total recalculates) instead of saving a separate new ticket. There is deliberately no way to print or download a customer receipt before the order is saved: the receipt is printed only after Save order (automatically if the device's auto-print is on, or later with "Print receipt" from the Receipts tab), so every printed ticket has a saved order behind it. Kitchen tickets (dish names, quantities and notes with NO prices) print only after the order is saved — automatically (see Kitchen printing under Settings) or from the saved receipt in the Receipts tab; there is no kitchen-ticket button on the Order screen before saving. When editing a saved delivery order in the Receipts tab, the "Delivery area" drop-down list lets staff pick another area; the delivery fee and the order total update to that area's fee and the change is recorded in the edit history. On a Windows till PC with a cash drawer plugged into the receipt printer, Settings > Cash drawer (per device) can turn on opening the drawer with F10 or an "Open cash drawer" button on the Order screen, and optionally automatically when an order is paid in cash (a split payment counts only if part of it is cash; card, wallet and delivery-app orders leave the drawer shut); it needs a small free helper program (downloadable from that same card) installed once on that computer, and Chrome may ask once to allow connecting to devices on the computer. A manager chooses which payment methods are offered, and can rename them, in Settings > Payment methods (each has an On/Off switch and a name box; Cash is always on; turning one off only hides it for new orders). The same card has "Add a payment method" for the restaurant's own extra methods (for example Fawry or Bank transfer): give it a name and choose "Paid now" (money received at once, can be part of a split payment) or "Paid later by an app" (tracked as money owed, like Talabat); an added method can be renamed or switched off but not deleted. Besides Cash, Visa, InstaPay and Wallet there are two more payment choices for orders that came through a delivery app — Talabat and Elmenus — which are Off until a manager switches them on there. Choose one when saving the order (they can't be part of a split payment, and the "pay later" choice doesn't apply): the sale counts in revenue and in the Dashboard's payment methods like any other, but no money reaches the drawer because the app pays the restaurant later, usually at the end of the month. Each such order is listed on the Shift tab under "Owed by delivery apps" (every settlement — riders and delivery apps — is done from the Shift tab), by app and month, with the total owed; when the app pays, tap "Mark received" on a month (or on a single order) and it stops counting as owed. Only the last 4 months are checked. In the Receipts tab, tap a receipt's ticket line or its items to open its full details (itemised prices, discount, service, VAT, delivery fee, payment, customer, who served it, whether the delivery or delivery-app money has been settled) with Print receipt and Kitchen ticket buttons. In the Shift tab, each delivery employee gets one card that says in plain words who gives whom: "Take from [name]" (the rider owes the restaurant) or "Give [name]" (the restaurant owes the rider), with the amount in large type and a line like "3 orders · 2 paid in cash · 1 paid by card or an app". The main button reads "I received [amount]. Settle" or "I paid [amount]. Settle" and asks for a confirmation before it settles; "How is this worked out?" shows the sums (cash collected, the delivery fees the rider keeps, and what is owed); "Show the N orders" lists the orders with a tick box each (all ticked to start — the amount and the settle button follow the ticked orders only; each line says "Cash to collect" or "Paid by Visa. Nothing to collect."); "Print report" prints the employee's report; the card also lists the delivery addresses. For a delivery app, "Mark received" opens a pick-list of that app's unsettled orders — one brief line each with a tick box, the order number, date, items and price, with Select all / Clear and a running total; only the ticked orders are settled and the others stay unsettled. For a delivery app you then pick how it paid (Cash, Visa...). Everything that prints (receipts, kitchen tickets, reports) uses large, bold black type so it stays readable on basic printers. At the top of the menu a control chooses the kind of order: Dine In, Takeaway or Delivery (Delivery only where the package has delivery); choosing Dine In shows a Table picker listing every table, with a small number for the tables that already have items (a package without individual tables has just a single Dine In choice, no picker). Switching tables preserves each table's in-progress order separately; switching between Takeaway and Delivery before saving carries the items and customer details across to the other one (unless that one already has its own items). Likewise, an order started on Takeaway or Delivery moves to a table when the cashier taps that table, as long as the table has no items of its own yet; on the Delivery slot the customer block is required: a delivery order cannot be saved until the customer name, phone number and address are filled in and a delivery area (zone) is chosen (a message lists what is missing). A customer can have several delivery addresses: when the phone number matches a customer with more than one saved address, the address stays empty and the saved addresses are listed under the address box — tap one to use it (its delivery area and fee follow it). To deliver to a different address for the same number, just type it: it is saved to that customer as another address after the order. Under the address there is also a "Delivery instructions" box (floor, landmark, call on arrival…) which is saved on the order and shown on the receipt, in the Receipts tab, on pending online and call center orders and in the delivery employee report; leaving a table that already has items for an empty Takeaway, Delivery or other table pops up a choice: "Move the items" (they follow the cashier and the table is left empty) or "Keep them on the table" (a separate new order starts there); the choice appears only on the order screen switcher, and never when the destination already has its own items.
+- **Order**: build a ticket for a table or Takeaway/Delivery. Tap menu items to add them, adjust quantities, add a note to a line for a special request, or tap "Remove an ingredient" on a line to leave one of that dish's ingredients out (e.g. a burger without onion rings): that ingredient is then NOT taken from stock for that dish, the kitchen ticket and receipt show "No onion rings", and if the line has several units the first removal applies to one unit, which is split off into its own line; apply a discount (+ Add discount, available to every staff member, not just managers — the discount needs a written reason, which is saved on the receipt and shown in the Receipts tab), split the bill evenly among any number of people (+ Split bill), choose a payment method (Cash, Visa, InstaPay, or Wallet), then Save order. Once there are items in the cart, "+ Add to existing invoice" also appears if this month has any unpaid ("pay later") invoices — pick one (each row shows its ticket number, table or delivery, and the date it was created, since ticket numbers restart every day) to merge these items straight into that invoice (quantities combine for the same dish, everything else appends as a new line, and the total recalculates) instead of saving a separate new ticket. There is deliberately no way to print or download a customer receipt before the order is saved: the receipt is printed only after Save order (automatically if the device's auto-print is on, or later with "Print receipt" from the Receipts tab), so every printed ticket has a saved order behind it. Kitchen tickets (dish names, quantities and notes with NO prices) print only after the order is saved — automatically (see Kitchen printing under Settings) or from the saved receipt in the Receipts tab; there is no kitchen-ticket button on the Order screen before saving. When editing a saved delivery order in the Receipts tab, the "Delivery area" drop-down list lets staff pick another area; the delivery fee and the order total update to that area's fee and the change is recorded in the edit history. On a Windows till PC with a cash drawer plugged into the receipt printer, Settings > Cash drawer (per device) can turn on opening the drawer with F10 or an "Open cash drawer" button on the Order screen, and optionally automatically when an order is paid in cash (a split payment counts only if part of it is cash; card, wallet and delivery-app orders leave the drawer shut); it needs a small free helper program (downloadable from that same card) installed once on that computer, and Chrome may ask once to allow connecting to devices on the computer. A manager chooses which payment methods are offered, and can rename them, in Settings > Payment methods (each has an On/Off switch and a name box; Cash is always on; turning one off only hides it for new orders). The same card has "Add a payment method" for the restaurant's own extra methods (for example Fawry or Bank transfer): give it a name and choose "Paid now" (money received at once, can be part of a split payment) or "Paid later by an app" (tracked as money owed, like Talabat); an added method can be renamed or switched off but not deleted. Besides Cash, Visa, InstaPay and Wallet there are two more payment choices for orders that came through a delivery app — Talabat and Elmenus — which are Off until a manager switches them on there. Choose one when saving the order (they can't be part of a split payment, and the "pay later" choice doesn't apply): the sale counts in revenue and in the Dashboard's payment methods like any other, but no money reaches the drawer because the app pays the restaurant later, usually at the end of the month. Each such order is listed on the Shift tab under "Owed by delivery apps" (every settlement — riders and delivery apps — is done from the Shift tab), by app and month, with the total owed; when the app pays, tap "Mark received" on a month (or on a single order) and it stops counting as owed. Only the last 4 months are checked. In the Receipts tab, tap a receipt's ticket line or its items to open its full details (itemised prices, discount, service, VAT, delivery fee, payment, customer, who served it, whether the delivery or delivery-app money has been settled) with Print receipt and Kitchen ticket buttons. In the Shift tab, each delivery employee gets one card that says in plain words who gives whom: "Take from [name]" (the rider owes the restaurant) or "Give [name]" (the restaurant owes the rider), with the amount in large type and a line like "3 orders · 2 paid in cash · 1 paid by card or an app". The main button reads "I received [amount]. Settle" or "I paid [amount]. Settle" and asks for a confirmation before it settles; "How is this worked out?" shows the sums (cash collected, the delivery fees the rider keeps, and what is owed); "Show the N orders" lists the orders with a tick box each (all ticked to start — the amount and the settle button follow the ticked orders only; each line says "Cash to collect" or "Paid by Visa. Nothing to collect."); "Print report" prints the employee's report; the card also lists the delivery addresses. For a delivery app, "Mark received" opens a pick-list of that app's unsettled orders — one brief line each with a tick box, the order number, date, items and price, with Select all / Clear and a running total; only the ticked orders are settled and the others stay unsettled. For a delivery app you then pick how it paid (Cash, Visa...). Everything that prints (receipts, kitchen tickets, reports) uses large, bold black type so it stays readable on basic printers. At the top of the menu a control chooses the kind of order: Dine In, Takeaway or Delivery (Delivery only where the package has delivery); choosing Dine In shows a Table picker listing every table, with a small number for the tables that already have items (a package without individual tables has just a single Dine In choice, no picker). Switching tables preserves each table's in-progress order separately; switching between Takeaway and Delivery before saving carries the items and customer details across to the other one (unless that one already has its own items). Likewise, an order started on Takeaway or Delivery moves to a table when the cashier taps that table, as long as the table has no items of its own yet; on the Delivery slot the customer block is required: a delivery order cannot be saved until the customer name, phone number and address are filled in and a delivery area (zone) is chosen (a message lists what is missing). A customer can have several delivery addresses: when the phone number matches a customer with more than one saved address, the address stays empty and the saved addresses are listed under the address box — tap one to use it (its delivery area and fee follow it). To deliver to a different address for the same number, just type it: it is saved to that customer as another address after the order. Under the address there is also a "Delivery instructions" box (floor, landmark, call on arrival…) which is saved on the order and shown on the receipt, in the Receipts tab, on pending online and call center orders and in the delivery employee report; leaving a table that already has items for an empty Takeaway, Delivery or other table pops up a choice: "Move the items" (they follow the cashier and the table is left empty) or "Keep them on the table" (a separate new order starts there); the choice appears only on the order screen switcher, and never when the destination already has its own items.
 - **Price lists** (no longer extra tabs: if this restaurant has created any, a "Menu" dropdown next to the Dine In / Takeaway / Delivery control on the Order screen switches between the Main menu and each price list; the Order tab stays highlighted;  every price list stands for a delivery app such as Talabat or Elmenus — a list named after Talabat or Elmenus uses that app, any other list gets a payment type of its own named after the list): an order rung up on a price list tab is automatically recorded as paid through that app, never as drawer cash (and when a manager edits such a receipt, its payment method stays with the app, but they can still correct how the customer paid the app — Cash or Visa — in the same editor, like any other order) — the app owes the restaurant that money (shown under "Owed by delivery apps" on the Shift tab until marked received; "Mark received" — for one order or a whole month — asks how the app paid the restaurant: Cash, Visa or another method. Cash is added to the drawer of the shift that is open when it is marked received (the shift report shows it as "Cash received from delivery apps" and Close the day counts it in cash received); visa or another method never touches the drawer and is checked against the statement in the shift report; the receipt detail shows when and how it was received). One exception, for orders taken from the evening of 28 Nov 2026 on: when the customer paid CASH on a delivery order that is assigned to a delivery agent (the restaurant's own rider or the app's own agent), that cash is held by the agent, so the app does NOT owe it — it is counted as cash in that agent's delivery cash reconciliation and report, and reaches the drawer when the agent is settled on the Shift tab (the sale still counts as an app sale on the Dashboard); nobody has to mark it received. Orders the customer paid the app by card are still owed by the app. On such a tab the payment buttons mean how the customer pays the app (Cash, Visa, ...): the Order screen says so, split payment and the cash-drawer button are hidden, and the chosen method is saved on the order and shown in its receipt detail. The Dashboard "Show" row can then narrow everything to one app. Details: extra pill tabs sitting right next to Order, one per price list (e.g. "Talabat"). Clicking one switches the Order screen into that price list's pricing — same dishes and recipes as the main menu, but with whichever prices were overridden for that list, plus any items added only to that list. Stock still deducts from the one shared ingredient inventory. These price lists are POS-terminal only — they never change what customers see on a table's QR menu or the online-ordering link, which always shows the regular menu at regular prices. Price lists themselves are created and managed from the Menu tab.
 - **Menu**: add/edit/delete categories and dishes. Every dish row also has a "Mark out of stock" / "Mark available" button: it switches a dish off by hand (for example when the kitchen runs out of something that isn't tracked in Stock) — the dish shows as out of stock on the Order screen and as not available on the QR menus, the online link and the call center link, until someone marks it available again. When a dish shows as out of stock because of its recipe, the badge on the Order screen names the ingredient that ran out (for example "Out of stock · no honey mustard"), and tapping the dish explains it — restock that ingredient in Stock, or remove it from the dish's recipe, and the dish comes back by itself. This works for any dish, with or without a recipe, and any employee can do it. Each dish can have a "recipe" — which stock ingredients it uses and how much — so orders automatically deduct stock. When adding or editing a dish's recipe, a "Copy the recipe of another item…" dropdown at the top of the recipe section copies all of another dish's ingredients and quantities in one go (for dishes that share a base), after which you can add more ingredients or change a quantity on top — ingredients already in the recipe are kept as typed, only missing ones are added. Every ingredient line in the recipe has an editable quantity box (just type a new number — no need to remove and re-add), and the "Search ingredient…" box under the recipe filters the stock list as you type (tap a result, enter the quantity, then Add or press Enter). A dish with no recipe set is treated as always in stock. Each dish can also have a photo — upload one from the item editor (editable any time; PNG, JPG, WEBP and GIF all work and big pictures are shrunk automatically); until you do, it shows the dish's initials instead. The photo shows everywhere that dish appears (Order screen, Menu tab, customer QR/online menu). There's also a "Scan a menu photo" option (if included in this restaurant's package) that reads a photo of a printed menu and pre-fills items for review before adding them — you check each one, edit anything wrong, then add. The "Price lists" section here is where you create/rename/delete price lists and manage them — see "Price list tabs" above for how they're used while ordering. When creating a price list you choose what it starts from: empty (it follows the main menu's prices), a copy of the main menu (every dish gets its current price written into the list), or a full copy of another price list (its prices, removed dishes, own categories and own dishes with their recipes — the copied dishes are separate dishes from then on). Inside a list ("Manage prices") you can: set a different price for any main-menu dish; add extra dishes (each with its own photo and recipe, so they deduct stock and show availability exactly like main-menu dishes, and an ingredient used by one can't be deleted); add a category that exists only in that list (type the name at the top of the list and tap "Add category" — it appears as a tab when that list is used on the Order screen, and can be deleted with its dishes without touching the main menu); and remove a main-menu dish from that list only ("Remove from this list" — it stays in the main menu, shows as removed, and can be restored with "Restore"). Deleting a category or dish from the main menu also removes it from every price list. Recipe quantities can be fractions of a unit — type 0.5, 1/2, ½ or 1 1/2 (for counted units like pieces, slices or bottles, quick buttons ¼ ⅓ ½ ¾ 1 1½ 2 appear after choosing the ingredient); they are shown as ½, 1¼ and so on, and each order deducts exactly that fraction from stock (the Stock tab can then show 7½ pieces). The category tabs can be rearranged: every category in the Menu tab has small ▲ ▼ arrows that move it earlier or later, and that order is used for the tabs on the Order screen and on the customer menus (a price list's own categories can be reordered the same way inside the list). "Main categories" (a card above the price lists) group the categories into bigger headings — for example Beef holding Cow Burger, Doner Burger and Bomb Burger (the existing categories then act as sub categories): create a main category, then choose which categories it contains, either from its own "Add a category…" list or from the "Add to a main category…" list on each category. Once at least one main category exists, the Order screen shows the main categories as a first row of tabs and the categories inside the chosen one as a second row; categories in no main category appear under "Other"; a category can be in several. Main categories can be renamed, reordered with ▲ ▼ and deleted (their categories and dishes stay). Customer menus list the categories in the same grouped order. With no main category nothing changes.
-- **Stock**: a search box at the top filters the ingredient list as you type (it matches any part of the name, and in Arabic ignores accents and spelling variants such as أ/ا and ة/ه); each ingredient shows a small bar and, when a "Low below" level was given while adding it, a "Low below X" line and a Low tag once the stock drops under that level (without one, Low means 2 or fewer); manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
+- **Stock**: a "Print stock list" button at the top prints every ingredient with its current quantity (a plain list of the whole stock, not only what the search shows); a search box at the top filters the ingredient list as you type (it matches any part of the name, and in Arabic ignores accents and spelling variants such as أ/ا and ة/ه); each ingredient shows a small bar and, when a "Low below" level was given while adding it, a "Low below X" line and a Low tag once the stock drops under that level (without one, Low means 2 or fewer); manage ingredients, their units (weight/volume/count), and current stock levels. Any staff member can add stock — the +/- buttons adjust by one unit, or type any amount into the restock field next to them and tap "Restock" to add it all at once (handy after a delivery, instead of tapping + repeatedly). Only managers can remove stock (typing a smaller number directly into the stock count, or the − button) — that's for correcting a miscount or returning defective supply, not everyday adjustments. Managers also see an "Import from Excel" button: upload an .xlsx or .csv sheet with one row per item (item name, current balance, measuring unit — columns in any order, English or Arabic headings). A preview shows what will be added (new items), updated (existing items get the new balance), left unchanged or skipped, and any problems, before anything is saved; an existing item keeps its unit (g/kg and ml/L are converted automatically) and nothing is ever deleted. A template and the current stock can be downloaded as Excel files from the same window.
 - **Tables**: (the number of tables and the table QR codes now live in **Settings › Restaurant**; there you tick which tables to print and each prints on its own page) set how many tables the restaurant has, rename any of them, see which are occupied, and generate/print a QR code per table that customers can scan to view the live menu and place their own order. The tab shows the tables as small tiles (name, Available/Occupied, and small badges for a new order, a bill requested and each unpaid ticket); tapping a tile opens a panel beside it (below it on a phone) with that table's details: the rename field, any bill-requested or new-order notice, the open ticket's items and subtotal, and the buttons described next. A table shows "Occupied" while it has an open ticket or a saved unpaid (pay-later) invoice; each unpaid invoice is listed in that panel with its ticket number, date, items and total, with its own "Mark as paid" button (confirms, then marks that invoice paid) and an "Add items" button (while a table has an unpaid invoice and nothing else open, the "Open ticket" button is hidden — "Add items" replaces it) (opens the Order screen on that table in an "adding to unpaid invoice" mode: pick the items, then press "Add these items to #N" to merge them into that invoice; in this mode the payment choices and the Save button are hidden so the items can only go to that invoice; Cancel leaves that mode), and shows a "Bill requested" badge with the customer's chosen payment method once they use the QR menu's checkout option — staff confirm payment with a "Mark as paid" button, which clears the table.
 - **Delivery** (no longer a tab; its contents moved: the online-ordering link, the call center link and the website builder are in **Settings › Online ordering**; delivery zones, fees and the agent's share of the fee are in **Settings › Sales & payments**; the "Delivery employee report" is at the bottom of the **Shift** tab): also shows a separate call center ordering link (copy it for the call center team): it opens the same menu and ordering as the online link, but agents first sign in with their own name and PIN (a manager adds them in Settings › Team & access › Waiters, delivery & call center, with the role Call center and a 4-digit PIN; they can open this link only, never the POS terminal), and a phone/name search finds returning customers from the Customers list and fills in their name and address (a customer with several saved addresses shows them to pick from; a different address typed for the same number is saved to that customer later, and there is a delivery instructions box on the order); the order shows up for review like any other online order, labeled as a call center order with the agent's name. Shows the shareable online-ordering link (for social media — customers browse the live menu and order pickup/delivery without a table's QR code) and lets you set delivery zones with a fee per zone, which customers pick from at checkout. The delivery fee retention setting (Settings tab) controls how much of each delivery fee the restaurant keeps vs. the rider — either a flat percentage or a fixed amount per delivery. At the bottom of the Delivery tab there is also a "Delivery employee report" (shown when staff tracking is included in the package): tap one or more delivery employees (or "Select all") and it lists the orders not yet settled with each of them — client name, phone, address, how it was paid and the order amount, with the delivery fee shown separately. For each employee it also shows the cash they collected, minus their share of the delivery fees, which gives what they owe the restaurant (or what the restaurant owes them) — the same figures as the Delivery cash reconciliation in the Shift tab, and it empties once you settle up there. "Print report" prints one page per selected employee with signature lines. Only orders assigned to that employee on the Order screen appear in it. After an order is saved, anyone signed in (not only managers) can change who it is assigned to with the "Reassign" dropdown on the order in the Receipts tab (when team tracking is included).
 - **Website** (no longer a tab: it is in **Settings › Online ordering**; manager-only; comes with the Online ordering link feature): turns the online-ordering link into a branded website for the restaurant. A manager picks one of five looks (Classic, Modern, Dark, Bold, Minimal — each sets fonts, shapes and layout together), can override the button and highlight colors (otherwise the brand colors from Settings are used), uploads a cover photo and up to 6 gallery photos, writes a tagline and an "About us" text in English and Arabic, adds an announcement banner, address and social links (Instagram, Facebook, TikTok, WhatsApp, website), chooses which sections show (About, Popular items row, Gallery, Opening hours — the hours and the "Open now / Closed" badge come from Settings → Shift hours) and chooses the language the page opens in. A live phone preview sits next to the controls (a "Preview" button on phones). Everything saves automatically, but customers keep seeing the original ordering page until the "Published" switch is turned on, and it can be switched off again at any time. The tab also lets the manager claim a short web address (for example /r/my-restaurant) to share on social media or print on menus; the original long link keeps working. Orders can't be sent from the preview. In the Menu editor, each dish has an "On your website" section: labels (Popular, New, Spicy, Vegetarian, Chef's pick) and a "Show in the Popular row" checkbox. Dish photos and the short description are what the website shows on each menu card. The website look also applies to table QR menus once published.
@@ -3556,6 +3570,7 @@ function POSPrototype({ tenantId }) {
   const [reviewTableId, setReviewTableId] = useState(undefined); // which table's pending-orders review modal is open — undefined = closed, null = reviewing Takeaway, "delivery" = reviewing Delivery, else a table id
   const [cart, setCart] = useState([]);
   const [editingNoteLineId, setEditingNoteLineId] = useState(null); // which cart line's note input is open, if any
+  const [removeOpenLineId, setRemoveOpenLineId] = useState(null); // which cart line's "remove an ingredient" list is open, if any
   const [ticketNo, setTicketNo] = useState(null); // null until ensureTicketNo() actually assigns one — see blankDraft's comment
   const ticketCounterRef = useRef({ date: null, next: 1 }); // { date: "YYYY-MM-DD", next: number } — resets each BUSINESS day (see Settings > Shift hours), shared across every terminal
   const shiftHoursRef = useRef(DEFAULT_SHIFT_HOURS);
@@ -5167,7 +5182,7 @@ function POSPrototype({ tenantId }) {
 
     items.forEach((cartItem) => {
       const menuItem = findMenuItemAnywhere(cartItem.id);
-      (menuItem?.recipe || []).forEach((r) => updateIngredientStock(r.ingredientId, -r.qty * cartItem.qty));
+      lineRecipe(menuItem, cartItem).forEach((r) => updateIngredientStock(r.ingredientId, -r.qty * cartItem.qty));
     });
 
     const itemsSubtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
@@ -5188,7 +5203,7 @@ function POSPrototype({ tenantId }) {
       assignedTo: (tableId === activeTableId ? assignedTo : tableDrafts[tableId]?.assignedTo) || null,
       items: items.map((c) => {
         const menuItem = findMenuItemAnywhere(c.id);
-        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", ...recipeFieldsForDish(menuItem?.recipe) };
+        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: lineNote(c), ...lineRemovalFields(c), ...recipeFieldsForDish(lineRecipe(menuItem, c)) };
       }),
       subtotal: itemsSubtotal,
       discount: null,
@@ -5287,9 +5302,10 @@ function POSPrototype({ tenantId }) {
     const next = [...existingCart];
     items.forEach((it) => {
       const noteKey = it.note || "";
-      const idx = next.findIndex((c) => c.id === it.id && (c.note || "") === noteKey);
+      const goneKey = removedOf(it).slice().sort().join(",");
+      const idx = next.findIndex((c) => c.id === it.id && (c.note || "") === noteKey && removedOf(c).slice().sort().join(",") === goneKey);
       if (idx >= 0) next[idx] = { ...next[idx], qty: next[idx].qty + it.qty };
-      else next.push({ id: it.id, name: it.name, price: it.price, qty: it.qty, note: noteKey, lineId: newId("line") });
+      else next.push({ id: it.id, name: it.name, price: it.price, qty: it.qty, note: noteKey, ...(removedOf(it).length ? { removed: removedOf(it) } : {}), lineId: newId("line") });
     });
     return next;
   };
@@ -6196,7 +6212,7 @@ function POSPrototype({ tenantId }) {
     const byName = (name) => Object.values(menu).flat().find((m) => String(m.name).trim().toLowerCase() === String(name).trim().toLowerCase()) || null;
     const live = (r.items || []).map((it) => ({ it, menuItem: findMenuItemAnywhere(it.id) || byName(it.name) })).filter((x) => x.menuItem && canAddOneMore(x.menuItem).ok);
     if (live.length === 0) { flashNotice(t("custReorderNone")); return; }
-    const lines = live.map(({ it, menuItem }) => ({ id: menuItem.id, name: r.priceList ? it.name : menuItem.name, price: r.priceList ? it.price : menuItem.price, qty: it.qty, note: it.note || "" }));
+    const lines = live.map(({ it, menuItem }) => ({ id: menuItem.id, name: r.priceList ? it.name : menuItem.name, price: r.priceList ? it.price : menuItem.price, qty: it.qty, note: Array.isArray(it.without) && it.without.length ? it.ownNote || "" : it.note || "", ...(Array.isArray(it.without) && it.without.length ? { removed: it.without } : {}) }));
     const target = r.tableId === "delivery" ? "delivery" : null;
     setView("order");
     setActiveMenuProfile(r.priceList && menuProfiles.some((p) => p.id === r.priceList.id) ? r.priceList.id : null);
@@ -6541,6 +6557,35 @@ function POSPrototype({ tenantId }) {
     return { text: t("available", { n: max }), color: "#22301F", fg: "#9FCB8E" };
   };
 
+  // An order line can leave some of its dish's ingredients out ("no onion rings"). `removed` holds their ids on the cart
+  // line; the stock is taken only for the rest, the receipt line keeps the reduced recipe (so cancelling or editing puts
+  // back exactly what was taken), and the kitchen sees "No onion rings" as part of the line's note.
+  const removedOf = (c) => (Array.isArray(c?.removed) ? c.removed : []);
+  const lineRecipe = (menuItem, c) => {
+    const gone = removedOf(c);
+    return (menuItem?.recipe || []).filter((r) => !gone.includes(r.ingredientId));
+  };
+  const lineNote = (c) => {
+    const names = removedOf(c).map((id) => ingredients[id]?.name).filter(Boolean);
+    const without = names.length ? t("withoutNote", { list: names.join(", ") }) : "";
+    return [without, (c.note || "").trim()].filter(Boolean).join(" · ");
+  };
+  const lineRemovalFields = (c) => (removedOf(c).length ? { without: removedOf(c), ownNote: c.note || "" } : {});
+  const toggleRemovedIngredient = (lineId, ingredientId) => {
+    const line = cart.find((c) => c.lineId === lineId);
+    if (!line) return;
+    setSaved(false);
+    const gone = removedOf(line);
+    const nextGone = gone.includes(ingredientId) ? gone.filter((x) => x !== ingredientId) : [...gone, ingredientId];
+    if (gone.length === 0 && line.qty > 1) {
+      // The first removal on a line of several units applies to ONE unit: it is split off into its own line.
+      const splitId = newId("line");
+      setCart((prev) => prev.flatMap((p) => (p.lineId === lineId ? [{ ...p, qty: p.qty - 1 }, { ...p, qty: 1, lineId: splitId, removed: nextGone }] : [p])));
+      setRemoveOpenLineId(splitId);
+      return;
+    }
+    setCart((prev) => prev.map((p) => (p.lineId === lineId ? { ...p, removed: nextGone } : p)));
+  };
   const addItem = (item) => {
     const check = canAddOneMore(item);
     if (!check.ok) {
@@ -6552,7 +6597,7 @@ function POSPrototype({ tenantId }) {
       // Merges into an existing plain (no-note) line for this item so quick repeat taps still
       // just bump the quantity — but a line that already has a special-request note stays
       // separate, so a second "no onions" burger doesn't silently combine with a plain one.
-      const found = prev.find((p) => p.id === item.id && !p.note);
+      const found = prev.find((p) => p.id === item.id && !p.note && removedOf(p).length === 0);
       if (found) return prev.map((p) => (p.lineId === found.lineId ? { ...p, qty: p.qty + 1 } : p));
       return [...prev, { ...item, qty: 1, note: "", lineId: newId("line") }];
     });
@@ -6676,7 +6721,7 @@ function POSPrototype({ tenantId }) {
     // deduct ingredient stock per recipe, and snapshot the recipe used at time of sale
     cart.forEach((cartItem) => {
       const menuItem = findMenuItemAnywhere(cartItem.id);
-      (menuItem?.recipe || []).forEach((r) => updateIngredientStock(r.ingredientId, -r.qty * cartItem.qty));
+      lineRecipe(menuItem, cartItem).forEach((r) => updateIngredientStock(r.ingredientId, -r.qty * cartItem.qty));
     });
 
     const hasCustomer = customerName.trim() || customerPhone.trim() || customerAddress.trim();
@@ -6692,7 +6737,7 @@ function POSPrototype({ tenantId }) {
       assignedTo: assignedTo ? { ...assignedTo } : null,
       items: cart.map((c) => {
         const menuItem = findMenuItemAnywhere(c.id);
-        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", ...recipeFieldsForDish(menuItem?.recipe) };
+        return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: lineNote(c), ...lineRemovalFields(c), ...recipeFieldsForDish(lineRecipe(menuItem, c)) };
       }),
       subtotal,
       discount: discount ? { ...discount } : null,
@@ -6817,15 +6862,15 @@ function POSPrototype({ tenantId }) {
 
     cart.forEach((cartItem) => {
       const menuItem = findMenuItemAnywhere(cartItem.id);
-      (menuItem?.recipe || []).forEach((r) => updateIngredientStock(r.ingredientId, -r.qty * cartItem.qty));
+      lineRecipe(menuItem, cartItem).forEach((r) => updateIngredientStock(r.ingredientId, -r.qty * cartItem.qty));
     });
 
     // Only the items being added go to the kitchen, marked as an addition to an existing order.
-    if (autoPrintRef.current === "kitchen" || autoPrintRef.current === "both") dispatchKitchenTicket(kitchenTicketFromReceipt({ ...target, items: cart.map((c) => ({ name: c.name, qty: c.qty, note: c.note || "" })), servedBy: currentEmployee ? { name: currentEmployee.name } : target.servedBy }, true));
+    if (autoPrintRef.current === "kitchen" || autoPrintRef.current === "both") dispatchKitchenTicket(kitchenTicketFromReceipt({ ...target, items: cart.map((c) => ({ name: c.name, qty: c.qty, note: lineNote(c) })), servedBy: currentEmployee ? { name: currentEmployee.name } : target.servedBy }, true));
 
     const newItems = cart.map((c) => {
       const menuItem = findMenuItemAnywhere(c.id);
-      return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: c.note || "", ...recipeFieldsForDish(menuItem?.recipe) };
+      return { id: c.id, name: c.name, qty: c.qty, price: c.price, note: lineNote(c), ...lineRemovalFields(c), ...recipeFieldsForDish(lineRecipe(menuItem, c)) };
     });
     const mergedItems = [...target.items];
     newItems.forEach((it) => {
@@ -7781,7 +7826,7 @@ function POSPrototype({ tenantId }) {
           // removed, say), checking against the old snapshot could block on stock for an ingredient
           // the dish doesn't even use anymore.
           const menuItem = findMenuItemAnywhere(it.id);
-          const currentRecipe = menuItem?.recipe || it.recipeSnapshot || knownRecipeForRef(it.recipeRef) || [];
+          const currentRecipe = (menuItem?.recipe || it.recipeSnapshot || knownRecipeForRef(it.recipeRef) || []).filter((rec) => !(it.without || []).includes(rec.ingredientId));
           const shortage = currentRecipe.find((rec) => (ingredients[rec.ingredientId]?.stock ?? 0) < rec.qty * increaseBy);
           if (increaseBy > 0 && shortage) {
             flashNotice(t("notEnoughToIncrease", { ingredient: ingredients[shortage.ingredientId]?.name || t("genericStock") }));
@@ -7829,7 +7874,7 @@ function POSPrototype({ tenantId }) {
         // changed since this order was placed), same as if they were being ordered fresh. The
         // line's stored recipeSnapshot is updated to match, so a later decrease restores correctly.
         const menuItem = findMenuItemAnywhere(orig.id);
-        const currentRecipe = menuItem?.recipe || origRecipes[i] || [];
+        const currentRecipe = (menuItem?.recipe || origRecipes[i] || []).filter((rec) => !(orig.without || []).includes(rec.ingredientId));
         const increaseBy = -delta;
         currentRecipe.forEach((rec) => updateIngredientStock(rec.ingredientId, -rec.qty * increaseBy));
         recipeFields = recipeFieldsForDish(currentRecipe);
@@ -9232,6 +9277,26 @@ function POSPrototype({ tenantId }) {
   const dlvRepNeedsTotal = (a) => a.days.length > 1; // an agent with orders on a single day needs no Total (it would only repeat that day), whatever period is selected
   const dlvRepShown = dlvRepAgent === "all" ? dlvRepAgents : dlvRepAgents.filter((a) => a.id === dlvRepAgent);
   const dlvRepName = (a) => a.name || t("dlvRepNoAgent");
+  // Stock tab: a plain list of EVERY ingredient (not just what the search box shows) with its current quantity.
+  const printStockList = () => {
+    const list = Object.values(ingredients).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    if (list.length === 0) {
+      flashNotice(t("stockPrintEmpty"));
+      return;
+    }
+    const locale = isRtl ? "ar-EG" : "en-US";
+    const rows = list
+      .map((ing) => `<div class="row" style="font-size:12px;margin-top:3px;border-bottom:1px dotted #999;padding-bottom:2px;"><span>${escapeHtml(ing.name)}</span><span style="white-space:nowrap;font-weight:700;">${escapeHtml(fmtStock(ing.stock, ing.unit))} ${escapeHtml(ing.unit || "")}</span></div>`)
+      .join("");
+    const body = `
+      <div class="center">
+        ${brandHeaderHtml()}
+        <div style="font-size:14px;font-weight:700;margin-top:8px;">${escapeHtml(t("stockPrintTitle"))}</div>
+        <div style="font-size:10.5px;margin-top:2px;">${escapeHtml(new Date().toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }))}</div>
+      </div>
+      <div style="margin-top:8px;">${rows}</div>`;
+    printViaHiddenFrame(t("stockPrintTitle"), body, isRtl);
+  };
   const printDeliveryReport = () => {
     if (!dlvRepFull || dlvRepShown.length === 0) return;
     const locale = isRtl ? "ar-EG" : "en-US";
@@ -11100,6 +11165,45 @@ function POSPrototype({ tenantId }) {
                         </button>
                       )}
                     </div>
+                    {(() => {
+                      const dish = findMenuItemAnywhere(item.id);
+                      const parts = (dish?.recipe || []).filter((r) => ingredients[r.ingredientId]);
+                      if (parts.length === 0) return null;
+                      const gone = removedOf(item);
+                      const open = removeOpenLineId === item.lineId;
+                      return (
+                        <div style={{ marginTop: 4 }}>
+                          {!open && (
+                            <button
+                              onClick={() => setRemoveOpenLineId(item.lineId)}
+                              style={{ fontSize: 11, color: gone.length ? COLORS.red : "#A6A196", background: "none", border: "none", cursor: "pointer", padding: 0, textAlign: "left", fontStyle: gone.length ? "italic" : "normal" }}
+                            >
+                              {gone.length ? lineNote({ removed: gone }) : t("removeIngBtn")}
+                            </button>
+                          )}
+                          {open && (
+                            <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 8px 6px" }}>
+                              <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>{t("removeIngHint")}</div>
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                {parts.map((r) => {
+                                  const off = gone.includes(r.ingredientId);
+                                  return (
+                                    <button
+                                      key={r.ingredientId}
+                                      onClick={() => toggleRemovedIngredient(item.lineId, r.ingredientId)}
+                                      style={{ fontSize: 11.5, padding: "4px 9px", borderRadius: 999, cursor: "pointer", border: `1px solid ${off ? COLORS.red : "var(--border)"}`, background: off ? "rgba(180,60,50,0.12)" : "transparent", color: off ? COLORS.red : "var(--text-primary)", textDecoration: off ? "line-through" : "none" }}
+                                    >
+                                      {ingredients[r.ingredientId].name}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <button onClick={() => setRemoveOpenLineId(null)} style={{ marginTop: 8, fontSize: 11, background: theme.primary, color: "#FBF8F2", border: "none", borderRadius: 5, padding: "4px 9px", cursor: "pointer" }}>{t("removeIngClose")}</button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {editingNoteLineId === item.lineId && (
                       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
                         <input
@@ -11944,6 +12048,7 @@ function POSPrototype({ tenantId }) {
         <div style={{ padding: isMobile ? "14px" : isTablet ? "16px 20px" : "16px 32px" }}>
           <div style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 220, ...SK.sub }}>{t("stockSubtitle")}</div>
+            <button onClick={printStockList} style={{ ...SK.btn, whiteSpace: "nowrap" }}>{t("printStockBtn")}</button>
             {isManager && (
               <button onClick={() => setStockImportOpen(true)} style={{ ...SK.btn, whiteSpace: "nowrap" }}>
                 {isRtl ? "استيراد من إكسل" : "Import from Excel"}
