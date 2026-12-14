@@ -83,7 +83,7 @@ export default function PackagesPage() {
     <AdminShell
       eyebrow="Plans"
       title="Packages"
-      subtitle="Choose which modules each package includes. Order taking, the menu editor, receipts, staff sign-in, shifts, discounts, VAT & service charge, settings and the setup aids (AI menu scan, Excel import, help assistant) are always on for every package. A module that needs another one switches it on too. Assign a restaurant to a package from its customer page."
+      subtitle="Choose which modules each package includes. Order taking, the menu editor, receipts, staff sign-in, shifts, discounts, VAT & service charge and settings are always on for every package. A module that needs another one switches it on too. Assign a restaurant to a package from its customer page."
       narrow
       actions={<Button onClick={save} disabled={saving || !matrix}>{saving ? "Saving…" : savedFlash ? "Saved ✓" : "Save changes"}</Button>}
     >
