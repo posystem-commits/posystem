@@ -4877,7 +4877,7 @@ function POSPrototype({ tenantId }) {
   // Defense in depth: if package-gated tabs are open when the admin downgrades this restaurant's
   // package mid-session, don't leave a now-disallowed screen up — bounce back to Order.
   const PACKAGE_GATED_VIEWS = ["menu", "stock", "tables", "delivery", "website", "receipts", "expenses", "dashboard", "customers", "shift", "closeday", "staff"];
-  const tabStillAllowed = (key) => (key === "dashboard" ? hasFeature("dashboard") || hasFeature("staff") : key === "delivery" ? hasFeature("onlineOrderingLink") || hasFeature("deliveryZones") : key === "website" ? hasFeature("onlineOrderingLink") : key === "closeday" ? hasFeature("shift") : hasFeature(key));
+  const tabStillAllowed = (key) => (key === "dashboard" ? hasFeature("dashboard") || hasFeature("staff") : key === "delivery" ? hasFeature("onlineOrderingLink") || hasFeature("deliveryZones") : key === "website" ? hasFeature("onlineOrderingLink") : key === "closeday" ? hasFeature("closeDay") : hasFeature(key));
   useEffect(() => {
     if (view === "delivery" || view === "website") { setSettingsGroup("online"); setView("settings"); }
     else if (view === "staff") { setDashSection("shifts"); setView("dashboard"); }
@@ -10459,7 +10459,7 @@ function POSPrototype({ tenantId }) {
                   <select value={newDutyRole} onChange={(e) => setNewDutyRole(e.target.value)} className="field" style={{ width: 140 }}>
                     <option value="waiter">{t("roleWaiter")}</option>
                     <option value="delivery">{t("roleDelivery")}</option>
-                    <option value="callcenter">{t("roleCallCenter")}</option>
+                    {hasFeature("callCenter") && <option value="callcenter">{t("roleCallCenter")}</option>}
                   </select>
                   {newDutyRole === "callcenter" && (
                     <input type="text" inputMode="numeric" maxLength={4} value={newDutyPin} onChange={(e) => setNewDutyPin(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder={t("newAgentPinPlaceholder")} className="field" style={{ width: 150 }} />
@@ -10934,8 +10934,7 @@ function POSPrototype({ tenantId }) {
                 // two sub-features (the online-ordering link, delivery zones) is enabled, and the
                 // tab's own content decides what to actually render based on which one(s) are on.
                 if (key === "delivery") return hasFeature("onlineOrderingLink") || hasFeature("deliveryZones");
-                // Close the day isn't its own package feature — it comes with Shift tracking.
-                if (key === "closeday") return hasFeature("shift");
+                if (key === "closeday") return hasFeature("closeDay");
                 if (key === "dashboard") return hasFeature("dashboard") || hasFeature("staff");
                 // The website designer is a manager's tool and comes with the online-ordering link.
                 if (key === "website") return hasFeature("onlineOrderingLink") && isManager;
@@ -11030,7 +11029,7 @@ function POSPrototype({ tenantId }) {
                     {seg("take", activeTableId === null, () => switchTable(null, { offerMove: true }), t("takeawayLabel"), tableItemCount(null))}
                     {hasFeature("deliveryZones") && seg("deliv", activeTableId === "delivery", () => switchTable("delivery", { offerMove: true }), t("deliveryLabel"), tableItemCount("delivery"))}
                   </div>
-                  {menuProfiles.length > 0 && (
+                  {hasFeature("priceLists") && menuProfiles.length > 0 && (
                     <label style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                       <span style={SK.label}>{t("orderMenuPicker")}</span>
                       <select className="field" value={activeMenuProfile || ""} onChange={(e) => (e.target.value ? openMenuProfileTab(e.target.value) : setActiveMenuProfile(null))} style={{ minHeight: 40 }}>
@@ -11694,6 +11693,7 @@ function POSPrototype({ tenantId }) {
             </div>
           </div>
 
+          {hasFeature("priceLists") && (
           <div style={{ ...SK.card, marginBottom: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "Fraunces, serif", marginBottom: 3 }}>{t("priceListsTitle")}</div>
             <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 14 }}>{t("priceListsSubtitle")}</div>
@@ -11821,6 +11821,7 @@ function POSPrototype({ tenantId }) {
               ))}
             </div>
           </div>
+          )}
 
             </div>
           </div>
@@ -12049,13 +12050,13 @@ function POSPrototype({ tenantId }) {
           <div style={{ marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 220, ...SK.sub }}>{t("stockSubtitle")}</div>
             <button onClick={printStockList} style={{ ...SK.btn, whiteSpace: "nowrap" }}>{t("printStockBtn")}</button>
-            {isManager && (
+            {isManager && hasFeature("stockImport") && (
               <button onClick={() => setStockImportOpen(true)} style={{ ...SK.btn, whiteSpace: "nowrap" }}>
                 {isRtl ? "استيراد من إكسل" : "Import from Excel"}
               </button>
             )}
           </div>
-          {stockImportOpen && isManager && <StockImportModal isRtl={isRtl} theme={theme} ingredients={ingredients} onApply={applyStockImport} onClose={() => setStockImportOpen(false)} />}
+          {stockImportOpen && isManager && hasFeature("stockImport") && <StockImportModal isRtl={isRtl} theme={theme} ingredients={ingredients} onApply={applyStockImport} onClose={() => setStockImportOpen(false)} />}
 
           <input type="text" value={stockSearch} onChange={(e) => setStockSearch(e.target.value)} placeholder={t("stockSearchPlaceholder")} aria-label={t("stockSearchPlaceholder")} inputMode="search" enterKeyHint="search" autoComplete="off" className="field" style={{ width: "100%", boxSizing: "border-box", marginBottom: 12, minHeight: 44, borderRadius: 12 }} />
           {stockSearch.trim() && !Object.values(ingredients).some((ing) => matchesStockSearch(ing.name, stockSearch)) && (
@@ -15448,7 +15449,7 @@ function POSPrototype({ tenantId }) {
 </details>
               )}
 
-              {showSet("online", "call center centre link " + t("callCenterLinkTitle")) && (
+              {hasFeature("callCenter") && showSet("online", "call center centre link " + t("callCenterLinkTitle")) && (
 <details className="set-row" open={settingsQuery.trim() ? true : undefined}>
 <summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 14px", cursor: "pointer", listStyle: "none" }}>
 <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><span style={{ fontWeight: 500 }}>{t("callCenterLinkTitle")}</span><small style={SK.sub}>{t("setdesc_cclink")}</small></span>
